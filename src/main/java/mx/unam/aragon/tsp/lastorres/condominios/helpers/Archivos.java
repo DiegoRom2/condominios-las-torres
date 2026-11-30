@@ -8,8 +8,11 @@ package mx.unam.aragon.tsp.lastorres.condominios.helpers;
  */
 public final class Archivos {
 
-    /** 2 MB. */
+    /** 2 MB (comprobantes de domicilio). */
     public static final int TAMANO_MAXIMO = 2 * 1024 * 1024;
+
+    /** 8 MB (fotos de perfil: las de celular pesan de 3 a 6 MB). */
+    public static final int TAMANO_MAXIMO_FOTO = 8 * 1024 * 1024;
 
     private Archivos() {
     }

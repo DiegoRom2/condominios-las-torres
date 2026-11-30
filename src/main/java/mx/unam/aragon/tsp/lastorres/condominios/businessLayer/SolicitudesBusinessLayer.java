@@ -33,7 +33,9 @@ import mx.unam.aragon.tsp.lastorres.condominios.repositories.IUsuarioRepository;
  * Registro de residentes con aprobación:
  *  1. La persona llena el formulario público y sube su comprobante de domicilio (queda PENDIENTE).
  *  2. La administración revisa el comprobante y aprueba o rechaza.
- *  3. Al aprobar se crea su cuenta con rol RESIDENTE; en ambos casos se le avisa por correo.
+ *  3. Al aprobar se crea su cuenta con rol RESIDENTE, todavía sin activar, y se le manda por correo
+ *     un enlace de activación (ver ActivacionesBusinessLayer). Al rechazar, se le avisa el motivo.
+ *  4. La cuenta solo sirve después de abrir el enlace: así se comprueba que el correo es suyo.
  */
 @Service
 public class SolicitudesBusinessLayer {
@@ -47,6 +49,7 @@ public class SolicitudesBusinessLayer {
     private final ViviendasBusinessLayer viviendasBusinessLayer;
     private final PasswordEncoder passwordEncoder;
     private final INotificacionService notificacionService;
+    private final ActivacionesBusinessLayer activacionesBusinessLayer;
     private final String urlSistema;
 
     public SolicitudesBusinessLayer(ISolicitudRegistroRepository solicitudRepository,
@@ -56,6 +59,7 @@ public class SolicitudesBusinessLayer {
             ViviendasBusinessLayer viviendasBusinessLayer,
             PasswordEncoder passwordEncoder,
             INotificacionService notificacionService,
+            ActivacionesBusinessLayer activacionesBusinessLayer,
             @Value("${app.url:http://localhost:8081}") String urlSistema) {
         this.solicitudRepository = solicitudRepository;
         this.archivoRepository = archivoRepository;
@@ -64,6 +68,7 @@ public class SolicitudesBusinessLayer {
         this.viviendasBusinessLayer = viviendasBusinessLayer;
         this.passwordEncoder = passwordEncoder;
         this.notificacionService = notificacionService;
+        this.activacionesBusinessLayer = activacionesBusinessLayer;
         this.urlSistema = urlSistema.endsWith("/") ? urlSistema.substring(0, urlSistema.length() - 1) : urlSistema;
     }
 
@@ -158,6 +163,9 @@ public class SolicitudesBusinessLayer {
                     .ifPresent(r -> dto.setResidenteExistente(
                             r.getNombre() + " " + r.getApellidos() + " — " + Mappers.etiqueta(r.getVivienda())));
         }
+        if (solicitud.getEstado().equals(SolicitudRegistroEntity.APROBADA)) {
+            dto.setPendienteActivacion(cuentaSinActivar(solicitud) != null);
+        }
         return dto;
     }
 
@@ -198,6 +206,8 @@ public class SolicitudesBusinessLayer {
         UsuarioEntity usuario = new UsuarioEntity(solicitud.getUsuario(), solicitud.getContrasena(),
                 recortar(solicitud.getNombre() + " " + solicitud.getApellidos(), 80), "RESIDENTE");
         usuario.setResidente(residente);
+        // La cuenta no sirve hasta que la persona abra el enlace que le llega por correo
+        usuario.setCorreoVerificado(false);
         usuarioRepository.save(usuario);
 
         solicitud.setEstado(SolicitudRegistroEntity.APROBADA);
@@ -205,19 +215,65 @@ public class SolicitudesBusinessLayer {
         solicitud.setRevisadoPor(revisadoPor);
         solicitudRepository.save(solicitud);
 
-        boolean enviado = notificacionService.enviarCorreo(solicitud.getCorreo(), solicitud.getNombre(),
-                "Tu cuenta en Las Torres fue aprobada",
-                Correos.plantilla("¡Tu cuenta fue aprobada!", """
-                        <p>Hola %s:</p>
-                        <p>La administración revisó tu solicitud para <strong>%s</strong> y la aprobó.</p>
-                        <p>Ya puedes iniciar sesión con tu usuario <strong>%s</strong> y la contraseña que elegiste.</p>
-                        <p><a href="%s/login" style="background:#1f4e79;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">Iniciar sesión</a></p>
-                        """.formatted(Correos.seguro(solicitud.getNombre()),
-                        Correos.seguro(Mappers.etiqueta(solicitud.getVivienda())),
-                        Correos.seguro(solicitud.getUsuario()), urlSistema)));
+        String enlace = enlaceActivacion(usuario);
+        boolean enviado = enviarCorreoActivacion(solicitud, enlace, "Tu cuenta en Las Torres fue aprobada",
+                "¡Tu cuenta fue aprobada!",
+                "<p>La administración revisó tu solicitud para <strong>%s</strong> y la aprobó.</p>"
+                        .formatted(Correos.seguro(Mappers.etiqueta(solicitud.getVivienda()))));
 
         return new IdDto(solicitud.getId(), "Solicitud aprobada: se creó la cuenta de " + solicitud.getUsuario()
-                + avisoCorreo(enviado, solicitud.getCorreo()));
+                + avisoActivacion(enviado, solicitud.getCorreo(), enlace));
+    }
+
+    /**
+     * Manda otra vez el enlace de activación (por ejemplo, si el anterior ya caducó).
+     * Todos los enlaces anteriores de esa cuenta dejan de servir.
+     */
+    @Transactional
+    public IdDto reenviarActivacion(int id) {
+        SolicitudRegistroEntity solicitud = obtenerEntidad(id);
+        if (!solicitud.getEstado().equals(SolicitudRegistroEntity.APROBADA)) {
+            throw new ReglaNegocioException("Solo se puede reenviar el enlace de una solicitud aprobada");
+        }
+        UsuarioEntity usuario = cuentaSinActivar(solicitud);
+        if (usuario == null) {
+            throw new ReglaNegocioException("La cuenta de " + solicitud.getUsuario()
+                    + " ya está activada o ya no existe; no hace falta reenviar el enlace");
+        }
+
+        String enlace = enlaceActivacion(usuario);
+        boolean enviado = enviarCorreoActivacion(solicitud, enlace, "Activa tu cuenta en Las Torres",
+                "Activa tu cuenta", "<p>Te enviamos un enlace nuevo para activar tu cuenta.</p>");
+
+        return new IdDto(solicitud.getId(), "Se generó un enlace nuevo para " + solicitud.getUsuario()
+                + " (los anteriores ya no sirven)" + avisoActivacion(enviado, solicitud.getCorreo(), enlace));
+    }
+
+    /** Cuenta creada por esta solicitud que sigue sin activar; null si ya se activó o se borró. */
+    private UsuarioEntity cuentaSinActivar(SolicitudRegistroEntity solicitud) {
+        return usuarioRepository.findByUsuarioAndActivoTrue(solicitud.getUsuario())
+                .filter(u -> !u.isCorreoVerificado())
+                .orElse(null);
+    }
+
+    private String enlaceActivacion(UsuarioEntity usuario) {
+        return urlSistema + "/activar?token=" + activacionesBusinessLayer.crearToken(usuario);
+    }
+
+    /** Correo con el botón de activación. {@code parrafo} ya debe venir escapado. */
+    private boolean enviarCorreoActivacion(SolicitudRegistroEntity solicitud, String enlace, String asunto,
+            String titulo, String parrafo) {
+        return notificacionService.enviarCorreo(solicitud.getCorreo(), solicitud.getNombre(), asunto,
+                Correos.plantilla(titulo, """
+                        <p>Hola %s:</p>
+                        %s
+                        <p>Para empezar a usar tu cuenta (usuario <strong>%s</strong>), confirma tu correo
+                        con este botón:</p>
+                        <p><a href="%s" style="background:#1f4e79;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">Activar mi cuenta</a></p>
+                        <p style="color:#5d6b7a;font-size:13px">El enlace sirve una sola vez y caduca en 48 horas.
+                        Si tú no pediste esta cuenta, ignora este correo.</p>
+                        """.formatted(Correos.seguro(solicitud.getNombre()), parrafo,
+                        Correos.seguro(solicitud.getUsuario()), Correos.seguro(enlace))));
     }
 
     @Transactional
@@ -263,13 +319,24 @@ public class SolicitudesBusinessLayer {
     private SolicitudDto toDto(SolicitudRegistroEntity e) {
         return new SolicitudDto(e.getId(), e.getNombre(), e.getApellidos(), e.getCorreo(), e.getTelefono(),
                 Mappers.etiqueta(e.getVivienda()), e.getUsuario(), e.getEstado(), e.getFechaSolicitud(),
-                e.getFechaRevision(), e.getRevisadoPor(), e.getMotivoRechazo(), e.getComprobanteNombre(), null);
+                e.getFechaRevision(), e.getRevisadoPor(), e.getMotivoRechazo(), e.getComprobanteNombre(), null, false);
     }
 
     private String avisoCorreo(boolean enviado, String correo) {
         return enviado
                 ? ". Se notificó por correo a " + correo + "."
                 : ". (No se envió correo: las notificaciones no están configuradas o fallaron.)";
+    }
+
+    /**
+     * Si el correo no salió (Brevo sin configurar o caído), la administración ve el enlace para
+     * hacérselo llegar a la persona por otro medio; la cuenta igual solo se activa al abrirlo.
+     */
+    private String avisoActivacion(boolean enviado, String correo, String enlace) {
+        return enviado
+                ? ". Se envió el enlace de activación a " + correo + "."
+                : ". No se pudo enviar el correo: comparte con la persona este enlace de activación "
+                        + "(sirve una vez y caduca en 48 horas): " + enlace;
     }
 
     private static String recortar(String texto, int maximo) {

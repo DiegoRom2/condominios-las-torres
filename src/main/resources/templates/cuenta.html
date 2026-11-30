@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Mi cuenta')}"></head>
+<body>
+<header th:replace="~{fragmentos :: barra}"></header>
+<main class="contenedor">
+    <div class="encabezado"><h1>Mi cuenta</h1></div>
+    <div th:replace="~{fragmentos :: avisos}"></div>
+
+    <section class="tarjeta formulario">
+        <div class="perfil">
+            <img class="avatar avatar-grande" th:if="${cuenta.urlFoto}" th:src="@{${cuenta.urlFoto}}" alt="Tu foto de perfil">
+            <span class="avatar avatar-grande avatar-vacio" th:unless="${cuenta.urlFoto}"
+                  th:text="${#strings.toUpperCase(#strings.substring(cuenta.nombre, 0, 1))}">A</span>
+            <div>
+                <h2 th:text="${cuenta.nombre}" style="margin:0">Nombre</h2>
+                <p class="suave" style="margin:4px 0 0" th:text="${cuenta.usuario + ' · ' + rolActual}">usuario · Rol</p>
+                <p class="nota" th:if="${cuenta.correo}" th:text="${cuenta.correo}"></p>
+            </div>
+        </div>
+    </section>
+
+    <section class="tarjeta formulario">
+        <h2>Foto de perfil</h2>
+        <form th:action="@{/mi-cuenta/foto}" method="post" enctype="multipart/form-data">
+            <div class="campo">
+                <label for="foto">Elige o toma una foto</label>
+                <!-- capture="user": en el celular abre la cámara frontal -->
+                <input id="foto" name="foto" type="file" accept="image/*" capture="user" required>
+                <p class="nota">PNG o JPG de máximo 8 MB. Se guarda recortada en cuadro y sin la ubicación de la foto.</p>
+                <p class="error-campo" id="errorFoto"></p>
+            </div>
+            <div class="botones">
+                <button class="boton" type="submit">Guardar foto</button>
+            </div>
+        </form>
+        <form th:if="${cuenta.urlFoto}" th:action="@{/mi-cuenta/foto/borrar}" method="post" style="margin-top:12px"
+              onsubmit="return confirm('¿Quitar tu foto de perfil?')">
+            <button class="boton boton-chico boton-peligro" type="submit">Quitar foto</button>
+        </form>
+    </section>
+
+    <section class="tarjeta formulario" th:if="${cuenta.residente}">
+        <h2>Avisos por correo</h2>
+        <form th:action="@{/mi-cuenta/avisos}" method="post">
+            <div class="campo">
+                <label class="casilla">
+                    <input type="checkbox" name="avisosLlegada" value="true" th:checked="${cuenta.avisosLlegada}">
+                    Avisarme por correo cuando llegue una de mis visitas
+                </label>
+                <p class="nota">Te llega el nombre del visitante, la hora de entrada y el motivo.</p>
+            </div>
+            <button class="boton boton-secundario" type="submit">Guardar</button>
+        </form>
+    </section>
+</main>
+<script>
+    // Revisa el tamaño antes de enviar, para no subir archivos enormes.
+    // El servidor vuelve a revisar tamaño y tipo: esto solo es para avisar más rápido.
+    document.getElementById('foto').addEventListener('change', function () {
+        const aviso = document.getElementById('errorFoto');
+        aviso.textContent = '';
+        if (this.files[0] && this.files[0].size > 8 * 1024 * 1024) {
+            aviso.textContent = 'La foto no puede pesar más de 8 MB.';
+            this.value = '';
+        }
+    });
+</script>
+</body>
+</html>

@@ -73,6 +73,17 @@ public class SolicitudWebController {
         return "redirect:/solicitudes";
     }
 
+    /** Genera un enlace de activación nuevo (los anteriores dejan de servir) y lo manda por correo. */
+    @PostMapping("/{id}/reenviar-activacion")
+    public String reenviarActivacion(@PathVariable int id, RedirectAttributes redirect) {
+        try {
+            redirect.addFlashAttribute("mensaje", solicitudesBusinessLayer.reenviarActivacion(id).getMensaje());
+        } catch (ReglaNegocioException e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/solicitudes/" + id;
+    }
+
     @PostMapping("/{id}/rechazar")
     public String rechazar(@PathVariable int id, @Valid @ModelAttribute("rechazo") RechazoDtoIn dtoIn,
             BindingResult errores, Authentication autenticacion, Model model, RedirectAttributes redirect) {

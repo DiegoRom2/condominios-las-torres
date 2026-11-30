@@ -30,7 +30,12 @@
         </th:block>
     </nav>
     <div class="sesion">
-        <span th:text="${usuarioActual}">usuario</span>
+        <a class="cuenta" th:href="@{/mi-cuenta}" title="Mi cuenta">
+            <img class="avatar" th:if="${fotoActual}" th:src="@{${fotoActual}}" alt="">
+            <span class="avatar avatar-vacio" th:if="${fotoActual == null and !#strings.isEmpty(usuarioActual)}"
+                  th:text="${#strings.toUpperCase(#strings.substring(usuarioActual, 0, 1))}">U</span>
+            <span th:text="${usuarioActual}">usuario</span>
+        </a>
         <span class="etiqueta-rol" th:text="${rolActual}">Rol</span>
         <form th:action="@{/logout}" method="post">
             <button class="boton boton-chico boton-claro" type="submit">Salir</button>

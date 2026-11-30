@@ -34,6 +34,14 @@ public class UsuarioDetallesService implements UserDetailsService {
             throw new UsernameNotFoundException("Usuario o contraseña incorrectos");
         }
 
+        // Una cuenta aprobada no sirve hasta que se abre el enlace de activación del correo.
+        // No se usa User.disabled(): Spring revisa "deshabilitada" ANTES que la contraseña, y eso
+        // dejaría averiguar qué usuarios existen. El aviso "activa tu cuenta" lo da LoginFallidoHandler,
+        // solo si la contraseña es correcta.
+        if (!entity.isCorreoVerificado()) {
+            throw new UsernameNotFoundException("Usuario o contraseña incorrectos");
+        }
+
         return User.withUsername(entity.getUsuario())
                 .password(entity.getContrasena())
                 .roles(entity.getRol())

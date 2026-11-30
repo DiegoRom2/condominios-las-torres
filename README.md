@@ -8,11 +8,13 @@ API REST en **Java 21 + Spring Boot** para controlar quién entra y sale del con
 
 ## ¿Qué hace?
 
-- Las personas que viven en el condominio **solicitan su cuenta** subiendo un comprobante de domicilio; la administración lo revisa y **aprueba o rechaza**, y se les avisa por **correo**.
+- Las personas que viven en el condominio **solicitan su cuenta** subiendo un comprobante de domicilio; la administración lo revisa y **aprueba o rechaza**, y se les avisa por **correo**. Al aprobarse, la cuenta se **activa con un enlace** que llega a ese correo.
 - Registra las **viviendas** (torre, número y piso).
 - Registra a los **residentes** de cada vivienda.
 - Cada residente da de alta a sus **visitantes autorizados** desde su propia cuenta.
 - El guardia registra la **entrada** y la **salida** de cada visitante y puede consultar **quién está dentro** en este momento.
+- Cuando entra un visitante, su residente recibe un **aviso por correo** (lo puede apagar en "Mi cuenta").
+- Cualquier usuario puede subir su **foto de perfil** desde "Mi cuenta", con la cámara o la galería del celular.
 
 ### Reglas de negocio
 
@@ -22,20 +24,26 @@ API REST en **Java 21 + Spring Boot** para controlar quién entra y sale del con
 - Solo un residente existente puede autorizar visitantes.
 - Un visitante no puede entrar dos veces sin haber salido, ni registrar dos salidas del mismo acceso.
 - No se borra un visitante mientras está dentro del condominio.
-- Una cuenta de residente solo se activa cuando la administración revisa su comprobante y la aprueba.
+- Una cuenta de residente solo se activa cuando la administración revisa su comprobante y la aprueba **y** la persona abre el enlace de activación de su correo.
+- El enlace de activación sirve **una sola vez** y caduca en **48 horas**; si se reenvía, los anteriores dejan de servir.
 - El comprobante debe ser PDF, JPG o PNG de máximo 2 MB; el tipo se revisa por el contenido del archivo, no por su extensión.
+- La foto de perfil debe ser PNG o JPG de máximo **8 MB** y 40 megapíxeles; también se revisa por su contenido.
 - Un residente solo puede ver y modificar a **sus propios** visitantes.
+- La foto de perfil solo la ven su dueño, la administración y la caseta.
+- Solo se avisa la llegada de visitas a residentes con cuenta activada y avisos encendidos.
 - Si se borra a un residente, su cuenta deja de funcionar.
 
 ## Usuarios y roles
 
-El sistema pide iniciar sesión. Hay dos roles:
+El sistema pide iniciar sesión. Hay tres roles:
 
 | Rol | Usuario inicial | Qué puede hacer |
 |---|---|---|
 | Administrador | `admin` | Todo: solicitudes de cuenta, viviendas, residentes, visitantes, caseta, bitácora y Swagger |
 | Guardia | `guardia` | Caseta: registrar entradas y salidas, y consultar la bitácora |
-| Residente | (cada quien crea la suya en `/registro`) | Autorizar a sus visitantes y ver el historial de sus visitas |
+| Residente | (cada quien crea la suya en `/registro`) | Autorizar a sus visitantes, ver el historial de sus visitas y elegir si recibe avisos de llegada |
+
+Los tres roles tienen la pantalla **Mi cuenta** (`/mi-cuenta`, clic en tu nombre en la barra) para subir o quitar su foto de perfil.
 
 Las contraseñas se guardan cifradas con BCrypt. Los dos usuarios iniciales se crean la primera vez que arranca la aplicación, con las contraseñas de las variables de entorno `ADMIN_PASSWORD` y `GUARDIA_PASSWORD`. Si no están definidas, se genera una contraseña al azar que aparece una sola vez en el log de arranque.
 
@@ -45,14 +53,52 @@ La API (`/api/v1/...`) usa los mismos usuarios con autenticación HTTP Basic.
 
 1. La persona entra a `/registro`, llena sus datos, elige usuario y contraseña, y sube su comprobante de domicilio.
 2. La solicitud queda **pendiente**; si intenta iniciar sesión, se le indica que su cuenta está en revisión.
-3. El administrador la revisa en **Solicitudes**, abre el comprobante y la **aprueba** (se crea su cuenta) o la **rechaza** con un motivo.
-4. En ambos casos se le envía un correo.
+3. El administrador la revisa en **Solicitudes**, abre el comprobante y la **aprueba** o la **rechaza** con un motivo. En ambos casos se le envía un correo.
+4. Al aprobarla se crea su cuenta **sin activar**, y el correo trae el botón **Activar mi cuenta**. Si intenta iniciar sesión antes (con su contraseña correcta), se le recuerda que falta activarla.
+5. El enlace abre `/activar`, que muestra un botón; la cuenta se activa al presionarlo y ya puede iniciar sesión.
+6. Si el enlace se perdió o caducó, el administrador usa **Reenviar enlace de activación** en el detalle de la solicitud.
+
+¿Por qué un enlace? Así se comprueba que el correo es de verdad de quien pidió la cuenta. ¿Y por qué un botón en vez de activar con solo abrir el enlace? Algunos programas de correo (Outlook, por ejemplo) abren solos los enlaces para revisarlos; si eso activara la cuenta, gastarían el enlace antes que la persona.
+
+Detalles del enlace (tabla `tokens_activacion`):
+
+- El token son 32 bytes al azar de `SecureRandom`. En la base solo se guarda su **hash SHA-256**, así que con una copia de la base no se puede armar un enlace válido.
+- Caduca a las 48 horas y sirve una vez. Si es inválido, ya se usó o ya caducó, el mensaje es el mismo, para no dar pistas.
+- Las cuentas que ya existían antes de este cambio (admin, guardia y residentes aprobados) quedaron activadas automáticamente.
+- Si el correo no se pudo enviar (Brevo sin configurar o caído), el administrador ve el enlace en el mensaje de la aprobación, para hacérselo llegar a la persona por otro medio. Así también se puede probar en local sin Brevo.
+
+El formulario público de `/registro` **no** manda correos: si los mandara, cualquiera podría usarlo para enviar mensajes a direcciones ajenas.
 
 Los comprobantes se guardan en la base de datos (tabla `archivos`), porque el disco del servidor en Render se borra en cada despliegue.
 
 ### Correos
 
 Se envían con la API HTTP de [Brevo](https://www.brevo.com) (plan gratuito: 300 correos al día). No se usa SMTP porque el plan gratuito de Render bloquea esos puertos. Si no se configuran las variables, el sistema funciona igual y los correos solo se escriben en el log.
+
+| Correo | Cuándo se envía |
+|---|---|
+| Cuenta aprobada (con enlace de activación) | Al aprobar una solicitud, o al reenviar el enlace |
+| Solicitud rechazada (con el motivo) | Al rechazar una solicitud |
+| Llegó tu visita (nombre, hora de entrada y motivo) | Cuando el guardia registra la entrada de un visitante |
+
+Todo el texto que escribe un usuario (nombres, motivo, etc.) se escapa con `Correos.seguro()` antes de meterlo al HTML del correo.
+
+### Aviso de llegada de visitantes
+
+- Se envía **en segundo plano** (`@Async`), para que el guardia no espere a Brevo.
+- Se envía **solo si la entrada se guardó** (`@TransactionalEventListener` en la fase `AFTER_COMMIT`). Si el registro falla, por ejemplo porque el visitante ya estaba dentro, no sale nada.
+- Solo le llega al residente si tiene cuenta, la activó y tiene los avisos encendidos (se cambian en **Mi cuenta**). A los residentes sin cuenta no se les escribe, porque nadie confirmó que ese correo sea suyo.
+- Aplica igual en la pantalla de la caseta y en la API (`POST /api/v1/accesos/entrada`).
+- Los hilos son pocos por el límite de 512 MB de Render (`spring.task.execution.pool.*`: 2 hilos y una fila de 100 avisos). Si la fila se llena, el aviso se descarta y se anota en el log; la entrada queda registrada de todos modos.
+
+### Foto de perfil
+
+- Se sube en **Mi cuenta** con `<input type="file" accept="image/*" capture="user">`. En el celular abre la cámara frontal; en la computadora, el selector de archivos.
+- Debe ser PNG o JPG (se revisa la firma del archivo con `Archivos.detectarTipo()`), de máximo 8 MB. Las medidas se revisan **antes** de decodificar la imagen: más de 40 megapíxeles se rechaza, para que un archivo pequeño que dice ser gigante no acabe con la memoria del servidor.
+- Se recorta al centro, se reduce a **256x256** con ImageIO y se guarda de nuevo como JPEG. Al volver a codificarla se borran los metadatos EXIF, entre ellos la **ubicación GPS**. Antes se lee la orientación del EXIF para girar la foto, porque si no las fotos de celular saldrían de lado.
+- Se guarda en la tabla `archivos`, no en disco. La foto anterior se borra al subir otra.
+- Se sirve en `GET /cuentas/{id}/foto`, y solo para su dueño, ADMIN o GUARDIA; a cualquier otro se le responde 404. Lleva `Cache-Control: private, max-age=300`. Los comprobantes, en cambio, usan `no-store`.
+- Se ve en la barra superior, en Mi cuenta y en la lista de residentes del administrador.
 
 ## Estructura del proyecto
 
@@ -61,14 +107,14 @@ src/main/java/mx/unam/aragon/tsp/lastorres/condominios
 ├── controllers      → endpoints REST (/api/v1/...)
 ├── webController    → pantallas web (Thymeleaf)
 ├── seguridad        → inicio de sesión y permisos por rol (Spring Security)
-├── services         → envío de correos (Brevo)
+├── services         → envío de correos (Brevo), avisos de llegada y tareas en segundo plano
 ├── core/services    → interfaz del servicio de notificaciones
 ├── businessLayer    → reglas de negocio de cada módulo
 ├── dtos             → XDto (respuesta) y XDtoIn (entrada con validaciones)
 ├── entities         → tablas de la base de datos (JPA)
 ├── repositories     → acceso a la base de datos (JpaRepository)
 ├── exceptions       → NoEncontradoException (404), ReglaNegocioException (409)
-└── helpers          → Mappers, DatosIniciales, ManejadorDeErrores, Archivos y Correos
+└── helpers          → Mappers, DatosIniciales, ManejadorDeErrores, Archivos, Correos, Imagenes y Tokens
 ```
 
 ## ¿Cómo se echa a andar?
@@ -102,6 +148,22 @@ El sistema queda en `http://localhost:8081` (otro puerto: variable de entorno `P
 
 - Swagger para probar desde el navegador: `http://localhost:8081/swagger-ui.html`
 - Colección de Postman: `postman/LasTorres.postman_collection.json` (ver abajo)
+
+### Pruebas automáticas
+
+```bash
+./gradlew test        # Windows: gradlew.bat test
+```
+
+Usan una base de datos H2 en memoria, así que no tocan Neon ni hace falta configurar nada. El envío de correos se simula para revisar qué se habría mandado.
+
+| Clase | Qué prueba |
+|---|---|
+| `ActivacionCuentaTests` | La cuenta aprobada no inicia sesión hasta abrir el enlace. También: el token se guarda como hash, sirve una vez, caduca en 48 h, al reenviarlo se invalidan los anteriores, el GET no gasta el token y el login avisa "falta activar" |
+| `AvisoLlegadaTests` | El correo de llegada trae nombre, hora y motivo, sale en otro hilo y escapa el HTML. No sale si los avisos están apagados, si no hay cuenta activada o si la entrada no se guardó |
+| `FotoPerfilTests` | La foto se guarda como JPEG de 256x256 y sin GPS, con límites de 8 MB y 40 MP. Solo PNG/JPG; la anterior se borra; permisos (dueño/ADMIN/GUARDIA sí, otro residente 404); caché de 5 min |
+| `ImagenesTests` | Recorte y reescalado, orientación EXIF (en ambos órdenes de bytes), borrado de metadatos y rechazo de imágenes gigantes o dañadas |
+| `ReporteControllerTests` | Reportes PDF y Excel, y sus permisos |
 
 ### Pruebas con Postman
 

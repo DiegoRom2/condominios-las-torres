@@ -21,7 +21,11 @@ import jakarta.servlet.http.HttpServletResponse;
  *  - RESIDENTE: solo sus propios visitantes y sus visitas.
  *
  * El registro de residentes (/registro) es público; las cuentas quedan en revisión
- * hasta que la administración las aprueba.
+ * hasta que la administración las aprueba, y después hay que activarlas con el enlace
+ * que llega por correo (/activar, también público).
+ *
+ * "Mi cuenta" (/mi-cuenta) y las fotos de perfil (/cuentas/{id}/foto) piden sesión con cualquier rol;
+ * quién puede ver cada foto lo decide CuentasBusinessLayer.
  *
  * Las pantallas usan el formulario de login; la API (/api/**) acepta además
  * usuario y contraseña por HTTP Basic, para Postman y K6.
@@ -33,7 +37,8 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http, LoginFallidoHandler loginFallido) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/login", "/registro", "/css/**", "/error").permitAll()
+                        // /activar: el enlace del correo se abre sin sesión (la cuenta todavía no sirve)
+                        .requestMatchers("/login", "/registro", "/activar", "/css/**", "/error").permitAll()
                         // API: la caseta la usan ambos roles; consultar, también; modificar, solo ADMIN
                         .requestMatchers("/api/v1/accesos/**").hasAnyRole("ADMIN", "GUARDIA")
                         .requestMatchers(HttpMethod.GET, "/api/**").hasAnyRole("ADMIN", "GUARDIA")

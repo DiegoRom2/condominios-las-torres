@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.servlet.ModelAndView;
 
+import mx.unam.aragon.tsp.lastorres.condominios.businessLayer.CuentasBusinessLayer;
 import mx.unam.aragon.tsp.lastorres.condominios.businessLayer.SolicitudesBusinessLayer;
 import mx.unam.aragon.tsp.lastorres.condominios.exceptions.NoEncontradoException;
 
@@ -18,9 +19,17 @@ import mx.unam.aragon.tsp.lastorres.condominios.exceptions.NoEncontradoException
 public class WebAdvice {
 
     private final SolicitudesBusinessLayer solicitudesBusinessLayer;
+    private final CuentasBusinessLayer cuentasBusinessLayer;
 
-    public WebAdvice(SolicitudesBusinessLayer solicitudesBusinessLayer) {
+    public WebAdvice(SolicitudesBusinessLayer solicitudesBusinessLayer, CuentasBusinessLayer cuentasBusinessLayer) {
         this.solicitudesBusinessLayer = solicitudesBusinessLayer;
+        this.cuentasBusinessLayer = cuentasBusinessLayer;
+    }
+
+    /** Ruta de la foto de perfil de quien inició sesión (para la barra); null si no tiene. */
+    @ModelAttribute("fotoActual")
+    public String fotoActual(Authentication autenticacion) {
+        return autenticacion == null ? null : cuentasBusinessLayer.urlFotoDe(autenticacion.getName());
     }
 
     /** Nombre del usuario con sesión iniciada; vacío en la pantalla de login. */

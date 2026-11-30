@@ -19,7 +19,12 @@
                 </thead>
                 <tbody>
                 <tr th:each="r : ${residentesLista}">
-                    <td th:text="${r.nombre + ' ' + r.apellidos}"></td>
+                    <td>
+                        <span class="nombre-con-foto">
+                            <img class="avatar" th:if="${fotos.get(r.id)}" th:src="@{${fotos.get(r.id)}}" alt="">
+                            <span th:text="${r.nombre + ' ' + r.apellidos}"></span>
+                        </span>
+                    </td>
                     <td th:text="${r.vivienda}"></td>
                     <td th:text="${r.correo}"></td>
                     <td th:text="${r.telefono}"></td>

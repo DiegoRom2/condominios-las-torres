@@ -4,13 +4,16 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import mx.unam.aragon.tsp.lastorres.condominios.dtos.AccesoDto;
 import mx.unam.aragon.tsp.lastorres.condominios.dtos.AccesoDtoIn;
+import mx.unam.aragon.tsp.lastorres.condominios.dtos.EntradaRegistradaEvento;
 import mx.unam.aragon.tsp.lastorres.condominios.dtos.IdDto;
 import mx.unam.aragon.tsp.lastorres.condominios.entities.AccesoEntity;
+import mx.unam.aragon.tsp.lastorres.condominios.entities.ResidenteEntity;
 import mx.unam.aragon.tsp.lastorres.condominios.entities.VisitanteEntity;
 import mx.unam.aragon.tsp.lastorres.condominios.exceptions.NoEncontradoException;
 import mx.unam.aragon.tsp.lastorres.condominios.exceptions.ReglaNegocioException;
@@ -29,10 +32,13 @@ public class AccesosBusinessLayer {
 
     private final IAccesoRepository accesoRepository;
     private final VisitantesBusinessLayer visitantesBusinessLayer;
+    private final ApplicationEventPublisher eventos;
 
-    public AccesosBusinessLayer(IAccesoRepository accesoRepository, VisitantesBusinessLayer visitantesBusinessLayer) {
+    public AccesosBusinessLayer(IAccesoRepository accesoRepository, VisitantesBusinessLayer visitantesBusinessLayer,
+            ApplicationEventPublisher eventos) {
         this.accesoRepository = accesoRepository;
         this.visitantesBusinessLayer = visitantesBusinessLayer;
+        this.eventos = eventos;
     }
 
     /** Todos los accesos, del más reciente al más antiguo. */
@@ -75,6 +81,18 @@ public class AccesosBusinessLayer {
                 Mappers.etiqueta(visitante.getResidente().getVivienda()),
                 dtoIn.getMotivo().trim(),
                 LocalDateTime.now(ZONA_HORARIA)));
+
+        // El aviso al residente sale hasta que la transacción se confirma, y en otro hilo
+        // (ver AvisoLlegadaService): si algo falla aquí, no se manda nada.
+        ResidenteEntity residente = visitante.getResidente();
+        eventos.publishEvent(new EntradaRegistradaEvento(
+                residente.getId(),
+                residente.getCorreo(),
+                residente.getNombre(),
+                nombre,
+                entity.getVivienda(),
+                entity.getMotivo(),
+                entity.getFechaEntrada()));
 
         return new IdDto(entity.getId(), "Entrada registrada");
     }

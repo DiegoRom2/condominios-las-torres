@@ -31,6 +31,8 @@ public class SolicitudDto {
     private String comprobanteNombre;
     /** Si ya existe un residente con ese correo, a quién se ligará la cuenta al aprobar. */
     private String residenteExistente;
+    /** Solo en solicitudes aprobadas: true si la persona todavía no abre su enlace de activación. */
+    private boolean pendienteActivacion;
 
     public boolean isPendiente() {
         return "PENDIENTE".equals(estado);

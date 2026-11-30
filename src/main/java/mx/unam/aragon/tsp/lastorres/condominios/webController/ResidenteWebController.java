@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.validation.Valid;
+import mx.unam.aragon.tsp.lastorres.condominios.businessLayer.CuentasBusinessLayer;
 import mx.unam.aragon.tsp.lastorres.condominios.businessLayer.ResidentesBusinessLayer;
 import mx.unam.aragon.tsp.lastorres.condominios.businessLayer.ViviendasBusinessLayer;
 import mx.unam.aragon.tsp.lastorres.condominios.dtos.ResidenteDto;
@@ -29,10 +30,13 @@ public class ResidenteWebController {
 
     private final ResidentesBusinessLayer residentesBusinessLayer;
     private final ViviendasBusinessLayer viviendasBusinessLayer;
+    private final CuentasBusinessLayer cuentasBusinessLayer;
 
-    public ResidenteWebController(ResidentesBusinessLayer residentesBusinessLayer, ViviendasBusinessLayer viviendasBusinessLayer) {
+    public ResidenteWebController(ResidentesBusinessLayer residentesBusinessLayer, ViviendasBusinessLayer viviendasBusinessLayer,
+            CuentasBusinessLayer cuentasBusinessLayer) {
         this.residentesBusinessLayer = residentesBusinessLayer;
         this.viviendasBusinessLayer = viviendasBusinessLayer;
+        this.cuentasBusinessLayer = cuentasBusinessLayer;
     }
 
     /** Lista de viviendas para el selector del formulario. */
@@ -44,6 +48,8 @@ public class ResidenteWebController {
     @GetMapping
     public String lista(Model model) {
         model.addAttribute("residentesLista", residentesBusinessLayer.obtenerTodos());
+        // Foto de perfil de los residentes que tienen cuenta y ya subieron una (id de residente -> ruta)
+        model.addAttribute("fotos", cuentasBusinessLayer.fotosDeResidentes());
         return "residentes/lista";
     }
 

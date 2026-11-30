@@ -19,4 +19,15 @@ public interface IUsuarioRepository extends JpaRepository<UsuarioEntity, Integer
 
     /** Cuentas activas ligadas a un residente (para desactivarlas si se borra el residente). */
     List<UsuarioEntity> findByResidente_IdAndActivoTrue(Integer residenteId);
+
+    Optional<UsuarioEntity> findByIdAndActivoTrue(Integer id);
+
+    /**
+     * ¿El residente tiene una cuenta activa, con el correo verificado y los avisos de llegada encendidos?
+     * Solo entonces se le avisa por correo cuando llega un visitante.
+     */
+    boolean existsByResidente_IdAndActivoTrueAndCorreoVerificadoTrueAndAvisosLlegadaTrue(Integer residenteId);
+
+    /** Cuentas de residentes con foto de perfil (para la lista de residentes del administrador). */
+    List<UsuarioEntity> findByResidenteIsNotNullAndActivoTrueAndFotoIdIsNotNull();
 }
