@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Nuevo pase')}"></head>
+<body>
+<header th:replace="~{fragmentos :: barra}"></header>
+<main class="contenedor">
+    <div class="encabezado"><h1>Pase de entrada con QR</h1></div>
+    <div th:replace="~{fragmentos :: avisos}"></div>
+
+    <section class="tarjeta formulario">
+        <p class="suave">Genera un QR para que tu visita lo enseñe en la caseta. El guardia lo escanea,
+            revisa su identificación y registra su entrada sin buscarla en la lista.</p>
+        <dl class="detalle">
+            <dt>Visitante</dt><dd th:text="${visitante.nombre + ' ' + visitante.apellidos}"></dd>
+            <th:block th:unless="${#strings.isEmpty(visitante.placas)}">
+                <dt>Placas</dt><dd th:text="${visitante.placas}"></dd>
+            </th:block>
+        </dl>
+        <form th:action="@{/mis-visitantes/{id}/pase(id=${visitante.id})}" method="post" style="margin-top:16px">
+            <div class="campo">
+                <label for="fecha">Día de la visita</label>
+                <input id="fecha" name="fecha" type="date" th:value="${hoy}" th:min="${hoy}" th:max="${maximo}" required>
+                <p class="nota">El pase solo sirve ese día y una sola vez.</p>
+            </div>
+            <div class="botones">
+                <button class="boton" type="submit">Generar pase</button>
+                <a class="boton boton-secundario" th:href="@{/mis-visitantes}">Cancelar</a>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

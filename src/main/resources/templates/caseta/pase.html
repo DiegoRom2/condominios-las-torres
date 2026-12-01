@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Pase de entrada')}"></head>
+<body>
+<header th:replace="~{fragmentos :: barra}"></header>
+<main class="contenedor">
+    <div class="encabezado">
+        <h1>Pase de entrada</h1>
+        <a class="boton boton-secundario" th:href="@{/caseta}">Volver a la caseta</a>
+    </div>
+    <div th:replace="~{fragmentos :: avisos}"></div>
+
+    <section class="tarjeta pase-estado" th:classappend="${pase.valido} ? 'pase-valido' : 'pase-invalido'">
+        <h2 th:text="${pase.valido} ? 'Pase válido' : 'No puede entrar con este pase'">Pase</h2>
+        <p th:text="${pase.mensaje}"></p>
+    </section>
+
+    <section class="tarjeta" th:if="${pase.visitante}">
+        <dl class="detalle">
+            <dt>Visitante</dt><dd><strong th:text="${pase.visitante}"></strong></dd>
+            <th:block th:unless="${#strings.isEmpty(pase.placas)}">
+                <dt>Placas</dt><dd th:text="${pase.placas}"></dd>
+            </th:block>
+            <dt>Visita a</dt><dd th:text="${pase.residente + ' (' + pase.vivienda + ')'}"></dd>
+            <dt>Día del pase</dt><dd th:text="${#temporals.format(pase.fecha, 'dd/MM/yyyy')}"></dd>
+        </dl>
+    </section>
+
+    <div class="decision" th:if="${pase.valido or pase.estado == 'PROGRAMADO'}">
+        <section class="tarjeta" th:if="${pase.valido}">
+            <h2>Registrar entrada</h2>
+            <p class="suave">Revisa que el nombre de la identificación coincida con el del pase.</p>
+            <form th:action="@{/caseta/pase/entrada}" method="post">
+                <input type="hidden" name="c" th:value="${codigo}">
+                <div class="campo">
+                    <label for="motivo">Motivo de la visita</label>
+                    <input id="motivo" name="motivo" type="text" maxlength="120" value="Visita con pase QR">
+                </div>
+                <button class="boton" type="submit">Registrar entrada</button>
+            </form>
+        </section>
+        <section class="tarjeta">
+            <h2>Rechazar</h2>
+            <p class="suave">Si la persona no es la del pase, recházalo: el pase se cancela y al residente le llega un correo.</p>
+            <form th:action="@{/caseta/pase/rechazar}" method="post"
+                  onsubmit="return confirm('¿Rechazar este pase? Ya no servirá para entrar.')">
+                <input type="hidden" name="c" th:value="${codigo}">
+                <div class="campo">
+                    <label for="motivoRechazo">Motivo</label>
+                    <input id="motivoRechazo" name="motivo" type="text" maxlength="150" required
+                           placeholder="Ej. La identificación no coincide">
+                </div>
+                <button class="boton boton-peligro" type="submit">Rechazar pase</button>
+            </form>
+        </section>
+    </div>
+</main>
+</body>
+</html>

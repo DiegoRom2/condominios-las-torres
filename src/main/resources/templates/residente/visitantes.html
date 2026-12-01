@@ -6,10 +6,14 @@
 <main class="contenedor">
     <div class="encabezado">
         <h1>Mis visitantes autorizados</h1>
-        <a class="boton" th:href="@{/mis-visitantes/nuevo}">Autorizar visitante</a>
+        <div class="acciones">
+            <a class="boton boton-secundario" th:href="@{/mis-pases}">Mis pases</a>
+            <a class="boton" th:href="@{/mis-visitantes/nuevo}">Autorizar visitante</a>
+        </div>
     </div>
     <div th:replace="~{fragmentos :: avisos}"></div>
-    <p class="suave">Las personas de esta lista pueden entrar al condominio; el guardia las busca en la caseta.</p>
+    <p class="suave">Las personas de esta lista pueden entrar al condominio; el guardia las busca en la caseta.
+        Con <strong>Pase QR</strong> le mandas a tu visita un código para que entre más rápido.</p>
 
     <section class="tarjeta">
         <p class="vacio" th:if="${#lists.isEmpty(visitantesLista)}">Todavía no has autorizado a ningún visitante.</p>
@@ -24,6 +28,7 @@
                     <td th:text="${#strings.isEmpty(v.placas)} ? '—' : ${v.placas}"></td>
                     <td>
                         <div class="acciones">
+                            <a class="boton boton-chico" th:href="@{/mis-visitantes/{id}/pase(id=${v.id})}">Pase QR</a>
                             <a class="boton boton-chico boton-secundario" th:href="@{/mis-visitantes/{id}/editar(id=${v.id})}">Editar</a>
                             <form th:action="@{/mis-visitantes/{id}/borrar(id=${v.id})}" method="post"
                                   onsubmit="return confirm('¿Quitar la autorización de este visitante?')">

@@ -14,6 +14,7 @@ API REST en **Java 21 + Spring Boot** para controlar quién entra y sale del con
 - Cada residente da de alta a sus **visitantes autorizados** desde su propia cuenta.
 - El guardia registra la **entrada** y la **salida** de cada visitante y puede consultar **quién está dentro** en este momento.
 - Cuando entra un visitante, su residente recibe un **aviso por correo** (lo puede apagar en "Mi cuenta").
+- El residente puede generar un **pase con QR** para su visita; el guardia lo escanea con el celular y registra la entrada desde ahí.
 - Cualquier usuario puede subir su **foto de perfil** desde "Mi cuenta", con la cámara o la galería del celular.
 
 ### Reglas de negocio
@@ -32,6 +33,7 @@ API REST en **Java 21 + Spring Boot** para controlar quién entra y sale del con
 - La foto de perfil solo la ven su dueño, la administración y la caseta.
 - Solo se avisa la llegada de visitas a residentes con cuenta activada y avisos encendidos.
 - Si se borra a un residente, su cuenta deja de funcionar.
+- Un pase QR sirve **solo el día elegido** (hoy o hasta 30 días después) y **una sola vez**. Deja de servir si el residente lo cancela, si la caseta lo rechaza o si el residente quita la autorización del visitante.
 
 ## Usuarios y roles
 
@@ -99,6 +101,23 @@ Todo el texto que escribe un usuario (nombres, motivo, etc.) se escapa con `Corr
 - Se guarda en la tabla `archivos`, no en disco. La foto anterior se borra al subir otra.
 - Se sirve en `GET /cuentas/{id}/foto`, y solo para su dueño, ADMIN o GUARDIA; a cualquier otro se le responde 404. Lleva `Cache-Control: private, max-age=300`. Los comprobantes, en cambio, usan `no-store`.
 - Se ve en la barra superior, en Mi cuenta y en la lista de residentes del administrador.
+
+### Pases de entrada con QR
+
+1. En **Mis visitantes**, el residente da clic en **Pase QR** junto a su visita y elige el día.
+2. El sistema genera un código al azar (`Tokens.generar()`, 256 bits) y lo dibuja como QR con la librería **ZXing**. El QR es un enlace: `https://.../caseta/pase?c=CODIGO`.
+3. El residente **descarga** la imagen o la **comparte** (WhatsApp, correo…) con el menú del celular (Web Share API).
+4. En la caseta, el guardia escanea el QR con la cámara de su celular (con su sesión iniciada; si no la tiene, inicia sesión y regresa solo al pase). Ve el nombre del visitante, a quién visita y si el pase es válido.
+5. El guardia pide una identificación y:
+   - **Registra la entrada**: se usa la misma lógica de la caseta (no puede entrar si ya está dentro y al residente le llega el aviso de llegada) y el pase queda **usado**.
+   - O lo **rechaza** con un motivo, si la persona no es la autorizada: el pase se cancela y al residente le llega un correo.
+
+Seguridad:
+
+- En la tabla `pases` solo se guarda el **hash SHA-256** del código, como con los enlaces de activación. Por eso el QR se muestra **una sola vez**, al crearlo; si se pierde, se cancela y se genera otro.
+- Solo GUARDIA y ADMIN pueden abrir `/caseta/pase`; cualquier otra persona que escanee el QR llega al inicio de sesión.
+- Al registrar la entrada, el pase se bloquea en la base (`PESSIMISTIC_WRITE`): si dos guardias lo escanean a la vez, solo uno registra la entrada.
+- Un QR copiado o reenviado no sirve dos veces, y el guardia siempre revisa la identificación.
 
 ## Estructura del proyecto
 

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Mis pases')}"></head>
+<body>
+<header th:replace="~{fragmentos :: barra}"></header>
+<main class="contenedor">
+    <div class="encabezado">
+        <h1>Mis pases de entrada</h1>
+        <a class="boton boton-secundario" th:href="@{/mis-visitantes}">Mis visitantes</a>
+    </div>
+    <div th:replace="~{fragmentos :: avisos}"></div>
+
+    <!-- El QR solo se muestra justo después de crearlo: en la base no queda el código, solo su hash -->
+    <section class="tarjeta pase-nuevo" th:if="${qrPaseNuevo}">
+        <h2>Pase listo</h2>
+        <img class="qr" id="qr" th:src="${qrPaseNuevo}" th:alt="${'QR del pase de ' + paseNuevo.visitante}">
+        <dl class="detalle">
+            <dt>Visitante</dt><dd th:text="${paseNuevo.visitante}"></dd>
+            <dt>Día</dt><dd th:text="${#temporals.format(paseNuevo.fecha, 'dd/MM/yyyy')}"></dd>
+        </dl>
+        <div class="aviso aviso-info">
+            <strong>Descárgalo o compártelo ahora:</strong> por seguridad, este QR no se vuelve a mostrar.
+            Si lo pierdes, cancélalo y genera otro.
+        </div>
+        <div class="botones">
+            <button class="boton oculto-sin-js" type="button" id="compartir">Compartir</button>
+            <a class="boton boton-secundario" th:href="${qrPaseNuevo}" th:download="${archivoPaseNuevo}">Descargar imagen</a>
+        </div>
+        <p class="nota">Mándaselo solo a tu visita. En la caseta le pedirán una identificación.</p>
+    </section>
+
+    <section class="tarjeta">
+        <h2>Pases generados</h2>
+        <p class="vacio" th:if="${#lists.isEmpty(pases)}">
+            Todavía no generas pases. En <a th:href="@{/mis-visitantes}">Mis visitantes</a>, usa "Pase QR".
+        </p>
+        <div class="tabla-scroll" th:unless="${#lists.isEmpty(pases)}">
+            <table>
+                <thead>
+                <tr><th>Visitante</th><th>Día</th><th>Estado</th><th></th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${pases}">
+                    <td th:text="${p.visitante}"></td>
+                    <td th:text="${#temporals.format(p.fecha, 'dd/MM/yyyy')}"></td>
+                    <td>
+                        <span class="pastilla"
+                              th:classappend="${p.estado == 'VIGENTE' or p.estado == 'PROGRAMADO'} ? 'pastilla-aprobada'
+                                             : (${p.estado == 'USADO'} ? 'pastilla-salio' : 'pastilla-rechazada')"
+                              th:text="${p.descripcion}"></span>
+                    </td>
+                    <td>
+                        <form th:if="${p.puedeCancelar}" th:action="@{/mis-pases/{id}/cancelar(id=${p.id})}" method="post"
+                              onsubmit="return confirm('¿Cancelar este pase? Ya no servirá para entrar.')">
+                            <button class="boton boton-chico boton-peligro" type="submit">Cancelar</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+<script th:if="${qrPaseNuevo}" th:inline="javascript">
+    // "Compartir" abre el menú del celular (WhatsApp, correo, etc.) con la imagen del QR.
+    // Si el navegador no lo permite (por ejemplo, en la computadora), solo queda "Descargar imagen".
+    (function () {
+        const boton = document.getElementById('compartir');
+        const nombre = /*[[${archivoPaseNuevo}]]*/ 'pase.png';
+        const texto = /*[[${'Tu pase para entrar al Condominio Las Torres el '
+                + #temporals.format(paseNuevo.fecha, 'dd/MM/yyyy')
+                + '. Enséñalo en la caseta junto con una identificación.'}]]*/ '';
+        fetch(document.getElementById('qr').src)
+            .then(r => r.blob())
+            .then(blob => {
+                const archivo = new File([blob], nombre, { type: 'image/png' });
+                if (!navigator.canShare || !navigator.canShare({ files: [archivo] })) {
+                    return;
+                }
+                boton.classList.remove('oculto-sin-js');
+                boton.addEventListener('click', () => {
+                    navigator.share({ files: [archivo], text: texto }).catch(() => { /* lo canceló */ });
+                });
+            });
+    })();
+</script>
+</body>
+</html>

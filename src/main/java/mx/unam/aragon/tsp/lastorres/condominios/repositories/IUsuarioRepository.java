@@ -28,6 +28,12 @@ public interface IUsuarioRepository extends JpaRepository<UsuarioEntity, Integer
      */
     boolean existsByResidente_IdAndActivoTrueAndCorreoVerificadoTrueAndAvisosLlegadaTrue(Integer residenteId);
 
+    /**
+     * ¿El residente tiene una cuenta activa con el correo verificado?
+     * Para avisos de seguridad (como un pase rechazado en la caseta), que no se pueden apagar.
+     */
+    boolean existsByResidente_IdAndActivoTrueAndCorreoVerificadoTrue(Integer residenteId);
+
     /** Cuentas de residentes con foto de perfil (para la lista de residentes del administrador). */
     List<UsuarioEntity> findByResidenteIsNotNullAndActivoTrueAndFotoIdIsNotNull();
 }

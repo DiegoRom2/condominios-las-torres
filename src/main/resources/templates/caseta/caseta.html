@@ -10,6 +10,11 @@
     </div>
     <div th:replace="~{fragmentos :: avisos}"></div>
 
+    <div class="aviso aviso-info">
+        <strong>¿La visita trae pase QR?</strong> Escanéalo con la cámara del celular de la caseta:
+        se abre el pase y desde ahí registras la entrada.
+    </div>
+
     <section class="tarjeta">
         <h2>Registrar entrada</h2>
         <form th:action="@{/caseta/entrada}" th:object="${entrada}" method="post">
