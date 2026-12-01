@@ -31,7 +31,8 @@
             <h2>Registrar entrada</h2>
             <p class="suave">Revisa que el nombre de la identificación coincida con el del pase.</p>
             <form th:action="@{/caseta/pase/entrada}" method="post">
-                <input type="hidden" name="c" th:value="${codigo}">
+                <input type="hidden" name="p" th:value="${paseId}">
+                <input type="hidden" name="t" th:value="${codigoTemporal}">
                 <div class="campo">
                     <label for="motivo">Motivo de la visita</label>
                     <input id="motivo" name="motivo" type="text" maxlength="120" value="Visita con pase QR">
@@ -44,7 +45,8 @@
             <p class="suave">Si la persona no es la del pase, recházalo: el pase se cancela y al residente le llega un correo.</p>
             <form th:action="@{/caseta/pase/rechazar}" method="post"
                   onsubmit="return confirm('¿Rechazar este pase? Ya no servirá para entrar.')">
-                <input type="hidden" name="c" th:value="${codigo}">
+                <input type="hidden" name="p" th:value="${paseId}">
+                <input type="hidden" name="t" th:value="${codigoTemporal}">
                 <div class="campo">
                     <label for="motivoRechazo">Motivo</label>
                     <input id="motivoRechazo" name="motivo" type="text" maxlength="150" required

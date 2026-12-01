@@ -16,11 +16,16 @@ public interface IPaseRepository extends JpaRepository<PaseEntity, Integer> {
 
     /**
      * Igual que findByCodigoHash, pero bloquea la fila hasta que termine la transacción.
-     * Así, si dos guardias escanean el mismo QR al mismo tiempo, solo uno registra la entrada.
+     * Así, si el enlace se abre en dos celulares al mismo tiempo, solo uno se queda con el pase.
      */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from PaseEntity p where p.codigoHash = :codigoHash")
     Optional<PaseEntity> findConBloqueoByCodigoHash(String codigoHash);
+
+    /** Igual que findById, pero bloquea la fila hasta que termine la transacción. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from PaseEntity p where p.id = :id")
+    Optional<PaseEntity> findConBloqueoById(Integer id);
 
     /** Pases de los visitantes de un residente, del día más reciente al más antiguo. */
     List<PaseEntity> findByVisitante_Residente_IdOrderByFechaDescIdDesc(Integer residenteId);

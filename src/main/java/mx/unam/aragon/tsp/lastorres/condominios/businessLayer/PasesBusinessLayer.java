@@ -18,26 +18,34 @@ import mx.unam.aragon.tsp.lastorres.condominios.dtos.PaseCasetaDto;
 import mx.unam.aragon.tsp.lastorres.condominios.dtos.PaseDto;
 import mx.unam.aragon.tsp.lastorres.condominios.dtos.PaseNuevoDto;
 import mx.unam.aragon.tsp.lastorres.condominios.dtos.PaseRechazadoEvento;
+import mx.unam.aragon.tsp.lastorres.condominios.dtos.PaseVisitanteDto;
 import mx.unam.aragon.tsp.lastorres.condominios.entities.PaseEntity;
 import mx.unam.aragon.tsp.lastorres.condominios.entities.ResidenteEntity;
 import mx.unam.aragon.tsp.lastorres.condominios.entities.VisitanteEntity;
 import mx.unam.aragon.tsp.lastorres.condominios.exceptions.NoEncontradoException;
 import mx.unam.aragon.tsp.lastorres.condominios.exceptions.ReglaNegocioException;
+import mx.unam.aragon.tsp.lastorres.condominios.helpers.CodigosQr;
+import mx.unam.aragon.tsp.lastorres.condominios.helpers.CodigosTemporales;
 import mx.unam.aragon.tsp.lastorres.condominios.helpers.Mappers;
 import mx.unam.aragon.tsp.lastorres.condominios.helpers.Tokens;
 import mx.unam.aragon.tsp.lastorres.condominios.repositories.IPaseRepository;
 
 /**
- * Pases de entrada con QR.
+ * Pases de entrada con QR dinámico.
  *
- * 1. El residente genera un pase para uno de sus visitantes y un día (hoy o hasta 30 días después).
- * 2. El sistema le da un QR con un enlace a la caseta; el residente se lo manda a su visita.
- * 3. El guardia escanea el QR con su celular: ve quién es el visitante y, si el pase es válido,
+ * 1. El residente genera un pase para uno de sus visitantes y un día (hoy o hasta 30 días después),
+ *    y le manda a su visita el enlace /pase/CODIGO.
+ * 2. La visita abre el enlace: el pase se queda ligado a ese celular (una cookie) y ahí aparece un QR
+ *    que cambia cada 30 segundos. El QR trae /caseta/pase?p=ID&t=CODIGO_TEMPORAL.
+ * 3. El guardia escanea el QR con su celular: ve quién es la visita y, si el pase es válido,
  *    registra la entrada (el pase queda usado) o lo rechaza (si la persona no es la autorizada).
+ *
+ * Así, una captura de pantalla del QR deja de servir en menos de un minuto, y si alguien reenvía el
+ * enlace, en otro celular no se abre.
  *
  * Reglas:
  * - El pase sirve solo el día elegido y una sola vez.
- * - El residente puede cancelarlo mientras no se use.
+ * - El residente puede cancelarlo mientras no se use, o "liberarlo" para que se abra en otro celular.
  * - Si el residente quita la autorización del visitante, sus pases dejan de servir.
  * - Al usarlo, la entrada se registra con la misma lógica de la caseta: no puede entrar
  *   si ya está dentro, y al residente le llega el aviso de llegada.
@@ -51,18 +59,28 @@ public class PasesBusinessLayer {
     private static final int DIAS_MAXIMOS = 30;
     private static final String MOTIVO_PREDETERMINADO = "Visita con pase QR";
 
+    /** Al escanear: se acepta el QR actual y el anterior (hasta 1 minuto con intervalos de 30 s). */
+    private static final int INTERVALOS_AL_ESCANEAR = 1;
+    /** Al registrar: el guardia tiene hasta 10 minutos para revisar la identificación y decidir. */
+    private static final int INTERVALOS_AL_DECIDIR = 20;
+
+    private static final String QR_VENCIDO = "Este QR ya cambió o es una captura de pantalla. Pide a la visita que "
+            + "abra su pase en el celular y vuelve a escanear el QR que aparece en ese momento.";
+
     private final IPaseRepository paseRepository;
     private final VisitantesBusinessLayer visitantesBusinessLayer;
     private final AccesosBusinessLayer accesosBusinessLayer;
+    private final CodigosTemporales codigosTemporales;
     private final ApplicationEventPublisher eventos;
     private final String urlSistema;
 
     public PasesBusinessLayer(IPaseRepository paseRepository, VisitantesBusinessLayer visitantesBusinessLayer,
-            AccesosBusinessLayer accesosBusinessLayer, ApplicationEventPublisher eventos,
-            @Value("${app.url:http://localhost:8081}") String urlSistema) {
+            AccesosBusinessLayer accesosBusinessLayer, CodigosTemporales codigosTemporales,
+            ApplicationEventPublisher eventos, @Value("${app.url:http://localhost:8081}") String urlSistema) {
         this.paseRepository = paseRepository;
         this.visitantesBusinessLayer = visitantesBusinessLayer;
         this.accesosBusinessLayer = accesosBusinessLayer;
+        this.codigosTemporales = codigosTemporales;
         this.eventos = eventos;
         this.urlSistema = urlSistema.endsWith("/") ? urlSistema.substring(0, urlSistema.length() - 1) : urlSistema;
     }
@@ -99,7 +117,7 @@ public class PasesBusinessLayer {
                 .map(p -> {
                     String estado = estado(p, hoy);
                     return new PaseDto(p.getId(), nombreCompleto(p.getVisitante()), p.getFecha(), estado,
-                            descripcionParaResidente(p, estado), "VIGENTE".equals(estado) || "PROGRAMADO".equals(estado));
+                            descripcionParaResidente(p, estado), sigueActivo(estado), p.getDispositivoHash() != null);
                 })
                 .toList();
     }
@@ -107,10 +125,9 @@ public class PasesBusinessLayer {
     /** El residente cancela uno de sus pases (por ejemplo, si la visita ya no va a llegar). */
     @Transactional
     public IdDto cancelar(int paseId, int residenteId) {
-        PaseEntity entity = paseRepository.findByIdAndVisitante_Residente_Id(paseId, residenteId)
-                .orElseThrow(() -> new NoEncontradoException("No existe el pase con id " + paseId));
+        PaseEntity entity = propio(paseId, residenteId);
         String estado = estado(entity, hoy());
-        if (!"VIGENTE".equals(estado) && !"PROGRAMADO".equals(estado)) {
+        if (!sigueActivo(estado)) {
             throw new ReglaNegocioException("Este pase ya no se puede cancelar: " + descripcionParaResidente(entity, estado));
         }
         entity.setFechaCancelacion(LocalDateTime.now(ZONA_HORARIA));
@@ -119,29 +136,95 @@ public class PasesBusinessLayer {
         return new IdDto(paseId, "Pase cancelado");
     }
 
-    /** La dirección que va dentro del QR: abre la pantalla del pase en la caseta. */
-    public String enlaceCaseta(String codigo) {
-        return urlSistema + "/caseta/pase?c=" + codigo;
+    /**
+     * Desliga el pase del celular donde se abrió, para que se pueda abrir en otro
+     * (por ejemplo, si la visita cambió de celular o si el residente abrió el enlace por error).
+     */
+    @Transactional
+    public IdDto liberarCelular(int paseId, int residenteId) {
+        PaseEntity entity = propio(paseId, residenteId);
+        if (!sigueActivo(estado(entity, hoy()))) {
+            throw new ReglaNegocioException("Este pase ya no está activo");
+        }
+        entity.setDispositivoHash(null);
+        paseRepository.save(entity);
+        return new IdDto(paseId, "Listo: el enlace se puede abrir de nuevo, en el primer celular que lo abra");
+    }
+
+    /** El enlace que el residente le manda a su visita. */
+    public String enlaceVisitante(String codigo) {
+        return urlSistema + "/pase/" + codigo;
+    }
+
+    // ---------------------------------------------------------------- Visita
+
+    /**
+     * Lo que ve la visita al abrir su enlace. Nunca lanza excepción: si algo no sirve, lo explica.
+     *
+     * @param dispositivo valor de la cookie de este celular (null si no tiene)
+     */
+    @Transactional(readOnly = true)
+    public PaseVisitanteDto paraVisitante(String codigo, String dispositivo) {
+        Optional<PaseEntity> pase = porCodigo(codigo, false);
+        if (pase.isEmpty()) {
+            return PaseVisitanteDto.noExiste();
+        }
+        PaseEntity p = pase.get();
+        String estado = estado(p, hoy());
+        if (sigueActivo(estado)) {
+            if (p.getDispositivoHash() == null) {
+                return paraVisitante(p, "SIN_ABRIR", "Tu pase todavía no está abierto en ningún celular.", false);
+            }
+            if (dispositivo == null || !Tokens.hash(dispositivo).equals(p.getDispositivoHash())) {
+                return paraVisitante(p, "OTRO_CELULAR", "Este pase ya se abrió en otro celular o navegador. Ábrelo donde "
+                        + "lo abriste la primera vez, o pide a quien te invitó que lo libere o te mande uno nuevo.", false);
+            }
+        }
+        return paraVisitante(p, estado, mensajeParaVisitante(p, estado), "VIGENTE".equals(estado));
+    }
+
+    /** La visita abre su pase: se queda ligado a este celular. */
+    @Transactional
+    public void abrir(String codigo, String dispositivo) {
+        PaseEntity entity = porCodigo(codigo, true)
+                .orElseThrow(() -> new ReglaNegocioException(PaseVisitanteDto.noExiste().mensaje()));
+        String estado = estado(entity, hoy());
+        if (!sigueActivo(estado)) {
+            throw new ReglaNegocioException(mensajeParaVisitante(entity, estado));
+        }
+        String hash = Tokens.hash(dispositivo);
+        if (entity.getDispositivoHash() == null) {
+            entity.setDispositivoHash(hash);
+            paseRepository.save(entity);
+        } else if (!entity.getDispositivoHash().equals(hash)) {
+            throw new ReglaNegocioException("Este pase ya se abrió en otro celular o navegador.");
+        }
     }
 
     // ---------------------------------------------------------------- Caseta
 
-    /** Lo que ve el guardia al escanear el QR. Nunca lanza excepción: si el código no sirve, lo explica. */
+    /** Lo que ve el guardia al escanear el QR. Nunca lanza excepción: si el QR no sirve, lo explica. */
     @Transactional(readOnly = true)
-    public PaseCasetaDto consultar(String codigo) {
-        return buscar(codigo, false)
-                .map(p -> paraCaseta(p, estado(p, hoy())))
-                .orElseGet(PaseCasetaDto::noExiste);
+    public PaseCasetaDto consultar(Integer paseId, String codigoTemporal) {
+        Optional<PaseEntity> pase = paseId == null ? Optional.empty() : paseRepository.findById(paseId);
+        if (pase.isEmpty()) {
+            return PaseCasetaDto.noExiste();
+        }
+        PaseEntity p = pase.get();
+        if (!codigosTemporales.esValido(p.getId(), codigoTemporal, INTERVALOS_AL_ESCANEAR)) {
+            return paraCaseta(p, "QR_VENCIDO", QR_VENCIDO);
+        }
+        String estado = estado(p, hoy());
+        return paraCaseta(p, estado, mensajeParaCaseta(p, estado));
     }
 
     /**
-     * Registra la entrada del visitante con su pase. Todo pasa en una sola transacción:
+     * Registra la entrada de la visita con su pase. Todo pasa en una sola transacción:
      * si la entrada no se puede registrar (por ejemplo, ya está dentro), el pase no se gasta.
      */
     @Transactional
-    public IdDto registrarEntrada(String codigo, String motivo) {
-        PaseEntity entity = buscar(codigo, true)
-                .orElseThrow(() -> new ReglaNegocioException(PaseCasetaDto.noExiste().mensaje()));
+    public IdDto registrarEntrada(Integer paseId, String codigoTemporal, String motivo) {
+        PaseEntity entity = paraDecidir(paseId, codigoTemporal);
         String estado = estado(entity, hoy());
         if (!"VIGENTE".equals(estado)) {
             throw new ReglaNegocioException(mensajeParaCaseta(entity, estado));
@@ -162,7 +245,7 @@ public class PasesBusinessLayer {
      * El pase se cancela y al residente le llega un correo.
      */
     @Transactional
-    public IdDto rechazar(String codigo, String motivo) {
+    public IdDto rechazar(Integer paseId, String codigoTemporal, String motivo) {
         if (motivo == null || motivo.isBlank()) {
             throw new ReglaNegocioException("Escribe por qué se rechaza el pase");
         }
@@ -170,10 +253,9 @@ public class PasesBusinessLayer {
         if (motivoLimpio.length() > 150) {
             throw new ReglaNegocioException("El motivo no puede tener más de 150 caracteres");
         }
-        PaseEntity entity = buscar(codigo, true)
-                .orElseThrow(() -> new ReglaNegocioException(PaseCasetaDto.noExiste().mensaje()));
+        PaseEntity entity = paraDecidir(paseId, codigoTemporal);
         String estado = estado(entity, hoy());
-        if (!"VIGENTE".equals(estado) && !"PROGRAMADO".equals(estado)) {
+        if (!sigueActivo(estado)) {
             throw new ReglaNegocioException(mensajeParaCaseta(entity, estado));
         }
         LocalDateTime ahora = LocalDateTime.now(ZONA_HORARIA);
@@ -190,13 +272,28 @@ public class PasesBusinessLayer {
 
     // ---------------------------------------------------------------- Apoyo
 
-    private Optional<PaseEntity> buscar(String codigo, boolean bloquear) {
+    private PaseEntity propio(int paseId, int residenteId) {
+        return paseRepository.findByIdAndVisitante_Residente_Id(paseId, residenteId)
+                .orElseThrow(() -> new NoEncontradoException("No existe el pase con id " + paseId));
+    }
+
+    private Optional<PaseEntity> porCodigo(String codigo, boolean bloquear) {
         // Los códigos que generamos miden 43 caracteres; cualquier otra cosa ni se busca
         if (codigo == null || codigo.isBlank() || codigo.length() > 100) {
             return Optional.empty();
         }
         String hash = Tokens.hash(codigo.trim());
         return bloquear ? paseRepository.findConBloqueoByCodigoHash(hash) : paseRepository.findByCodigoHash(hash);
+    }
+
+    /** El pase que el guardia escaneó, bloqueado para que dos guardias no lo usen al mismo tiempo. */
+    private PaseEntity paraDecidir(Integer paseId, String codigoTemporal) {
+        PaseEntity entity = (paseId == null ? Optional.<PaseEntity>empty() : paseRepository.findConBloqueoById(paseId))
+                .orElseThrow(() -> new ReglaNegocioException(PaseCasetaDto.noExiste().mensaje()));
+        if (!codigosTemporales.esValido(entity.getId(), codigoTemporal, INTERVALOS_AL_DECIDIR)) {
+            throw new ReglaNegocioException(QR_VENCIDO);
+        }
+        return entity;
     }
 
     /** VIGENTE, PROGRAMADO, USADO, CANCELADO, CADUCADO o SIN_AUTORIZACION. */
@@ -219,6 +316,11 @@ public class PasesBusinessLayer {
         return "VIGENTE";
     }
 
+    /** Un pase de hoy o de un día próximo, que no se ha usado ni cancelado. */
+    private static boolean sigueActivo(String estado) {
+        return "VIGENTE".equals(estado) || "PROGRAMADO".equals(estado);
+    }
+
     private String descripcionParaResidente(PaseEntity p, String estado) {
         return switch (estado) {
             case "VIGENTE" -> "Válido hoy";
@@ -227,6 +329,17 @@ public class PasesBusinessLayer {
             case "CANCELADO" -> p.getMotivoCancelacion();
             case "CADUCADO" -> "Caducó sin usarse";
             default -> "Ya no autorizas a este visitante";
+        };
+    }
+
+    private String mensajeParaVisitante(PaseEntity p, String estado) {
+        return switch (estado) {
+            case "VIGENTE" -> "Enseña este QR en la caseta junto con una identificación.";
+            case "PROGRAMADO" -> "Tu pase es para el " + FORMATO_DIA.format(p.getFecha()) + ". Ese día aparecerá aquí el QR.";
+            case "USADO" -> "Ya entraste con este pase el " + FORMATO_HORA.format(p.getFechaUso()) + ". ¡Bienvenido!";
+            case "CANCELADO" -> "Este pase se canceló. Pide a quien te invitó que te mande uno nuevo.";
+            case "CADUCADO" -> "Este pase era para el " + FORMATO_DIA.format(p.getFecha()) + " y ya caducó.";
+            default -> "Este pase ya no es válido.";
         };
     }
 
@@ -243,10 +356,23 @@ public class PasesBusinessLayer {
         };
     }
 
-    private PaseCasetaDto paraCaseta(PaseEntity p, String estado) {
+    private PaseVisitanteDto paraVisitante(PaseEntity p, String estado, String mensaje, boolean conQr) {
+        String qr = null;
+        int segundos = 0;
+        if (conQr) {
+            // El QR lleva el id del pase y el código de este intervalo; cambia cada 30 segundos
+            qr = CodigosQr.dataUrl(urlSistema + "/caseta/pase?p=" + p.getId() + "&t="
+                    + codigosTemporales.codigoActual(p.getId()));
+            segundos = codigosTemporales.segundosRestantes();
+        }
+        return new PaseVisitanteDto(estado, mensaje, nombreCompleto(p.getVisitante()),
+                Mappers.etiqueta(p.getVisitante().getResidente().getVivienda()), p.getFecha(), qr, segundos);
+    }
+
+    private PaseCasetaDto paraCaseta(PaseEntity p, String estado, String mensaje) {
         VisitanteEntity v = p.getVisitante();
         ResidenteEntity r = v.getResidente();
-        return new PaseCasetaDto("VIGENTE".equals(estado), estado, mensajeParaCaseta(p, estado), nombreCompleto(v),
+        return new PaseCasetaDto("VIGENTE".equals(estado), estado, mensaje, nombreCompleto(v),
                 v.getPlacas(), r.getNombre() + " " + r.getApellidos(), Mappers.etiqueta(r.getVivienda()), p.getFecha());
     }
 

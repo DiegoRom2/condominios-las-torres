@@ -14,7 +14,7 @@ API REST en **Java 21 + Spring Boot** para controlar quién entra y sale del con
 - Cada residente da de alta a sus **visitantes autorizados** desde su propia cuenta.
 - El guardia registra la **entrada** y la **salida** de cada visitante y puede consultar **quién está dentro** en este momento.
 - Cuando entra un visitante, su residente recibe un **aviso por correo** (lo puede apagar en "Mi cuenta").
-- El residente puede generar un **pase con QR** para su visita; el guardia lo escanea con el celular y registra la entrada desde ahí.
+- El residente puede generar un **pase con QR** para su visita: le manda un enlace, la visita lo abre en su celular y ahí aparece un **QR que cambia cada 30 segundos**; el guardia lo escanea y registra la entrada desde ahí.
 - Cualquier usuario puede subir su **foto de perfil** desde "Mi cuenta", con la cámara o la galería del celular.
 
 ### Reglas de negocio
@@ -34,6 +34,8 @@ API REST en **Java 21 + Spring Boot** para controlar quién entra y sale del con
 - Solo se avisa la llegada de visitas a residentes con cuenta activada y avisos encendidos.
 - Si se borra a un residente, su cuenta deja de funcionar.
 - Un pase QR sirve **solo el día elegido** (hoy o hasta 30 días después) y **una sola vez**. Deja de servir si el residente lo cancela, si la caseta lo rechaza o si el residente quita la autorización del visitante.
+- El enlace del pase se queda en el **primer celular que lo abre**; en otro celular no se abre (el residente puede "liberarlo" si la visita cambia de celular).
+- El QR cambia cada 30 segundos: una captura de pantalla de más de un minuto ya no sirve.
 
 ## Usuarios y roles
 
@@ -102,22 +104,36 @@ Todo el texto que escribe un usuario (nombres, motivo, etc.) se escapa con `Corr
 - Se sirve en `GET /cuentas/{id}/foto`, y solo para su dueño, ADMIN o GUARDIA; a cualquier otro se le responde 404. Lleva `Cache-Control: private, max-age=300`. Los comprobantes, en cambio, usan `no-store`.
 - Se ve en la barra superior, en Mi cuenta y en la lista de residentes del administrador.
 
-### Pases de entrada con QR
+### Pases de entrada con QR que cambia
 
 1. En **Mis visitantes**, el residente da clic en **Pase QR** junto a su visita y elige el día.
-2. El sistema genera un código al azar (`Tokens.generar()`, 256 bits) y lo dibuja como QR con la librería **ZXing**. El QR es un enlace: `https://.../caseta/pase?c=CODIGO`.
-3. El residente **descarga** la imagen o la **comparte** (WhatsApp, correo…) con el menú del celular (Web Share API).
-4. En la caseta, el guardia escanea el QR con la cámara de su celular (con su sesión iniciada; si no la tiene, inicia sesión y regresa solo al pase). Ve el nombre del visitante, a quién visita y si el pase es válido.
+2. El sistema genera un código al azar (`Tokens.generar()`, 256 bits) y le da al residente un **enlace**: `https://.../pase/CODIGO`. Lo **comparte** (WhatsApp, correo…) con el menú del celular (Web Share API) o lo copia.
+3. La visita abre el enlace y da clic en **Abrir mi pase**: el pase se queda ligado a **ese celular** con una cookie. Ahí aparece un **QR que cambia cada 30 segundos**; la página le pide el nuevo al servidor cada vez que se acaba el tiempo.
+4. En la caseta, el guardia escanea el QR con la cámara de su celular (con su sesión iniciada; si no la tiene, inicia sesión y regresa solo al pase). Ve el nombre de la visita, a quién visita y si el pase es válido.
 5. El guardia pide una identificación y:
-   - **Registra la entrada**: se usa la misma lógica de la caseta (no puede entrar si ya está dentro y al residente le llega el aviso de llegada) y el pase queda **usado**.
+   - **Registra la entrada**: se usa la misma lógica de la caseta (no puede entrar si ya está dentro y al residente le llega el aviso de llegada) y el pase queda **usado**. La página de la visita cambia sola a "Ya entraste".
    - O lo **rechaza** con un motivo, si la persona no es la autorizada: el pase se cancela y al residente le llega un correo.
+
+Cómo cambia el QR (`CodigosTemporales`, la misma idea que TOTP de las apps de verificación en dos pasos):
+
+```
+intervalo = segundos desde 1970 / 30          (cambia cada 30 segundos)
+código    = HMAC-SHA256(clave secreta, idPase + ":" + intervalo)   (12 caracteres)
+QR        = https://.../caseta/pase?p=ID&t=CÓDIGO
+```
+
+- El código lo calcula siempre el **servidor**: la clave nunca sale de ahí y no depende de la hora del celular. La clave se toma de la variable de entorno `PASES_SECRETO` (opcional; si no está, se genera una al azar al arrancar).
+- Al **escanear** se acepta el código actual y el anterior (hasta 1 minuto). Al **registrar o rechazar**, el guardia tiene hasta 10 minutos, por si tarda revisando la identificación.
 
 Seguridad:
 
-- En la tabla `pases` solo se guarda el **hash SHA-256** del código, como con los enlaces de activación. Por eso el QR se muestra **una sola vez**, al crearlo; si se pierde, se cancela y se genera otro.
+- **Captura de pantalla:** deja de servir en menos de un minuto.
+- **Enlace reenviado:** en otro celular sale "ya se abrió en otro celular" y no se ve el QR.
+- **Vista previa de WhatsApp:** WhatsApp abre los enlaces solo para armar la vista previa. Por eso abrir el pase es un botón (POST) y no basta con visitar el enlace (GET); si no, el pase se quedaría ligado al servidor de WhatsApp.
+- En la tabla `pases` solo se guarda el **hash SHA-256** del enlace y de la cookie del celular. Por eso el enlace se muestra **una sola vez**, al crearlo; si se pierde, se cancela el pase y se genera otro.
 - Solo GUARDIA y ADMIN pueden abrir `/caseta/pase`; cualquier otra persona que escanee el QR llega al inicio de sesión.
 - Al registrar la entrada, el pase se bloquea en la base (`PESSIMISTIC_WRITE`): si dos guardias lo escanean a la vez, solo uno registra la entrada.
-- Un QR copiado o reenviado no sirve dos veces, y el guardia siempre revisa la identificación.
+- Un pase sirve una sola vez, y el guardia siempre revisa la identificación.
 
 ## Estructura del proyecto
 
@@ -150,6 +166,7 @@ Las credenciales **no** están en el código: se leen de tres variables de entor
 | `ADMIN_PASSWORD` / `GUARDIA_PASSWORD` | contraseñas de los usuarios iniciales |
 | `BREVO_API_KEY` | llave de la API de Brevo (opcional) |
 | `MAIL_FROM` | correo remitente verificado en Brevo (opcional) |
+| `PASES_SECRETO` | clave para los QR que cambian (opcional; si no está, se genera al arrancar) |
 
 En Windows se configuran una sola vez con `setx DB_URL "..."` (y lo mismo para las otras dos); después hay que reabrir la terminal o VS Code.
 

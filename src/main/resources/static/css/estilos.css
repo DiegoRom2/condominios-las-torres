@@ -245,3 +245,9 @@ input[type="file"] { padding: 7px; background: var(--fondo); }
 .pase-estado h2 { margin-top: 0; }
 .pase-valido { border-left-color: var(--exito-texto); background: var(--exito-fondo); color: var(--exito-texto); }
 .pase-invalido { border-left-color: var(--error-texto); background: var(--error-fondo); color: var(--error-texto); }
+.pase-visita { text-align: left; }
+.pase-visita h1, .pase-visita > .suave { text-align: center; }
+.pase-visita .detalle { margin-bottom: 16px; }
+.cuenta-regresiva { height: 6px; background: var(--fondo); border-radius: 999px; overflow: hidden; max-width: 280px; margin: 0 auto; }
+.cuenta-regresiva div { height: 100%; background: var(--primario); transition: width 1s linear; }
+#restantes { text-align: center; }

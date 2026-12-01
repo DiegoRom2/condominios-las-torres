@@ -38,7 +38,8 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         // /activar: el enlace del correo se abre sin sesión (la cuenta todavía no sirve)
-                        .requestMatchers("/login", "/registro", "/activar", "/css/**", "/error").permitAll()
+                        // /pase/...: el pase de la visita (la visita no tiene cuenta; entra con su enlace)
+                        .requestMatchers("/login", "/registro", "/activar", "/pase/**", "/css/**", "/error").permitAll()
                         // API: la caseta la usan ambos roles; consultar, también; modificar, solo ADMIN
                         .requestMatchers("/api/v1/accesos/**").hasAnyRole("ADMIN", "GUARDIA")
                         .requestMatchers(HttpMethod.GET, "/api/**").hasAnyRole("ADMIN", "GUARDIA")
