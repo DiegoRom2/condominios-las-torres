@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- La URL lleva el código del pase: que no se mande a otros sitios en el encabezado Referer -->
+    <meta name="referrer" content="no-referrer">
+    <title>Pase de entrada · Las Torres</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+<main class="centrado">
+    <div class="caja-login tarjeta pase-visita">
+        <h1>Las Torres</h1>
+        <p class="suave">Pase de entrada</p>
+
+        <div class="aviso aviso-error" th:if="${error}" th:text="${error}"></div>
+
+        <th:block th:if="${pase.visitante}">
+            <dl class="detalle">
+                <dt>Para</dt><dd><strong th:text="${pase.visitante}"></strong></dd>
+                <dt>Visita a</dt><dd th:text="${pase.vivienda}"></dd>
+                <dt>Día</dt><dd th:text="${#temporals.format(pase.fecha, 'dd/MM/yyyy')}"></dd>
+            </dl>
+        </th:block>
+
+        <!-- QR que cambia: la página le pide al servidor el nuevo cada vez que se acaba el tiempo -->
+        <div th:if="${pase.qr}" id="zonaQr">
+            <img class="qr" id="qr" th:src="${pase.qr}" alt="Código QR de tu pase">
+            <div class="cuenta-regresiva"><div id="barra"></div></div>
+            <p class="nota" id="restantes">El código cambia cada 30 segundos.</p>
+        </div>
+
+        <p id="mensaje" th:text="${pase.mensaje}"
+           th:classappend="${pase.estado == 'VIGENTE' or pase.estado == 'SIN_ABRIR' or pase.estado == 'PROGRAMADO'} ? '' : 'aviso aviso-error'"></p>
+
+        <form th:if="${pase.estado == 'SIN_ABRIR'}" th:action="@{/pase/{c}/abrir(c=${codigo})}" method="post">
+            <p class="nota">Al abrirlo, el pase se queda guardado en <strong>este celular</strong>: no lo
+                reenvíes, porque en otro celular ya no se abrirá.</p>
+            <button class="boton" type="submit">Abrir mi pase</button>
+        </form>
+
+        <p class="nota" th:if="${pase.qr}">Las capturas de pantalla no sirven: el guardia escanea el QR de
+            esta página. Mantén la pantalla encendida y con buena luz.</p>
+    </div>
+</main>
+<script th:if="${pase.qr}" th:inline="javascript">
+    (function () {
+        const urlQr = /*[[@{/pase/{c}/qr(c=${codigo})}]]*/ '';
+        const total = 30;
+        let restantes = /*[[${pase.segundos}]]*/ 30;
+        let espera;
+
+        function pintar() {
+            document.getElementById('barra').style.width = Math.max(0, restantes / total * 100) + '%';
+            document.getElementById('restantes').textContent = 'El código cambia en ' + restantes + ' s';
+        }
+
+        async function actualizar() {
+            clearTimeout(espera);
+            try {
+                const respuesta = await fetch(urlQr, { cache: 'no-store' });
+                const pase = await respuesta.json();
+                if (!pase.qr) {
+                    // Ya se usó, se canceló, etc.: se recarga para mostrar el mensaje
+                    location.reload();
+                    return;
+                }
+                document.getElementById('qr').src = pase.qr;
+                restantes = pase.segundos;
+                pintar();
+                espera = setTimeout(actualizar, pase.segundos * 1000 + 300);
+            } catch (e) {
+                document.getElementById('restantes').textContent = 'Sin conexión: el QR no se puede actualizar. Reintentando…';
+                espera = setTimeout(actualizar, 5000);
+            }
+        }
+
+        setInterval(function () {
+            if (restantes > 0) { restantes--; pintar(); }
+        }, 1000);
+        // Si el celular estuvo bloqueado o en otra app, al volver se pide el QR de inmediato
+        document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'visible') { actualizar(); }
+        });
+        pintar();
+        espera = setTimeout(actualizar, restantes * 1000 + 300);
+    })();
+</script>
+</body>
+</html>

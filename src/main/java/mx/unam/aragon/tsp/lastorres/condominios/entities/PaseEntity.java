@@ -18,9 +18,12 @@ import lombok.Setter;
 /**
  * Tabla pases: pase de entrada con QR que un residente genera para uno de sus visitantes.
  *
- * El código del QR solo existe en la imagen que recibe el residente; aquí se guarda su hash
- * SHA-256 (igual que los enlaces de activación). Así, aunque alguien leyera la base de datos,
- * no podría armar un QR válido.
+ * El residente le manda a su visita un enlace (/pase/CODIGO). El código del enlace solo existe en
+ * ese mensaje; aquí se guarda su hash SHA-256 (igual que los enlaces de activación). Así, aunque
+ * alguien leyera la base de datos, no podría armar un enlace válido.
+ *
+ * El enlace se queda en el primer celular que lo abre (dispositivoHash), y ahí se muestra un QR
+ * que cambia cada 30 segundos (ver CodigosTemporales).
  *
  * Un pase sirve un solo día y una sola vez: al registrar la entrada queda usado.
  */
@@ -40,7 +43,7 @@ public class PaseEntity {
     @JoinColumn(name = "visitante_id", nullable = false)
     private VisitanteEntity visitante;
 
-    /** SHA-256 del código del QR, en hexadecimal (64 caracteres). */
+    /** SHA-256 del código del enlace que recibe la visita, en hexadecimal (64 caracteres). */
     @Column(name = "codigo_hash", nullable = false, unique = true, length = 64)
     private String codigoHash;
 
@@ -50,6 +53,13 @@ public class PaseEntity {
 
     @Column(name = "fecha_creacion", nullable = false)
     private LocalDateTime fechaCreacion;
+
+    /**
+     * SHA-256 de la cookie del primer celular que abrió el enlace; null si nadie lo ha abierto.
+     * El QR solo se muestra en ese celular: si reenvían el enlace, en otro celular no sirve.
+     */
+    @Column(name = "dispositivo_hash", length = 64)
+    private String dispositivoHash;
 
     /** Cuándo se registró la entrada con este pase; null si todavía no se usa. */
     @Column(name = "fecha_uso")

@@ -10,23 +10,26 @@
     </div>
     <div th:replace="~{fragmentos :: avisos}"></div>
 
-    <!-- El QR solo se muestra justo después de crearlo: en la base no queda el código, solo su hash -->
-    <section class="tarjeta pase-nuevo" th:if="${qrPaseNuevo}">
+    <!-- El enlace solo se muestra justo después de crearlo: en la base no queda el código, solo su hash -->
+    <section class="tarjeta pase-nuevo" th:if="${enlacePaseNuevo}">
         <h2>Pase listo</h2>
-        <img class="qr" id="qr" th:src="${qrPaseNuevo}" th:alt="${'QR del pase de ' + paseNuevo.visitante}">
         <dl class="detalle">
             <dt>Visitante</dt><dd th:text="${paseNuevo.visitante}"></dd>
             <dt>Día</dt><dd th:text="${#temporals.format(paseNuevo.fecha, 'dd/MM/yyyy')}"></dd>
         </dl>
-        <div class="aviso aviso-info">
-            <strong>Descárgalo o compártelo ahora:</strong> por seguridad, este QR no se vuelve a mostrar.
-            Si lo pierdes, cancélalo y genera otro.
+        <div class="campo" style="margin-top:16px">
+            <label for="enlace">Enlace para tu visita</label>
+            <input id="enlace" type="text" readonly th:value="${enlacePaseNuevo}" onclick="this.select()">
         </div>
-        <div class="botones">
+        <div class="botones" style="margin-top:0">
             <button class="boton oculto-sin-js" type="button" id="compartir">Compartir</button>
-            <a class="boton boton-secundario" th:href="${qrPaseNuevo}" th:download="${archivoPaseNuevo}">Descargar imagen</a>
+            <button class="boton boton-secundario" type="button" id="copiar">Copiar enlace</button>
         </div>
-        <p class="nota">Mándaselo solo a tu visita. En la caseta le pedirán una identificación.</p>
+        <div class="aviso aviso-info" style="margin-top:16px">
+            <strong>Mándaselo solo a tu visita y no lo abras tú:</strong> el pase se queda en el primer celular
+            que lo abre, y ahí aparece un QR que cambia cada 30 segundos. Por seguridad, este enlace no se vuelve
+            a mostrar; si lo pierdes, cancela el pase y genera otro.
+        </div>
     </section>
 
     <section class="tarjeta">
@@ -37,7 +40,7 @@
         <div class="tabla-scroll" th:unless="${#lists.isEmpty(pases)}">
             <table>
                 <thead>
-                <tr><th>Visitante</th><th>Día</th><th>Estado</th><th></th></tr>
+                <tr><th>Visitante</th><th>Día</th><th>Estado</th><th>Enlace</th><th></th></tr>
                 </thead>
                 <tbody>
                 <tr th:each="p : ${pases}">
@@ -49,11 +52,18 @@
                                              : (${p.estado == 'USADO'} ? 'pastilla-salio' : 'pastilla-rechazada')"
                               th:text="${p.descripcion}"></span>
                     </td>
+                    <td th:text="${!p.puedeCancelar} ? '—' : (${p.abierto} ? 'Abierto en un celular' : 'Sin abrir')"></td>
                     <td>
-                        <form th:if="${p.puedeCancelar}" th:action="@{/mis-pases/{id}/cancelar(id=${p.id})}" method="post"
-                              onsubmit="return confirm('¿Cancelar este pase? Ya no servirá para entrar.')">
-                            <button class="boton boton-chico boton-peligro" type="submit">Cancelar</button>
-                        </form>
+                        <div class="acciones" th:if="${p.puedeCancelar}">
+                            <form th:if="${p.abierto}" th:action="@{/mis-pases/{id}/liberar(id=${p.id})}" method="post"
+                                  onsubmit="return confirm('¿Liberar el pase? Se podrá abrir en otro celular (el primero que lo abra).')">
+                                <button class="boton boton-chico boton-secundario" type="submit">Liberar</button>
+                            </form>
+                            <form th:action="@{/mis-pases/{id}/cancelar(id=${p.id})}" method="post"
+                                  onsubmit="return confirm('¿Cancelar este pase? Ya no servirá para entrar.')">
+                                <button class="boton boton-chico boton-peligro" type="submit">Cancelar</button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
                 </tbody>
@@ -61,27 +71,31 @@
         </div>
     </section>
 </main>
-<script th:if="${qrPaseNuevo}" th:inline="javascript">
-    // "Compartir" abre el menú del celular (WhatsApp, correo, etc.) con la imagen del QR.
-    // Si el navegador no lo permite (por ejemplo, en la computadora), solo queda "Descargar imagen".
+<script th:if="${enlacePaseNuevo}" th:inline="javascript">
     (function () {
-        const boton = document.getElementById('compartir');
-        const nombre = /*[[${archivoPaseNuevo}]]*/ 'pase.png';
+        const enlace = /*[[${enlacePaseNuevo}]]*/ '';
         const texto = /*[[${'Tu pase para entrar al Condominio Las Torres el '
                 + #temporals.format(paseNuevo.fecha, 'dd/MM/yyyy')
-                + '. Enséñalo en la caseta junto con una identificación.'}]]*/ '';
-        fetch(document.getElementById('qr').src)
-            .then(r => r.blob())
-            .then(blob => {
-                const archivo = new File([blob], nombre, { type: 'image/png' });
-                if (!navigator.canShare || !navigator.canShare({ files: [archivo] })) {
-                    return;
-                }
-                boton.classList.remove('oculto-sin-js');
-                boton.addEventListener('click', () => {
-                    navigator.share({ files: [archivo], text: texto }).catch(() => { /* lo canceló */ });
-                });
+                + '. Ábrelo en tu celular y enseña el QR en la caseta junto con una identificación:'}]]*/ '';
+        // "Compartir" abre el menú del celular (WhatsApp, correo, etc.); en la computadora no existe
+        const compartir = document.getElementById('compartir');
+        if (navigator.share) {
+            compartir.classList.remove('oculto-sin-js');
+            compartir.addEventListener('click', function () {
+                navigator.share({ title: 'Pase de entrada', text: texto, url: enlace }).catch(function () { /* lo canceló */ });
             });
+        }
+        document.getElementById('copiar').addEventListener('click', function () {
+            const boton = this;
+            const listo = function () { boton.textContent = 'Copiado'; };
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(enlace).then(listo);
+            } else {
+                document.getElementById('enlace').select();
+                document.execCommand('copy');
+                listo();
+            }
+        });
     })();
 </script>
 </body>

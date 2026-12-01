@@ -1,6 +1,5 @@
 package mx.unam.aragon.tsp.lastorres.condominios.webController;
 
-import java.text.Normalizer;
 import java.time.LocalDate;
 import java.time.ZoneId;
 
@@ -18,12 +17,11 @@ import mx.unam.aragon.tsp.lastorres.condominios.businessLayer.PasesBusinessLayer
 import mx.unam.aragon.tsp.lastorres.condominios.businessLayer.VisitantesBusinessLayer;
 import mx.unam.aragon.tsp.lastorres.condominios.dtos.PaseNuevoDto;
 import mx.unam.aragon.tsp.lastorres.condominios.exceptions.ReglaNegocioException;
-import mx.unam.aragon.tsp.lastorres.condominios.helpers.CodigosQr;
 import mx.unam.aragon.tsp.lastorres.condominios.seguridad.SesionActual;
 
 /**
- * Pases de entrada con QR.
- * - /mis-visitantes/{id}/pase y /mis-pases: el residente genera, comparte y cancela pases.
+ * Pases de entrada con QR (residente y caseta). La página de la visita está en PaseVisitanteWebController.
+ * - /mis-visitantes/{id}/pase y /mis-pases: el residente genera, comparte, libera y cancela pases.
  * - /caseta/pase: el guardia abre el pase al escanear el QR y registra la entrada o lo rechaza.
  *
  * Los permisos por rol están en SecurityConfig.
@@ -70,8 +68,7 @@ public class PaseWebController {
     @GetMapping("/mis-pases")
     public String misPases(Authentication autenticacion, Model model) {
         if (model.getAttribute("paseNuevo") instanceof PaseNuevoDto pase) {
-            model.addAttribute("qrPaseNuevo", CodigosQr.dataUrl(pasesBusinessLayer.enlaceCaseta(pase.codigo())));
-            model.addAttribute("archivoPaseNuevo", "pase-" + sinAcentos(pase.visitante()) + "-" + pase.fecha() + ".png");
+            model.addAttribute("enlacePaseNuevo", pasesBusinessLayer.enlaceVisitante(pase.codigo()));
         }
         model.addAttribute("pases", pasesBusinessLayer.obtenerDeResidente(sesionActual.residenteId(autenticacion)));
         return "residente/pases";
@@ -88,43 +85,62 @@ public class PaseWebController {
         return "redirect:/mis-pases";
     }
 
+    @PostMapping("/mis-pases/{id}/liberar")
+    public String liberarCelular(@PathVariable int id, Authentication autenticacion, RedirectAttributes redirect) {
+        try {
+            redirect.addFlashAttribute("mensaje",
+                    pasesBusinessLayer.liberarCelular(id, sesionActual.residenteId(autenticacion)).getMensaje());
+        } catch (ReglaNegocioException e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/mis-pases";
+    }
+
     // ---------------------------------------------------------------- Caseta
 
     /** A esta pantalla llega el guardia al escanear el QR con la cámara de su celular. */
     @GetMapping("/caseta/pase")
-    public String verPase(@RequestParam(name = "c", required = false) String codigo, Model model) {
-        model.addAttribute("pase", pasesBusinessLayer.consultar(codigo));
-        model.addAttribute("codigo", codigo);
+    public String verPase(@RequestParam(name = "p", required = false) Integer paseId,
+            @RequestParam(name = "t", required = false) String codigoTemporal, Model model) {
+        model.addAttribute("pase", pasesBusinessLayer.consultar(paseId, codigoTemporal));
+        model.addAttribute("paseId", paseId);
+        model.addAttribute("codigoTemporal", codigoTemporal);
         return "caseta/pase";
     }
 
     @PostMapping("/caseta/pase/entrada")
-    public String entradaConPase(@RequestParam("c") String codigo, @RequestParam(required = false) String motivo,
-            RedirectAttributes redirect) {
+    public String entradaConPase(@RequestParam("p") Integer paseId, @RequestParam("t") String codigoTemporal,
+            @RequestParam(required = false) String motivo, RedirectAttributes redirect) {
         try {
-            redirect.addFlashAttribute("mensaje", pasesBusinessLayer.registrarEntrada(codigo, motivo).getMensaje());
+            redirect.addFlashAttribute("mensaje",
+                    pasesBusinessLayer.registrarEntrada(paseId, codigoTemporal, motivo).getMensaje());
             return "redirect:/caseta";
         } catch (ReglaNegocioException e) {
-            redirect.addFlashAttribute("error", e.getMessage());
-            redirect.addAttribute("c", codigo);
-            return "redirect:/caseta/pase";
+            return regresarAlPase(paseId, codigoTemporal, e, redirect);
         }
     }
 
     @PostMapping("/caseta/pase/rechazar")
-    public String rechazarPase(@RequestParam("c") String codigo, @RequestParam(required = false) String motivo,
-            RedirectAttributes redirect) {
+    public String rechazarPase(@RequestParam("p") Integer paseId, @RequestParam("t") String codigoTemporal,
+            @RequestParam(required = false) String motivo, RedirectAttributes redirect) {
         try {
-            redirect.addFlashAttribute("mensaje", pasesBusinessLayer.rechazar(codigo, motivo).getMensaje());
+            redirect.addFlashAttribute("mensaje",
+                    pasesBusinessLayer.rechazar(paseId, codigoTemporal, motivo).getMensaje());
             return "redirect:/caseta";
         } catch (ReglaNegocioException e) {
-            redirect.addFlashAttribute("error", e.getMessage());
-            redirect.addAttribute("c", codigo);
-            return "redirect:/caseta/pase";
+            return regresarAlPase(paseId, codigoTemporal, e, redirect);
         }
     }
 
     // ---------------------------------------------------------------- Apoyo
+
+    private String regresarAlPase(Integer paseId, String codigoTemporal, ReglaNegocioException e,
+            RedirectAttributes redirect) {
+        redirect.addFlashAttribute("error", e.getMessage());
+        redirect.addAttribute("p", paseId);
+        redirect.addAttribute("t", codigoTemporal);
+        return "redirect:/caseta/pase";
+    }
 
     private String formularioPase(int visitanteId, int residenteId, Model model) {
         // obtenerPropio responde 404 si el visitante no es de este residente
@@ -133,14 +149,5 @@ public class PaseWebController {
         model.addAttribute("hoy", hoy);
         model.addAttribute("maximo", hoy.plusDays(30));
         return "residente/pase-nuevo";
-    }
-
-    /** "Ana Torres Díaz" -> "ana-torres-diaz", para el nombre del archivo que se descarga. */
-    private static String sinAcentos(String texto) {
-        return Normalizer.normalize(texto, Normalizer.Form.NFD)
-                .replaceAll("\\p{M}", "")
-                .replaceAll("[^A-Za-z0-9]+", "-")
-                .replaceAll("(^-|-$)", "")
-                .toLowerCase();
     }
 }
