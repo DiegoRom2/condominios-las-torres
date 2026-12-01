@@ -25,8 +25,8 @@
         <form th:action="@{/mi-cuenta/foto}" method="post" enctype="multipart/form-data">
             <div class="campo">
                 <label for="foto">Elige o toma una foto</label>
-                <!-- capture="user": en el celular abre la cámara frontal -->
-                <input id="foto" name="foto" type="file" accept="image/*" capture="user" required>
+                <!-- Sin "capture": así el celular deja elegir entre tomar la foto con la cámara o sacarla de la galería -->
+                <input id="foto" name="foto" type="file" accept="image/*" required>
                 <p class="nota">PNG o JPG de máximo 8 MB. Se guarda recortada en cuadro y sin la ubicación de la foto.</p>
                 <p class="error-campo" id="errorFoto"></p>
             </div>
