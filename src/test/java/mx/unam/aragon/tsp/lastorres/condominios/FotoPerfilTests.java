@@ -218,8 +218,9 @@ class FotoPerfilTests {
 
         String html = texto(get("/mi-cuenta", "vecina.foto", CONTRASENA));
 
-        // Sin "capture": en el celular se puede elegir entre la cámara y la galería
-        assertFalse(html.contains("capture="), "el campo de la foto no debe forzar la cámara");
+        // Dos botones: uno abre la cámara ("capture") y el otro la galería
+        assertTrue(html.contains("capture=\"user\""), "botón para tomar la foto con la cámara");
+        assertTrue(html.contains("id=\"fotoGaleria\" name=\"foto\""), "botón para elegir de la galería");
         assertTrue(html.contains("accept=\"image/*\""));
         assertTrue(html.contains("/cuentas/" + usuario("vecina.foto").getId() + "/foto?v="), "foto en la pantalla o la barra");
         assertTrue(html.contains("Avisos por correo"));

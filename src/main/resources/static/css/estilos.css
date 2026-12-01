@@ -228,3 +228,11 @@ input[type="file"] { padding: 7px; background: var(--fondo); }
 .casilla { display: flex; align-items: center; gap: 10px; font-weight: 400; }
 .casilla input { width: auto; }
 .nombre-con-foto { display: flex; align-items: center; gap: 10px; }
+
+/* Foto de perfil: los campos de archivo van ocultos y se abren con sus botones */
+.campo-oculto { display: none; }
+.botones-foto { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.botones-foto .boton { display: inline-block; margin: 0; }
+.boton:disabled { opacity: .5; cursor: not-allowed; }
+/* "Tomar foto" solo sirve en celular; en la computadora (mouse) se oculta */
+@media (hover: hover) and (pointer: fine) { .solo-celular { display: none !important; } }

@@ -23,15 +23,21 @@
     <section class="tarjeta formulario">
         <h2>Foto de perfil</h2>
         <form th:action="@{/mi-cuenta/foto}" method="post" enctype="multipart/form-data">
+            <!-- Dos campos, porque en Android 14 y 15 Chrome ya no deja escoger con uno solo:
+                 si el campo solo acepta imágenes abre directo la galería, y con "capture" abre solo la cámara.
+                 Se envía únicamente el que la persona usó (el JavaScript de abajo le pasa el nombre "foto"). -->
             <div class="campo">
-                <label for="foto">Elige o toma una foto</label>
-                <!-- Sin "capture": así el celular deja elegir entre tomar la foto con la cámara o sacarla de la galería -->
-                <input id="foto" name="foto" type="file" accept="image/*" required>
-                <p class="nota">PNG o JPG de máximo 8 MB. Se guarda recortada en cuadro y sin la ubicación de la foto.</p>
+                <div class="botones-foto">
+                    <label class="boton boton-secundario solo-celular" for="fotoCamara">Tomar foto</label>
+                    <label class="boton boton-secundario" for="fotoGaleria">Elegir una foto</label>
+                </div>
+                <input class="campo-oculto" id="fotoCamara" type="file" accept="image/*" capture="user">
+                <input class="campo-oculto" id="fotoGaleria" name="foto" type="file" accept="image/*">
+                <p class="nota" id="fotoElegida">PNG o JPG de máximo 8 MB. Se guarda recortada en cuadro y sin la ubicación de la foto.</p>
                 <p class="error-campo" id="errorFoto"></p>
             </div>
             <div class="botones">
-                <button class="boton" type="submit">Guardar foto</button>
+                <button class="boton" type="submit" id="guardarFoto">Guardar foto</button>
             </div>
         </form>
         <form th:if="${cuenta.urlFoto}" th:action="@{/mi-cuenta/foto/borrar}" method="post" style="margin-top:12px"
@@ -55,16 +61,31 @@
     </section>
 </main>
 <script>
-    // Revisa el tamaño antes de enviar, para no subir archivos enormes.
-    // El servidor vuelve a revisar tamaño y tipo: esto solo es para avisar más rápido.
-    document.getElementById('foto').addEventListener('change', function () {
-        const aviso = document.getElementById('errorFoto');
+    const camara = document.getElementById('fotoCamara');
+    const galeria = document.getElementById('fotoGaleria');
+    const aviso = document.getElementById('errorFoto');
+    const guardar = document.getElementById('guardarFoto');
+    guardar.disabled = true; // se activa al elegir una foto
+
+    // Al elegir con un botón: revisa el tamaño (el servidor vuelve a revisar tamaño y tipo;
+    // esto solo es para avisar más rápido) y deja que solo ese campo se envíe como "foto".
+    function elegir(campo, otro) {
         aviso.textContent = '';
-        if (this.files[0] && this.files[0].size > 8 * 1024 * 1024) {
+        const archivo = campo.files[0];
+        if (!archivo) return;
+        if (archivo.size > 8 * 1024 * 1024) {
             aviso.textContent = 'La foto no puede pesar más de 8 MB.';
-            this.value = '';
+            campo.value = '';
+            return;
         }
-    });
+        otro.value = '';
+        otro.removeAttribute('name');
+        campo.setAttribute('name', 'foto');
+        document.getElementById('fotoElegida').textContent = 'Foto elegida: ' + archivo.name;
+        guardar.disabled = false;
+    }
+    camara.addEventListener('change', () => elegir(camara, galeria));
+    galeria.addEventListener('change', () => elegir(galeria, camara));
 </script>
 </body>
 </html>

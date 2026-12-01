@@ -93,7 +93,7 @@ Todo el texto que escribe un usuario (nombres, motivo, etc.) se escapa con `Corr
 
 ### Foto de perfil
 
-- Se sube en **Mi cuenta** con `<input type="file" accept="image/*">`. En el celular deja elegir entre la cámara y la galería; en la computadora, abre el selector de archivos.
+- Se sube en **Mi cuenta** con dos botones: **Tomar foto** (`capture="user"`, abre la cámara frontal) y **Elegir una foto** (galería o archivos). Son dos porque en Android 14 y 15 Chrome ya no deja escoger con un solo campo: si solo acepta imágenes abre directo la galería, y con `capture` abre solo la cámara. En la computadora solo aparece "Elegir una foto".
 - Debe ser PNG o JPG (se revisa la firma del archivo con `Archivos.detectarTipo()`), de máximo 8 MB. Las medidas se revisan **antes** de decodificar la imagen: más de 40 megapíxeles se rechaza, para que un archivo pequeño que dice ser gigante no acabe con la memoria del servidor.
 - Se recorta al centro, se reduce a **256x256** con ImageIO y se guarda de nuevo como JPEG. Al volver a codificarla se borran los metadatos EXIF, entre ellos la **ubicación GPS**. Antes se lee la orientación del EXIF para girar la foto, porque si no las fotos de celular saldrían de lado.
 - Se guarda en la tabla `archivos`, no en disco. La foto anterior se borra al subir otra.
