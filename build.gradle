@@ -46,6 +46,9 @@ dependencies {
 	implementation 'com.github.librepdf:openpdf:2.0.3'
 	implementation 'org.dhatim:fastexcel:0.18.4'
 
+	// Códigos QR de los pases de entrada
+	implementation 'com.google.zxing:core:3.5.3'
+
 	// Base de datos en memoria solo para las pruebas automáticas (no toca Neon)
 	testRuntimeOnly 'com.h2database:h2'
 }

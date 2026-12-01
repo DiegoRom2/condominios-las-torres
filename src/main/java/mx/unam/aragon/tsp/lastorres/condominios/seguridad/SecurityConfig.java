@@ -50,12 +50,14 @@ public class SecurityConfig {
                         // Caseta de vigilancia
                         .requestMatchers("/caseta/**", "/bitacora/**").hasAnyRole("ADMIN", "GUARDIA")
                         // Pantallas del residente
-                        .requestMatchers("/mis-visitantes/**", "/mis-visitas/**").hasRole("RESIDENTE")
+                        .requestMatchers("/mis-visitantes/**", "/mis-visitas/**", "/mis-pases/**").hasRole("RESIDENTE")
                         // Lo demás (la página de inicio) pide haber iniciado sesión
                         .anyRequest().authenticated())
                 .formLogin(form -> form
                         .loginPage("/login")
-                        .defaultSuccessUrl("/", true)
+                        // false: si alguien llegó a una página sin sesión (por ejemplo, el guardia al
+                        // escanear un pase QR), después de iniciar sesión regresa a esa página
+                        .defaultSuccessUrl("/", false)
                         .failureHandler(loginFallido)
                         .permitAll())
                 .httpBasic(Customizer.withDefaults())

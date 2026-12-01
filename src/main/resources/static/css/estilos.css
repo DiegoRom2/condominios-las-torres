@@ -236,3 +236,12 @@ input[type="file"] { padding: 7px; background: var(--fondo); }
 .boton:disabled { opacity: .5; cursor: not-allowed; }
 /* "Tomar foto" solo sirve en celular; en la computadora (mouse) se oculta */
 @media (hover: hover) and (pointer: fine) { .solo-celular { display: none !important; } }
+
+/* Pases con QR */
+.qr { display: block; width: 100%; max-width: 280px; margin: 0 auto 16px; image-rendering: pixelated; }
+.pase-nuevo h2 { text-align: center; }
+.oculto-sin-js { display: none; }
+.pase-estado { border-left: 6px solid; }
+.pase-estado h2 { margin-top: 0; }
+.pase-valido { border-left-color: var(--exito-texto); background: var(--exito-fondo); color: var(--exito-texto); }
+.pase-invalido { border-left-color: var(--error-texto); background: var(--error-fondo); color: var(--error-texto); }
