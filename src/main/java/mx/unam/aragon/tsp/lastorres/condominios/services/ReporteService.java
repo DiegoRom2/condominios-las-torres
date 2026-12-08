@@ -39,6 +39,8 @@ public class ReporteService implements IReporteService {
 
     private static final ZoneId ZONA_HORARIA = ZoneId.of("America/Mexico_City");
     private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+    private static final DateTimeFormatter FORMATO_DIA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final DateTimeFormatter FORMATO_HORA = DateTimeFormatter.ofPattern("HH:mm");
 
     // Paleta alineada con estilos.css (#1f4e79, #f3f5f8, #dbe1e8, #5d6b7a)
     private static final Color COLOR_PRIMARIO = new Color(31, 78, 121);
@@ -78,20 +80,24 @@ public class ReporteService implements IReporteService {
             if (accesos.isEmpty()) {
                 agregarMensajeVacioPdf(doc, "No hay accesos registrados para mostrar.");
             } else {
-                PdfPTable tabla = new PdfPTable(new float[] { 2.4f, 1.5f, 2.5f, 1.6f, 1.6f, 1.0f });
+                PdfPTable tabla = new PdfPTable(new float[] { 2.4f, 0.8f, 1.1f, 2.4f, 1.2f, 0.8f, 1.2f, 0.8f, 0.9f });
                 tabla.setWidthPercentage(100);
                 tabla.setHeaderRows(1);
 
-                agregarEncabezadosTablaPdf(tabla, "Visitante", "Vivienda", "Motivo", "Entrada", "Salida", "Estado");
+                agregarEncabezadosTablaPdf(tabla, "Visitante", "Torre", "Número interior", "Motivo",
+                        "Fecha entrada", "Hora entrada", "Fecha salida", "Hora salida", "Estado");
 
                 for (int i = 0; i < accesos.size(); i++) {
                     AccesoDto a = accesos.get(i);
                     Color fondo = (i % 2 == 1) ? COLOR_FILA_PAR : Color.WHITE;
                     agregarCeldaPdf(tabla, textoSeguro(a.getVisitante()), fondo, Element.ALIGN_LEFT);
-                    agregarCeldaPdf(tabla, textoSeguro(a.getVivienda()), fondo, Element.ALIGN_LEFT);
+                    agregarCeldaPdf(tabla, textoSeguro(a.getTorre()), fondo, Element.ALIGN_CENTER);
+                    agregarCeldaPdf(tabla, textoSeguro(a.getNumero()), fondo, Element.ALIGN_CENTER);
                     agregarCeldaPdf(tabla, textoSeguro(a.getMotivo()), fondo, Element.ALIGN_LEFT);
-                    agregarCeldaPdf(tabla, formatearFecha(a.getFechaEntrada()), fondo, Element.ALIGN_CENTER);
-                    agregarCeldaPdf(tabla, formatearFecha(a.getFechaSalida()), fondo, Element.ALIGN_CENTER);
+                    agregarCeldaPdf(tabla, formatear(a.getFechaEntrada(), FORMATO_DIA), fondo, Element.ALIGN_CENTER);
+                    agregarCeldaPdf(tabla, formatear(a.getFechaEntrada(), FORMATO_HORA), fondo, Element.ALIGN_CENTER);
+                    agregarCeldaPdf(tabla, formatear(a.getFechaSalida(), FORMATO_DIA), fondo, Element.ALIGN_CENTER);
+                    agregarCeldaPdf(tabla, formatear(a.getFechaSalida(), FORMATO_HORA), fondo, Element.ALIGN_CENTER);
                     agregarCeldaPdf(tabla, a.isDentro() ? "Dentro" : "Salió", fondo, Element.ALIGN_CENTER);
                 }
 
@@ -115,30 +121,32 @@ public class ReporteService implements IReporteService {
         try (Workbook wb = new Workbook(baos, "Condominios Las Torres", "1.0")) {
             Worksheet ws = wb.newWorksheet("Bitácora");
 
-            ws.width(0, 28);
-            ws.width(1, 18);
-            ws.width(2, 32);
-            ws.width(3, 20);
-            ws.width(4, 20);
-            ws.width(5, 14);
+            int[] anchos = { 28, 8, 16, 32, 14, 12, 14, 12, 12 };
+            for (int c = 0; c < anchos.length; c++) {
+                ws.width(c, anchos[c]);
+            }
 
-            escribirEncabezadoExcel(ws, "Condominio Las Torres — " + subtitulo, 6);
+            escribirEncabezadoExcel(ws, "Condominio Las Torres — " + subtitulo, anchos.length);
 
-            String[] columnas = { "Visitante", "Vivienda", "Motivo", "Entrada", "Salida", "Estado" };
+            String[] columnas = { "Visitante", "Torre", "Número interior", "Motivo",
+                    "Fecha entrada", "Hora entrada", "Fecha salida", "Hora salida", "Estado" };
             escribirCabeceraTablaExcel(ws, 3, columnas);
 
             int fila = 4;
             for (int i = 0; i < accesos.size(); i++) {
                 AccesoDto a = accesos.get(i);
                 ws.value(fila, 0, textoSeguro(a.getVisitante()));
-                ws.value(fila, 1, textoSeguro(a.getVivienda()));
-                ws.value(fila, 2, textoSeguro(a.getMotivo()));
-                ws.value(fila, 3, formatearFecha(a.getFechaEntrada()));
-                ws.value(fila, 4, formatearFecha(a.getFechaSalida()));
-                ws.value(fila, 5, a.isDentro() ? "Dentro" : "Salió");
+                ws.value(fila, 1, textoSeguro(a.getTorre()));
+                ws.value(fila, 2, textoSeguro(a.getNumero()));
+                ws.value(fila, 3, textoSeguro(a.getMotivo()));
+                ws.value(fila, 4, formatear(a.getFechaEntrada(), FORMATO_DIA));
+                ws.value(fila, 5, formatear(a.getFechaEntrada(), FORMATO_HORA));
+                ws.value(fila, 6, formatear(a.getFechaSalida(), FORMATO_DIA));
+                ws.value(fila, 7, formatear(a.getFechaSalida(), FORMATO_HORA));
+                ws.value(fila, 8, a.isDentro() ? "Dentro" : "Salió");
 
                 if (i % 2 == 1) {
-                    ws.range(fila, 0, fila, 5).style().fillColor(HEX_FILA_PAR).set();
+                    ws.range(fila, 0, fila, 8).style().fillColor(HEX_FILA_PAR).set();
                 }
                 fila++;
             }
@@ -313,8 +321,8 @@ public class ReporteService implements IReporteService {
                 .set();
     }
 
-    private String formatearFecha(LocalDateTime fecha) {
-        return fecha != null ? fecha.format(FORMATO_FECHA) : "—";
+    private String formatear(LocalDateTime fecha, DateTimeFormatter formato) {
+        return fecha != null ? fecha.format(formato) : "—";
     }
 
     private String textoSeguro(String texto) {

@@ -35,12 +35,20 @@ public class AccesoEntity {
     /*
      * Se guarda una "foto" del nombre y la vivienda al momento de entrar,
      * para que la bitácora no cambie si después se editan esos datos.
+     * La vivienda va en columnas separadas (torre, número y piso) para poder ordenar y filtrar por cada una.
      */
     @Column(name = "nombre_visitante", nullable = false, length = 150)
     private String nombreVisitante;
 
-    @Column(nullable = false, length = 30)
-    private String vivienda;
+    @Column(nullable = false, length = 10)
+    private String torre;
+
+    /** Número interior de la vivienda, por ejemplo "101". */
+    @Column(nullable = false, length = 10)
+    private String numero;
+
+    @Column(nullable = false)
+    private int piso;
 
     @Column(nullable = false, length = 120)
     private String motivo;
@@ -52,12 +60,19 @@ public class AccesoEntity {
     @Column(name = "fecha_salida")
     private LocalDateTime fechaSalida;
 
-    public AccesoEntity(VisitanteEntity visitante, String nombreVisitante, String vivienda,
+    public AccesoEntity(VisitanteEntity visitante, String nombreVisitante, ViviendaEntity vivienda,
             String motivo, LocalDateTime fechaEntrada) {
         this.visitante = visitante;
         this.nombreVisitante = nombreVisitante;
-        this.vivienda = vivienda;
+        this.torre = vivienda.getTorre();
+        this.numero = vivienda.getNumero();
+        this.piso = vivienda.getPiso();
         this.motivo = motivo;
         this.fechaEntrada = fechaEntrada;
+    }
+
+    /** Texto amigable de la vivienda, por ejemplo "Torre A - 101". No es columna: se arma al vuelo. */
+    public String getVivienda() {
+        return "Torre " + torre + " - " + numero;
     }
 }

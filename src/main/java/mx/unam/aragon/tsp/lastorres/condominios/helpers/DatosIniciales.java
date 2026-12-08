@@ -134,7 +134,7 @@ public class DatosIniciales implements CommandLineRunner {
         VisitanteEntity ana = visitanteRepository.save(new VisitanteEntity("Ana", "Torres", "Díaz", "ABC1234", laura));
         visitanteRepository.save(new VisitanteEntity("Jorge", "Ramírez", "Soto", "", carlos));
 
-        accesoRepository.save(new AccesoEntity(ana, "Ana Torres Díaz", Mappers.etiqueta(a101), "Visita familiar",
+        accesoRepository.save(new AccesoEntity(ana, "Ana Torres Díaz", a101, "Visita familiar",
                 LocalDateTime.now(ZoneId.of("America/Mexico_City")).minusHours(1)));
     }
 }

@@ -251,3 +251,17 @@ input[type="file"] { padding: 7px; background: var(--fondo); }
 .cuenta-regresiva { height: 6px; background: var(--fondo); border-radius: 999px; overflow: hidden; max-width: 280px; margin: 0 auto; }
 .cuenta-regresiva div { height: 100%; background: var(--primario); transition: width 1s linear; }
 #restantes { text-align: center; }
+
+/* Ventanas propias para confirmar y avisar (js/ventanas.js) */
+.ventana { border: none; border-radius: 12px; padding: 24px; max-width: 420px; width: calc(100% - 32px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .25); color: var(--texto); }
+.ventana::backdrop { background: rgba(15, 30, 45, .45); }
+.ventana h2 { margin: 0 0 8px; font-size: 1.15rem; }
+.ventana p { margin: 0 0 20px; line-height: 1.5; }
+.ventana .botones { justify-content: flex-end; margin-top: 0; }
+.boton-peligro-lleno { background: var(--error-texto); border-color: var(--error-texto); color: #fff; }
+.boton-peligro-lleno:hover { background: #8f2a20; }
+
+/* Tablas con encabezado en dos renglones (Vivienda → Torre | Número; Entrada → Fecha | Hora) */
+.tabla-agrupada th.grupo { text-align: center; border-bottom: 1px solid var(--borde); }
+.tabla-agrupada thead tr:first-child th[rowspan] { vertical-align: bottom; }

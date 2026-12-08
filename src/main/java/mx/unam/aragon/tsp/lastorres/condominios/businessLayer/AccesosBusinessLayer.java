@@ -2,7 +2,9 @@ package mx.unam.aragon.tsp.lastorres.condominios.businessLayer;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -41,10 +43,22 @@ public class AccesosBusinessLayer {
         this.eventos = eventos;
     }
 
-    /** Todos los accesos, del más reciente al más antiguo. */
+    /**
+     * Todos los accesos, del más reciente al más antiguo. Cada uno dice si su salida se puede anular:
+     * solo la del acceso más reciente de cada visitante, y solo si el visitante sigue autorizado.
+     */
+    @Transactional(readOnly = true)
     public List<AccesoDto> obtenerTodos() {
-        return accesoRepository.findAllByOrderByFechaEntradaDesc().stream()
-                .map(Mappers::toDto)
+        List<AccesoEntity> accesos = accesoRepository.findAllByOrderByFechaEntradaDescIdDesc();
+        // La lista viene del más reciente al más antiguo: el primero que aparece de cada visitante es su último acceso
+        Set<Integer> visitantesVistos = new HashSet<>();
+        return accesos.stream()
+                .map(a -> {
+                    AccesoDto dto = Mappers.toDto(a);
+                    boolean esElUltimo = visitantesVistos.add(a.getVisitante().getId());
+                    dto.setAnulable(esElUltimo && a.getFechaSalida() != null && a.getVisitante().isActivo());
+                    return dto;
+                })
                 .toList();
     }
 
@@ -78,7 +92,7 @@ public class AccesosBusinessLayer {
         AccesoEntity entity = accesoRepository.save(new AccesoEntity(
                 visitante,
                 nombre,
-                Mappers.etiqueta(visitante.getResidente().getVivienda()),
+                visitante.getResidente().getVivienda(),
                 dtoIn.getMotivo().trim(),
                 LocalDateTime.now(ZONA_HORARIA)));
 
@@ -109,6 +123,39 @@ public class AccesosBusinessLayer {
         accesoRepository.save(entity);
 
         return new IdDto(id, "Salida registrada");
+    }
+
+    /**
+     * Deshace una salida registrada por error: el visitante vuelve a aparecer dentro.
+     * Reglas: solo la última salida de ese visitante (si ya volvió a entrar, no se puede, porque
+     * quedaría "dentro" dos veces) y solo si el visitante sigue autorizado.
+     */
+    @Transactional
+    public IdDto anularSalida(int id) {
+        AccesoEntity entity = obtenerEntidad(id);
+        VisitanteEntity visitante = entity.getVisitante();
+
+        if (entity.getFechaSalida() == null) {
+            throw new ReglaNegocioException("Este acceso no tiene salida registrada");
+        }
+        if (accesoRepository.existsByVisitante_IdAndFechaSalidaIsNull(visitante.getId())) {
+            throw new ReglaNegocioException(entity.getNombreVisitante()
+                    + " ya volvió a entrar; no se puede anular una salida anterior");
+        }
+        boolean esElUltimo = accesoRepository.findFirstByVisitante_IdOrderByFechaEntradaDescIdDesc(visitante.getId())
+                .map(ultimo -> ultimo.getId().equals(entity.getId()))
+                .orElse(false);
+        if (!esElUltimo) {
+            throw new ReglaNegocioException("Solo se puede anular la última salida de " + entity.getNombreVisitante());
+        }
+        if (!visitante.isActivo()) {
+            throw new ReglaNegocioException(entity.getNombreVisitante() + " ya no está autorizado");
+        }
+
+        entity.setFechaSalida(null);
+        accesoRepository.save(entity);
+
+        return new IdDto(id, "Salida anulada: " + entity.getNombreVisitante() + " vuelve a aparecer dentro");
     }
 
     private AccesoEntity obtenerEntidad(int id) {

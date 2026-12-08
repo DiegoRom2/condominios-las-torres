@@ -12,24 +12,49 @@
             <a class="boton boton-secundario" th:href="@{/caseta}">Volver a la caseta</a>
         </div>
     </div>
+    <div th:replace="~{fragmentos :: avisos}"></div>
 
     <section class="tarjeta">
         <p class="vacio" th:if="${#lists.isEmpty(accesos)}">Todavía no hay accesos registrados.</p>
         <div class="tabla-scroll" th:unless="${#lists.isEmpty(accesos)}">
-            <table>
+            <table class="tabla-agrupada">
                 <thead>
-                <tr><th>Visitante</th><th>Vivienda</th><th>Motivo</th><th>Entrada</th><th>Salida</th><th>Estado</th></tr>
+                <tr>
+                    <th rowspan="2">Visitante</th>
+                    <th colspan="2" class="grupo">Vivienda</th>
+                    <th rowspan="2">Motivo</th>
+                    <th colspan="2" class="grupo">Entrada</th>
+                    <th colspan="2" class="grupo">Salida</th>
+                    <th rowspan="2">Estado</th>
+                    <th rowspan="2"></th>
+                </tr>
+                <tr>
+                    <th>Torre</th><th>Número interior</th>
+                    <th>Fecha</th><th>Hora</th>
+                    <th>Fecha</th><th>Hora</th>
+                </tr>
                 </thead>
                 <tbody>
                 <tr th:each="a : ${accesos}">
                     <td th:text="${a.visitante}"></td>
-                    <td th:text="${a.vivienda}"></td>
+                    <td th:text="${a.torre}"></td>
+                    <td th:text="${a.numero}"></td>
                     <td th:text="${a.motivo}"></td>
-                    <td th:text="${#temporals.format(a.fechaEntrada, 'dd/MM/yyyy HH:mm')}"></td>
-                    <td th:text="${a.fechaSalida != null} ? ${#temporals.format(a.fechaSalida, 'dd/MM/yyyy HH:mm')} : '—'"></td>
+                    <td th:text="${#temporals.format(a.fechaEntrada, 'dd/MM/yyyy')}"></td>
+                    <td th:text="${#temporals.format(a.fechaEntrada, 'HH:mm')}"></td>
+                    <td th:text="${a.fechaSalida != null} ? ${#temporals.format(a.fechaSalida, 'dd/MM/yyyy')} : '—'"></td>
+                    <td th:text="${a.fechaSalida != null} ? ${#temporals.format(a.fechaSalida, 'HH:mm')} : '—'"></td>
                     <td>
                         <span class="pastilla pastilla-dentro" th:if="${a.dentro}">Dentro</span>
                         <span class="pastilla pastilla-salio" th:unless="${a.dentro}">Salió</span>
+                    </td>
+                    <td>
+                        <!-- Solo la última salida de cada visitante se puede anular (ver AccesosBusinessLayer) -->
+                        <form th:if="${a.anulable}" th:action="@{/bitacora/{id}/anular-salida(id=${a.id})}" method="post"
+                              data-confirmar="¿Estás seguro de querer anular la salida?" data-titulo-confirmar="Anular salida"
+                              data-boton-confirmar="Anular" data-peligro="true">
+                            <button class="boton boton-chico boton-peligro" type="submit">Anular salida</button>
+                        </form>
                     </td>
                 </tr>
                 </tbody>

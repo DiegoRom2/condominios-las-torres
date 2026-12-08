@@ -57,4 +57,10 @@ public class AccesoController {
     public IdDto registrarSalida(@PathVariable int id) {
         return accesosBusinessLayer.registrarSalida(id);
     }
+
+    /** Deshace una salida registrada por error (solo la última del visitante). */
+    @PutMapping("/{id}/anular-salida")
+    public IdDto anularSalida(@PathVariable int id) {
+        return accesosBusinessLayer.anularSalida(id);
+    }
 }

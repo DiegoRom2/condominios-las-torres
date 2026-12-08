@@ -64,6 +64,16 @@ public class CasetaWebController {
         return "redirect:/caseta";
     }
 
+    @PostMapping("/bitacora/{id}/anular-salida")
+    public String anularSalida(@PathVariable int id, RedirectAttributes redirect) {
+        try {
+            redirect.addFlashAttribute("mensaje", accesosBusinessLayer.anularSalida(id).getMensaje());
+        } catch (ReglaNegocioException e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/bitacora";
+    }
+
     @GetMapping("/bitacora")
     public String bitacora(Model model) {
         model.addAttribute("accesos", accesosBusinessLayer.obtenerTodos());

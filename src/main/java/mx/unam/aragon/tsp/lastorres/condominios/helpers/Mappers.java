@@ -54,9 +54,13 @@ public class Mappers {
                 entity.getVisitante().getId(),
                 entity.getNombreVisitante(),
                 entity.getVivienda(),
+                entity.getTorre(),
+                entity.getNumero(),
+                entity.getPiso(),
                 entity.getMotivo(),
                 entity.getFechaEntrada(),
-                entity.getFechaSalida());
+                entity.getFechaSalida(),
+                false);
     }
 
     /** Texto amigable de una vivienda, por ejemplo "Torre A - 101". */
