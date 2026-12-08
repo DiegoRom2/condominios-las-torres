@@ -1309,7 +1309,7 @@
           ]
         },
         {
-          "name": "Registrar salida",
+          "name": "Autorizar salida",
           "request": {
             "method": "PUT",
             "header": [],
@@ -1521,7 +1521,7 @@
           ]
         },
         {
-          "name": "Registrar la salida de nuevo",
+          "name": "Autorizar la salida de nuevo",
           "request": {
             "method": "PUT",
             "header": [],

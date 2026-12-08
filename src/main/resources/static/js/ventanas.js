@@ -3,7 +3,7 @@
  * que solo dicen "Aceptar" y no se pueden adaptar.
  *
  * - Un formulario con data-confirmar="¿Seguro…?" pregunta antes de enviarse.
- *   data-boton-confirmar cambia el texto del botón (por ejemplo "Registrar" o "Anular")
+ *   data-boton-confirmar cambia el texto del botón (por ejemplo "Autorizar" o "Anular")
  *   y data-peligro="true" lo pinta en rojo.
  * - Un elemento con data-ventana-aviso se muestra como ventana al cargar la página
  *   (por ejemplo "Ingresa un dato válido"); data-titulo le pone título.

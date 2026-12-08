@@ -69,7 +69,7 @@ public class CasetaWebController {
     public String registrarSalida(@PathVariable int id, RedirectAttributes redirect) {
         try {
             accesosBusinessLayer.registrarSalida(id);
-            redirect.addFlashAttribute("mensaje", "Salida registrada");
+            redirect.addFlashAttribute("mensaje", "Salida autorizada");
         } catch (ReglaNegocioException e) {
             redirect.addFlashAttribute("error", e.getMessage());
         }

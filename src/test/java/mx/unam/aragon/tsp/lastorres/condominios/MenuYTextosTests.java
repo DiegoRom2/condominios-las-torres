@@ -52,6 +52,8 @@ class MenuYTextosTests {
         assertTrue(html.contains("Visitantes dentro"));
         assertTrue(html.contains("Visitantes registrados"));
         assertTrue(html.contains("Autorizar entrada"));
+        // En la salida el guardia también decide (revisa antes de levantar la plumilla)
+        assertTrue(html.contains("Autorizar salida") || html.contains("No hay visitantes dentro"));
         assertTrue(html.contains("Caseta (Inicio)"));
         assertTrue(html.contains("Ver bitácora"));
         assertFalse(html.contains("href=\"/visitantes\""), "el guardia no ve Visitantes en el menú");

@@ -12,9 +12,9 @@ API REST en **Java 21 + Spring Boot** para controlar quién entra y sale del con
 - Registra las **viviendas** (torre, número interior y piso); en pantalla, la sección se llama **Torres**.
 - Registra a los **residentes** de cada vivienda.
 - Cada residente da de alta a sus **visitantes registrados** desde su propia cuenta.
-- **Registrado** y **autorizado** no son lo mismo: el residente *registra* a quien puede visitarlo, y el guardia *autoriza* su entrada en la caseta ("Autorizar entrada").
-- El guardia autoriza la **entrada** y registra la **salida** de cada visitante y puede consultar **quién está dentro** en este momento. La **caseta es la página de inicio** del administrador y del guardia, con contadores arriba (visitantes dentro, viviendas, residentes y visitantes registrados).
-- Antes de registrar una salida se pide confirmar, y si se registró por error se puede **anular la salida** desde la bitácora.
+- **Registrado** y **autorizado** no son lo mismo: el residente *registra* a quien puede visitarlo, y el guardia *autoriza* su entrada y su salida en la caseta ("Autorizar entrada" y "Autorizar salida").
+- El guardia autoriza la **entrada** y la **salida** de cada visitante y puede consultar **quién está dentro** en este momento. La **caseta es la página de inicio** del administrador y del guardia, con contadores arriba (visitantes dentro, viviendas, residentes y visitantes registrados).
+- Antes de autorizar una salida se pide confirmar, y si se autorizó por error se puede **anular la salida** desde la bitácora.
 - Las tablas de **Bitácora, Visitantes, Residentes y Torres** tienen una **flechita en cada columna** para ordenar (ascendente o descendente) y filtrar. Los filtros se combinan, y "Quitar filtros" los borra todos. Si se escribe un dato que no puede existir (una torre que no hay, un piso con letras, una fecha futura), sale la ventana **"Ingresa un dato válido"**.
 - **Exportar PDF y Excel** (bitácora y visitantes) respeta el orden y los filtros que tiene la tabla.
 - Nombre, **apellido paterno** y **apellido materno** (opcional) se guardan por separado. El teléfono se escribe con la lada **+52** fija y se guardan solo los 10 dígitos.
@@ -51,7 +51,7 @@ El sistema pide iniciar sesión. Hay tres roles:
 | Rol | Usuario inicial | Qué puede hacer |
 |---|---|---|
 | Administrador | `admin` | Todo. Menú: **Caseta (Inicio)**, **Visitantes** y **Viviendas ▾** (Residentes, Torres y Solicitudes de cuenta, con el número de solicitudes pendientes). También Swagger |
-| Guardia | `guardia` | Menú: **Caseta (Inicio)**. Autorizar entradas, registrar salidas, anular una salida y consultar la bitácora (botón "Ver bitácora") |
+| Guardia | `guardia` | Menú: **Caseta (Inicio)**. Autorizar entradas y salidas, anular una salida y consultar la bitácora (botón "Ver bitácora") |
 | Residente | (cada quien crea la suya en `/registro`) | Menú: **Mis visitantes** y **Mis pases QR**. Registrar a sus visitantes, generar pases QR, ver su historial de visitas y elegir si recibe avisos de llegada |
 
 Los tres roles tienen la pantalla **Mi cuenta** (`/mi-cuenta`, clic en tu nombre en la barra) para subir o quitar su foto de perfil.
@@ -262,7 +262,7 @@ docker run -p 8081:8081 -e DB_URL="..." -e DB_USER="..." -e DB_PASSWORD="..." co
 | GET | `/api/v1/accesos/dentro` | Visitantes dentro en este momento |
 | GET | `/api/v1/accesos/{id}` | Un acceso |
 | POST | `/api/v1/accesos/entrada` | Autorizar entrada |
-| PUT | `/api/v1/accesos/{id}/salida` | Registrar salida |
+| PUT | `/api/v1/accesos/{id}/salida` | Autorizar salida |
 | PUT | `/api/v1/accesos/{id}/anular-salida` | Anular la última salida de un visitante (vuelve a quedar dentro) |
 | GET | `/api/v1/reportes/bitacora/pdf` · `/excel` | Bitácora en PDF o Excel (`?soloDentro=true` para solo quien está dentro) |
 | GET | `/api/v1/reportes/visitantes/pdf` · `/excel` | Visitantes registrados en PDF o Excel |

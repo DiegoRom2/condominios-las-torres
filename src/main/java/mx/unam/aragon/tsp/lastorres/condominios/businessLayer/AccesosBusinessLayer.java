@@ -147,7 +147,7 @@ public class AccesosBusinessLayer {
         entity.setFechaSalida(LocalDateTime.now(ZONA_HORARIA));
         accesoRepository.save(entity);
 
-        return new IdDto(id, "Salida registrada");
+        return new IdDto(id, "Salida autorizada");
     }
 
     /**

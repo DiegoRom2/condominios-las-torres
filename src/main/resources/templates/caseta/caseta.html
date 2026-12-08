@@ -74,9 +74,9 @@
                     <td th:text="${#temporals.format(a.fechaEntrada, 'dd/MM/yyyy HH:mm')}"></td>
                     <td>
                         <form th:action="@{/caseta/{id}/salida(id=${a.id})}" method="post"
-                              th:data-confirmar="${'¿Estás seguro de querer registrar la salida de ' + a.visitante + '?'}"
-                              data-titulo-confirmar="Registrar salida" data-boton-confirmar="Registrar">
-                            <button class="boton boton-chico" type="submit">Registrar salida</button>
+                              th:data-confirmar="${'¿Estás seguro de querer autorizar la salida de ' + a.visitante + '?'}"
+                              data-titulo-confirmar="Autorizar salida" data-boton-confirmar="Autorizar">
+                            <button class="boton boton-chico" type="submit">Autorizar salida</button>
                         </form>
                     </td>
                 </tr>
