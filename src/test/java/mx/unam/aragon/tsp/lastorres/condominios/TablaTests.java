@@ -123,7 +123,14 @@ class TablaTests {
         assertTrue(consulta.isDescendente());
         assertFalse(consulta.filtros().containsKey("vacio"));
         assertTrue(consulta.conOrden("numero", "asc").contains("torre=A"));
-        assertEquals("?orden=nombre&dir=desc", consulta.sinFiltros());
+        // "Quitar" de una columna solo quita ese filtro y conserva el orden
+        String sinTorre = consulta.sin("torre");
+        assertFalse(sinTorre.contains("torre="));
+        assertTrue(sinTorre.contains("orden=nombre") && sinTorre.contains("dir=desc"));
+        // "Quitar filtros" quita todo, también el orden
+        assertEquals("?", consulta.sinFiltros());
+        assertTrue(Consulta.de(Map.of("orden", "nombre")).hayFiltrosUOrden(), "solo con orden también sale el botón");
+        assertFalse(Consulta.vacia().hayFiltrosUOrden());
         assertFalse(consulta.otros("torre").containsKey("torre"));
     }
 }

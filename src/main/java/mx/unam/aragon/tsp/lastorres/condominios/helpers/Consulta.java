@@ -70,6 +70,11 @@ public final class Consulta {
         return !filtros().isEmpty();
     }
 
+    /** ¿Se eligió algún filtro o algún orden? (para mostrar el botón "Quitar filtros") */
+    public boolean hayFiltrosUOrden() {
+        return hayFiltros() || getOrden() != null;
+    }
+
     /** ¿Alguna de estas claves tiene filtro? (para marcar la flechita de la columna) */
     public boolean filtradaPor(String... claves) {
         return Arrays.stream(claves).anyMatch(filtros()::containsKey);
@@ -91,21 +96,19 @@ public final class Consulta {
         return url(nuevos);
     }
 
-    /** "?..." sin los filtros de estas claves (botón "Quitar" de una columna). */
+    /** "?..." sin el filtro de estas claves y conservando lo demás (enlace "Quitar" dentro de la flechita de una columna). */
     public String sin(String... claves) {
         Map<String, String> nuevos = new LinkedHashMap<>(parametros);
         Arrays.stream(claves).forEach(nuevos::remove);
         return url(nuevos);
     }
 
-    /** "?..." sin ningún filtro, conservando el orden (botón "Quitar filtros"). */
+    /**
+     * Botón "Quitar filtros": un solo botón que quita todo, los filtros y el orden,
+     * y la tabla regresa a como se ve al entrar a la página.
+     */
     public String sinFiltros() {
-        Map<String, String> nuevos = new LinkedHashMap<>();
-        if (getOrden() != null) {
-            nuevos.put(ORDEN, getOrden());
-            nuevos.put(DIRECCION, isDescendente() ? DESCENDENTE : "asc");
-        }
-        return url(nuevos);
+        return url(Map.of());
     }
 
     /** "?..." con todo (para los botones de exportar); "" si no hay nada. */

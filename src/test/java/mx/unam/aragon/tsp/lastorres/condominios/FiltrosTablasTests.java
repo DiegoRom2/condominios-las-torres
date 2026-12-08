@@ -105,6 +105,12 @@ class FiltrosTablasTests {
         assertTrue(respuesta.body().contains("Ingresa un dato válido"), "falta la ventana");
         assertTrue(respuesta.body().contains("No existe la torre «Z»."));
         assertTrue(respuesta.body().contains("Quitar filtros"));
+
+        // Con solo un orden elegido también aparece "Quitar filtros", y regresa a la página sin nada
+        String soloOrden = get("/bitacora?orden=visitante&dir=desc", "guardia:guardia-test").body();
+        assertTrue(soloOrden.contains("Quitar filtros"));
+        assertTrue(soloOrden.contains("href=\"?\">Quitar filtros"));
+        assertFalse(get("/bitacora", "guardia:guardia-test").body().contains("Quitar filtros"));
     }
 
     @Test

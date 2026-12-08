@@ -100,6 +100,8 @@
                     <span>Piso</span>
                     <input type="text" inputmode="numeric" name="piso" th:value="${consulta.get('piso')}" placeholder="Ej. 2">
                 </label>
+                <!--/* "Quitar" solo quita el filtro de esta columna; para quitar todo (filtros y orden)
+                       está el botón "Quitar filtros" arriba de la tabla. No hay botón para quitar el orden. */-->
                 <div class="flechita-botones">
                     <a th:if="${filtrada}" th:href="${tipo == 'numero' ? consulta.sin(clave, 'piso') : consulta.sin(clave)}">Quitar</a>
                     <button class="boton boton-chico" type="submit">Filtrar</button>
@@ -110,11 +112,12 @@
 </span>
 
 <!--
-    Arriba de una tabla con flechitas: cuántos renglones se ven y el botón "Quitar filtros".
+    Arriba de una tabla con flechitas: cuántos renglones se ven y el botón "Quitar filtros"
+    (sale en cuanto se elige un filtro o un orden, y los quita todos).
     Si algún filtro trae un dato que no puede existir, sale la ventana "Ingresa un dato válido".
 -->
 <th:block th:fragment="estadoFiltros">
-    <div class="filtros-activos" th:if="${consulta.hayFiltros()}">
+    <div class="filtros-activos" th:if="${consulta.hayFiltrosUOrden()}">
         <span>Mostrando <strong th:text="${tabla.filas.size()}">0</strong> de <span th:text="${tabla.total}">0</span>
             · <span th:text="${tabla.descripcion}"></span></span>
         <a class="boton boton-chico boton-secundario" th:href="${consulta.sinFiltros()}">Quitar filtros</a>
