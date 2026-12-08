@@ -467,20 +467,21 @@ h1 { letter-spacing: -.2px; }
 }
 .ver-contrasena:hover { color: var(--primario); background: var(--fondo); }
 
-/* ---------- Login: marca a la izquierda y formulario a la derecha ---------- */
-.login { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+/* ---------- Login: panel de marca angosto a la izquierda y el formulario como protagonista ---------- */
+/* El panel ocupa cerca de un tercio y nunca más de 460 px, para que la vista vaya directo al formulario */
+.login { min-height: 100vh; display: grid; grid-template-columns: clamp(320px, 34vw, 460px) minmax(0, 1fr); }
 .login-marca {
   background: var(--primario);
   color: #fff;
-  padding: 56px clamp(28px, 6vw, 80px) 32px;
+  padding: 48px clamp(28px, 3vw, 44px) 28px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 32px;
 }
-.login-marca .logo-torres { width: 52px; height: 52px; }
-.login-marca .logo-nombre { font-size: 2.1rem; }
-.login-lema { margin: 14px 0 44px; color: #dbe6f2; font-size: 1.05rem; }
+.login-marca .logo-torres { width: 42px; height: 42px; }
+.login-marca .logo-nombre { font-size: 1.7rem; }
+.login-lema { margin: 12px 0 40px; color: #dbe6f2; font-size: 1rem; }
 .login-ventajas { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; max-width: 400px; }
 .login-ventajas li { display: flex; align-items: flex-start; gap: 14px; color: #dbe6f2; font-size: .93rem; }
 .login-ventajas strong { display: block; color: #fff; font-family: var(--letra-titulos); font-weight: 600; font-size: 1rem; }
@@ -497,7 +498,7 @@ h1 { letter-spacing: -.2px; }
   font-size: 1.3rem;
 }
 .login-pie { margin: 0; color: #9fb6cf; font-size: .85rem; }
-.login-formulario { display: flex; align-items: center; justify-content: center; padding: 32px 20px; }
+.login-formulario { display: flex; align-items: center; justify-content: center; padding: 40px 24px; }
 .login .caja-login { max-width: 400px; padding: 28px; }
 .login .caja-login h1 { text-align: left; margin-bottom: 2px; }
 .login .caja-login > .suave { text-align: left; margin: 0 0 20px; }
