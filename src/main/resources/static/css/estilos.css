@@ -119,7 +119,10 @@ h2 { font-size: 1.15rem; margin: 0 0 12px; }
 .tabla-scroll { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--borde); }
-th { font-size: .8rem; text-transform: uppercase; letter-spacing: .4px; color: var(--texto-suave); }
+th { font-size: .8rem; text-transform: uppercase; letter-spacing: .4px; color: #44546a; }
+/* Encabezado con fondo para separarlo de los datos, y renglones alternados */
+thead th { background: #e8eef5; border-bottom: 1px solid #c5d1de; }
+tbody tr:nth-child(even) td { background: #f7f9fb; }
 tr:last-child td { border-bottom: none; }
 .acciones { display: flex; gap: 8px; flex-wrap: wrap; }
 .acciones form { margin: 0; }
@@ -267,8 +270,10 @@ input[type="file"] { padding: 7px; background: var(--fondo); }
 .boton-peligro-lleno:hover { background: #8f2a20; }
 
 /* Tablas con encabezado en dos renglones (Vivienda → Torre | Número; Entrada → Fecha | Hora) */
-.tabla-agrupada th.grupo { text-align: center; border-bottom: 1px solid var(--borde); }
-.tabla-agrupada thead tr:first-child th[rowspan] { vertical-align: bottom; }
+/* Bitácora (opción A): títulos de grupo centrados y una línea vertical entre bloques */
+.tabla-agrupada th.grupo { text-align: center; border-bottom: 1px solid #c5d1de; }
+.tabla-agrupada thead th[rowspan] { vertical-align: middle; }
+.tabla-agrupada .division { border-left: 1px solid #c5d1de; }
 
 /* ---------- Flechitas para ordenar y filtrar ---------- */
 .columna { display: inline-flex; align-items: center; gap: 4px; }
@@ -288,8 +293,9 @@ input[type="file"] { padding: 7px; background: var(--fondo); }
   user-select: none;
 }
 .flechita > summary::-webkit-details-marker { display: none; }
-.flechita > summary:hover, .flechita[open] > summary { background: var(--fondo); color: var(--primario); }
-.flechita.activa > summary { background: #dce8f4; color: var(--primario); }
+.flechita > summary:hover, .flechita[open] > summary { background: #fff; color: var(--primario); }
+/* Columna ordenada o filtrada: flechita en azul para que se note */
+.flechita.activa > summary { background: var(--primario); color: #fff; }
 .flechita-panel {
   position: absolute;
   top: calc(100% + 4px);
@@ -397,3 +403,4 @@ input[type="file"] { padding: 7px; background: var(--fondo); }
   .dato { padding: 14px; }
   .dato .numero { font-size: 1.6rem; }
 }
+td .boton-chico { white-space: nowrap; }
