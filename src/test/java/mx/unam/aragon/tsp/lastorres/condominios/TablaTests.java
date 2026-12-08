@@ -36,8 +36,8 @@ class TablaTests {
         return new Tabla<Fila>()
                 .texto("nombre", "Nombre", Fila::nombre)
                 .torre("torre", Fila::torre, torre -> List.of("A", "B").contains(torre.toUpperCase()))
-                .numeroInterior("numero", Fila::numero)
-                .piso("piso", Fila::piso)
+                .numeroInterior("numero", Fila::numero, numero -> FILAS.stream().anyMatch(f -> f.numero().contains(numero)))
+                .piso("piso", Fila::piso, piso -> FILAS.stream().anyMatch(f -> f.piso() == piso))
                 .telefono("telefono", Fila::telefono)
                 .fecha("entrada", "Entrada", Fila::entrada)
                 .aplicar(FILAS, Consulta.de(parametros));
@@ -86,6 +86,14 @@ class TablaTests {
         Resultado<Fila> resultado = aplicar(Map.of("nombre", "zzz"));
         assertTrue(resultado.isSinResultados());
         assertTrue(resultado.invalidos().isEmpty());
+    }
+
+    @Test
+    void numeroYPisoQueNoExistenSonDatosInvalidos() {
+        assertEquals(List.of("No hay ningún número interior con «abc»."), aplicar(Map.of("numero", "abc")).invalidos());
+        assertEquals(List.of("No hay viviendas en el piso 9."), aplicar(Map.of("piso", "9")).invalidos());
+        // "10" sí existe (está en 10, 101 y 201): no es inválido
+        assertTrue(aplicar(Map.of("numero", "10")).invalidos().isEmpty());
     }
 
     @Test

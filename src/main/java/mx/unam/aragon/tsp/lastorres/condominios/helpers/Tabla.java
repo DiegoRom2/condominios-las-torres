@@ -15,6 +15,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
+import java.util.function.IntPredicate;
 import java.util.function.Predicate;
 
 /**
@@ -71,17 +72,25 @@ public final class Tabla<T> {
                 buscada -> existe.test(buscada) ? null : "No existe la torre «" + buscada + "».");
     }
 
-    /** Número interior: ordena como número ("2" antes que "10") y filtra por "contiene". */
-    public Tabla<T> numeroInterior(String clave, Function<T, String> numero) {
+    /**
+     * Número interior: ordena como número ("2" antes que "10") y filtra por "contiene".
+     * Si ninguna vivienda tiene un número así (por ejemplo "abc" o "999"), el dato es inválido.
+     */
+    public Tabla<T> numeroInterior(String clave, Function<T, String> numero, Predicate<String> existe) {
         return agregar(clave, "Número interior", porNumero(numero),
-                (fila, buscado) -> normalizar(numero.apply(fila)).contains(normalizar(buscado)), dato -> null);
+                (fila, buscado) -> normalizar(numero.apply(fila)).contains(normalizar(buscado)),
+                buscado -> existe.test(buscado.trim())
+                        ? null : "No hay ningún número interior con «" + buscado.trim() + "».");
     }
 
-    /** Piso: ordena y filtra por un piso exacto (debe ser un número entero). */
-    public Tabla<T> piso(String clave, Function<T, Integer> piso) {
+    /**
+     * Piso: ordena y filtra por un piso exacto. Es inválido si no es un número
+     * o si no hay ninguna vivienda en ese piso.
+     */
+    public Tabla<T> piso(String clave, Function<T, Integer> piso, IntPredicate existe) {
         agregar(clave, "Piso", Comparator.comparing(piso, Comparator.nullsLast(Comparator.naturalOrder())),
                 (fila, buscado) -> piso.apply(fila) != null && piso.apply(fila) == Integer.parseInt(buscado.trim()),
-                Tabla::validarPiso);
+                buscado -> validarPiso(buscado, existe));
         return this;
     }
 
@@ -180,8 +189,12 @@ public final class Tabla<T> {
         };
     }
 
-    private static String validarPiso(String dato) {
-        return dato.trim().matches("-?\\d{1,3}") ? null : "El piso debe ser un número, por ejemplo 2.";
+    private static String validarPiso(String dato, IntPredicate existe) {
+        if (!dato.trim().matches("-?\\d{1,3}")) {
+            return "El piso debe ser un número, por ejemplo 2.";
+        }
+        int piso = Integer.parseInt(dato.trim());
+        return existe.test(piso) ? null : "No hay viviendas en el piso " + piso + ".";
     }
 
     private static String validarDia(String dato) {

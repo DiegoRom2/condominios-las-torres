@@ -84,6 +84,21 @@ class FiltrosTablasTests {
     }
 
     @Test
+    void enTorresUnNumeroOPisoQueNoExisteTambienEsDatoInvalido() throws Exception {
+        assertEquals(List.of("No hay ningún número interior con «abc»."),
+                viviendasBusinessLayer.buscar(Consulta.de(Map.of("numero", "abc"))).invalidos());
+        assertEquals(List.of("No hay viviendas en el piso 49."),
+                viviendasBusinessLayer.buscar(Consulta.de(Map.of("piso", "49"))).invalidos());
+        // Torre A y piso 2 existen por separado, pero juntos no: eso es "Sin resultados", no dato inválido
+        var combinados = viviendasBusinessLayer.buscar(Consulta.de(Map.of("torre", "A", "piso", "2")));
+        assertTrue(combinados.invalidos().isEmpty());
+        assertTrue(combinados.isSinResultados());
+
+        String html = get("/viviendas?numero=999", "admin:admin-test").body();
+        assertTrue(html.contains("Ingresa un dato válido"));
+    }
+
+    @Test
     void laBitacoraMuestraSinResultadosYLaVentanaDeDatoInvalido() throws Exception {
         HttpResponse<String> respuesta = get("/bitacora?torre=Z", "guardia:guardia-test");
         assertEquals(200, respuesta.statusCode());

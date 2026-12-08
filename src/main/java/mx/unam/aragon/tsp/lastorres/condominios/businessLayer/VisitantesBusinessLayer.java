@@ -53,8 +53,8 @@ public class VisitantesBusinessLayer {
                 .texto("placas", "Placas", VisitanteDto::getPlacas)
                 .texto("autorizo", "Autorizado por", VisitanteDto::getResidente)
                 .torre("torre", VisitanteDto::getTorre, viviendasBusinessLayer::existeTorre)
-                .numeroInterior("numero", VisitanteDto::getNumero)
-                .piso("piso", VisitanteDto::getPiso)
+                .numeroInterior("numero", VisitanteDto::getNumero, viviendasBusinessLayer::existeNumero)
+                .piso("piso", VisitanteDto::getPiso, viviendasBusinessLayer::existePiso)
                 .aplicar(obtenerTodos(), consulta);
     }
 

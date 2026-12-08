@@ -58,8 +58,8 @@ public class ResidentesBusinessLayer {
                 .texto("paterno", "Apellido paterno", ResidenteDto::getApellidoPaterno)
                 .texto("materno", "Apellido materno", ResidenteDto::getApellidoMaterno)
                 .torre("torre", ResidenteDto::getTorre, viviendasBusinessLayer::existeTorre)
-                .numeroInterior("numero", ResidenteDto::getNumero)
-                .piso("piso", ResidenteDto::getPiso)
+                .numeroInterior("numero", ResidenteDto::getNumero, viviendasBusinessLayer::existeNumero)
+                .piso("piso", ResidenteDto::getPiso, viviendasBusinessLayer::existePiso)
                 .texto("correo", "Correo", ResidenteDto::getCorreo)
                 .telefono("telefono", ResidenteDto::getTelefono)
                 .aplicar(obtenerTodos(), consulta);

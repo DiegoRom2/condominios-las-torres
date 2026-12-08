@@ -45,14 +45,24 @@ public class ViviendasBusinessLayer {
     public Resultado<ViviendaDto> buscar(Consulta consulta) {
         return new Tabla<ViviendaDto>()
                 .torre("torre", ViviendaDto::getTorre, this::existeTorre)
-                .numeroInterior("numero", ViviendaDto::getNumero)
-                .piso("piso", ViviendaDto::getPiso)
+                .numeroInterior("numero", ViviendaDto::getNumero, this::existeNumero)
+                .piso("piso", ViviendaDto::getPiso, this::existePiso)
                 .aplicar(obtenerTodas(), consulta);
     }
 
     /** ¿Hay (o hubo) viviendas en esa torre? */
     public boolean existeTorre(String torre) {
         return torre != null && viviendaRepository.existsByTorreIgnoreCase(torre.trim());
+    }
+
+    /** ¿Hay (o hubo) alguna vivienda con un número interior que contenga este texto? */
+    public boolean existeNumero(String numero) {
+        return numero != null && viviendaRepository.existsByNumeroContainingIgnoreCase(numero.trim());
+    }
+
+    /** ¿Hay (o hubo) alguna vivienda en este piso? */
+    public boolean existePiso(int piso) {
+        return viviendaRepository.existsByPiso(piso);
     }
 
     public ViviendaDto obtenerPorId(int id) {
