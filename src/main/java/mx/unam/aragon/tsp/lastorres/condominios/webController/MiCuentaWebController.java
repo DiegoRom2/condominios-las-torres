@@ -1,5 +1,7 @@
 package mx.unam.aragon.tsp.lastorres.condominios.webController;
 
+import java.util.Map;
+
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -10,6 +12,7 @@ import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.validation.Valid;
@@ -18,6 +21,7 @@ import mx.unam.aragon.tsp.lastorres.condominios.businessLayer.VisitantesBusiness
 import mx.unam.aragon.tsp.lastorres.condominios.dtos.VisitanteDto;
 import mx.unam.aragon.tsp.lastorres.condominios.dtos.VisitanteDtoIn;
 import mx.unam.aragon.tsp.lastorres.condominios.exceptions.ReglaNegocioException;
+import mx.unam.aragon.tsp.lastorres.condominios.helpers.Consulta;
 import mx.unam.aragon.tsp.lastorres.condominios.seguridad.SesionActual;
 
 /**
@@ -54,10 +58,12 @@ public class MiCuentaWebController {
         return dtoIn;
     }
 
+    /** Los parámetros de la URL traen el orden y los filtros que se eligieron con las flechitas. */
     @GetMapping("/mis-visitantes")
-    public String visitantes(Authentication autenticacion, Model model) {
-        model.addAttribute("visitantesLista",
-                visitantesBusinessLayer.obtenerDeResidente(sesionActual.residenteId(autenticacion)));
+    public String visitantes(@RequestParam Map<String, String> parametros, Authentication autenticacion, Model model) {
+        Consulta consulta = Consulta.de(parametros);
+        model.addAttribute("consulta", consulta);
+        model.addAttribute("tabla", visitantesBusinessLayer.buscarDeResidente(sesionActual.residenteId(autenticacion), consulta));
         return "residente/visitantes";
     }
 
@@ -120,8 +126,11 @@ public class MiCuentaWebController {
     }
 
     @GetMapping("/mis-visitas")
-    public String visitas(Authentication autenticacion, Model model) {
-        model.addAttribute("accesos", accesosBusinessLayer.obtenerDeResidente(sesionActual.residenteId(autenticacion)));
+    public String visitas(@RequestParam Map<String, String> parametros, Authentication autenticacion, Model model) {
+        Consulta consulta = Consulta.de(parametros);
+        model.addAttribute("consulta", consulta);
+        model.addAttribute("tabla", accesosBusinessLayer.buscarDeResidente(sesionActual.residenteId(autenticacion), consulta));
+        model.addAttribute("estados", AccesosBusinessLayer.ESTADOS);
         return "residente/visitas";
     }
 

@@ -85,8 +85,10 @@ class FiltrosTablasTests {
 
     @Test
     void enTorresUnNumeroOPisoQueNoExisteTambienEsDatoInvalido() throws Exception {
-        assertEquals(List.of("No hay ningún número interior con «abc»."),
+        assertEquals(List.of("El número interior lleva solo números, máximo 3."),
                 viviendasBusinessLayer.buscar(Consulta.de(Map.of("numero", "abc"))).invalidos());
+        assertEquals(List.of("No hay ningún número interior con «999»."),
+                viviendasBusinessLayer.buscar(Consulta.de(Map.of("numero", "999"))).invalidos());
         assertEquals(List.of("No hay viviendas en el piso 49."),
                 viviendasBusinessLayer.buscar(Consulta.de(Map.of("piso", "49"))).invalidos());
         // Torre A y piso 2 existen por separado, pero juntos no: eso es "Sin resultados", no dato inválido
@@ -135,6 +137,55 @@ class FiltrosTablasTests {
         HttpResponse<byte[]> excel = getBytes("/api/v1/reportes/bitacora/excel?torre=Z");
         assertEquals(200, excel.statusCode());
         assertEquals("PK", new String(excel.body(), 0, 2, StandardCharsets.ISO_8859_1));
+    }
+
+    @Test
+    void todasLasTablasTraenFlechitasYAgrupanLaVivienda() throws Exception {
+        for (String ruta : List.of("/bitacora", "/visitantes", "/residentes", "/viviendas", "/caseta", "/solicitudes")) {
+            HttpResponse<String> respuesta = get(ruta, "admin:admin-test");
+            assertEquals(200, respuesta.statusCode(), ruta);
+            if (respuesta.body().contains("<table")) {
+                assertTrue(respuesta.body().contains("details class=\"flechita"), ruta + " sin flechitas");
+                assertTrue(respuesta.body().contains(">Vivienda</th>"), ruta + " sin el grupo Vivienda");
+            }
+        }
+        // Casillas "Solo sin ..." y campos que solo dejan escribir una letra o 3 números
+        String visitantes = get("/visitantes", "admin:admin-test").body();
+        assertTrue(visitantes.contains("Solo sin apellido materno") && visitantes.contains("Solo sin placas"));
+        assertTrue(visitantes.contains("data-solo=\"letra\"") && visitantes.contains("data-solo=\"numero3\""));
+        // Exportar con los colores de su logo
+        assertTrue(visitantes.contains("boton-pdf") && visitantes.contains("boton-excel"));
+    }
+
+    @Test
+    void laBitacoraFiltraPorRangoDeHorasYTraeElDiaDeHoy() throws Exception {
+        String sinFiltro = get("/bitacora", "guardia:guardia-test").body();
+        String hoy = java.time.LocalDate.now(java.time.ZoneId.of("America/Mexico_City")).toString();
+        assertTrue(sinFiltro.contains("name=\"entrada\" value=\"" + hoy + "\""), "el día de la hora trae hoy");
+        assertTrue(sinFiltro.contains("name=\"entradaDesde\"") && sinFiltro.contains("name=\"salidaHasta\""));
+
+        HttpResponse<String> respuesta = get("/bitacora?entrada=2026-01-10&entradaDesde=22&entradaHasta=2", "guardia:guardia-test");
+        assertEquals(200, respuesta.statusCode());
+        assertTrue(respuesta.body().contains("Entrada: 10/01/2026 de 22:00 a 02:59 del día siguiente"), respuesta.body());
+        assertTrue(get("/bitacora?entradaDesde=30", "guardia:guardia-test").body().contains("La hora debe ir de 00:00 a 23:00."));
+    }
+
+    @Test
+    void solicitudesSeAbrenDesdeResidentesYCadaTablaTieneSusFiltros() throws Exception {
+        assertEquals(200, get("/solicitudes?p-nombre=zz&r-estado=Aprobada&r-orden=nombre", "admin:admin-test").statusCode());
+        // El menú "Viviendas" ya no trae Solicitudes: el botón está en Residentes, debajo de "Nuevo residente"
+        String residentes = get("/residentes", "admin:admin-test").body();
+        String visitantes = get("/visitantes", "admin:admin-test").body();
+        assertEquals(1, residentes.split("href=\"/solicitudes\"", -1).length - 1);
+        assertFalse(visitantes.contains("href=\"/solicitudes\""));
+    }
+
+    @Test
+    void siFallaAutorizarUnaEntradaLasFlechitasRegresanALaCaseta() throws Exception {
+        HttpResponse<String> respuesta = HttpClient.newHttpClient().send(
+                peticion("/caseta/entrada?orden=visitante&dir=desc", "guardia:guardia-test"), HttpResponse.BodyHandlers.ofString());
+        assertEquals(302, respuesta.statusCode());
+        assertTrue(respuesta.headers().firstValue("Location").orElse("").endsWith("/caseta?orden=visitante&dir=desc"));
     }
 
     private HttpResponse<String> get(String ruta, String usuario) throws Exception {

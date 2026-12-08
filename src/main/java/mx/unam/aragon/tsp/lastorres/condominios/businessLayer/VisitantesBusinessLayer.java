@@ -43,19 +43,31 @@ public class VisitantesBusinessLayer {
 
     /**
      * Visitantes con el orden y los filtros que eligió la persona (también se usa al exportar).
-     * Columnas: nombre, paterno, materno, placas, residente (quién lo registró), torre, numero (+ piso).
+     * Columnas: nombre, paterno, materno (+ casilla sinMaterno), placas (+ casilla sinPlacas),
+     * residente (quién lo registró), torre, numero (+ piso).
      */
     public Resultado<VisitanteDto> buscar(Consulta consulta) {
-        return new Tabla<VisitanteDto>()
-                .texto("nombre", "Nombre", VisitanteDto::getNombre)
-                .texto("paterno", "Apellido paterno", VisitanteDto::getApellidoPaterno)
-                .texto("materno", "Apellido materno", VisitanteDto::getApellidoMaterno)
-                .texto("placas", "Placas", VisitanteDto::getPlacas)
+        return tabla()
                 .texto("residente", "Registrado por", VisitanteDto::getResidente)
                 .torre("torre", VisitanteDto::getTorre, viviendasBusinessLayer::existeTorre)
                 .numeroInterior("numero", VisitanteDto::getNumero, viviendasBusinessLayer::existeNumero)
                 .piso("piso", VisitanteDto::getPiso, viviendasBusinessLayer::existePiso)
                 .aplicar(obtenerTodos(), consulta);
+    }
+
+    /** "Mis visitantes" del residente, con las mismas flechitas (sin vivienda: siempre es la suya). */
+    public Resultado<VisitanteDto> buscarDeResidente(int residenteId, Consulta consulta) {
+        return tabla().aplicar(obtenerDeResidente(residenteId), consulta);
+    }
+
+    private Tabla<VisitanteDto> tabla() {
+        return new Tabla<VisitanteDto>()
+                .texto("nombre", "Nombre", VisitanteDto::getNombre)
+                .texto("paterno", "Apellido paterno", VisitanteDto::getApellidoPaterno)
+                .texto("materno", "Apellido materno", VisitanteDto::getApellidoMaterno)
+                .sinDato("sinMaterno", "Sin apellido materno", VisitanteDto::getApellidoMaterno)
+                .texto("placas", "Placas", VisitanteDto::getPlacas)
+                .sinDato("sinPlacas", "Sin placas", VisitanteDto::getPlacas);
     }
 
     public List<VisitanteDto> obtenerTodos() {

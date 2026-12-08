@@ -11,8 +11,8 @@
         <a class="boton" th:href="@{/visitantes/nuevo}"><svg th:replace="~{fragmentos :: icono('plus')}"></svg>Nuevo visitante</a>
         <!-- Se exporta con el mismo orden y los mismos filtros que tiene la tabla -->
         <div class="acciones">
-            <a class="boton boton-secundario" th:href="@{/api/v1/reportes/visitantes/pdf} + ${consulta.query}"><svg th:replace="~{fragmentos :: icono('file-type-pdf')}"></svg>Exportar PDF</a>
-            <a class="boton boton-secundario" th:href="@{/api/v1/reportes/visitantes/excel} + ${consulta.query}"><svg th:replace="~{fragmentos :: icono('file-spreadsheet')}"></svg>Exportar Excel</a>
+            <a class="boton boton-pdf" th:href="@{/api/v1/reportes/visitantes/pdf} + ${consulta.query}"><svg th:replace="~{fragmentos :: icono('file-type-pdf')}"></svg>Exportar PDF</a>
+            <a class="boton boton-excel" th:href="@{/api/v1/reportes/visitantes/excel} + ${consulta.query}"><svg th:replace="~{fragmentos :: icono('file-spreadsheet')}"></svg>Exportar Excel</a>
         </div>
     </div>
     <div th:replace="~{fragmentos :: avisos}"></div>
@@ -22,17 +22,20 @@
         <th:block th:unless="${tabla.total == 0}">
         <div th:replace="~{fragmentos :: estadoFiltros}"></div>
         <div class="tabla-scroll">
-            <table>
+            <table class="tabla-agrupada">
                 <thead>
                 <tr>
-                    <th><span th:replace="~{fragmentos :: columna('Nombre', 'nombre', 'texto')}"></span></th>
-                    <th><span th:replace="~{fragmentos :: columna('Apellido paterno', 'paterno', 'texto')}"></span></th>
-                    <th><span th:replace="~{fragmentos :: columna('Apellido materno', 'materno', 'texto')}"></span></th>
-                    <th><span th:replace="~{fragmentos :: columna('Placas', 'placas', 'texto')}"></span></th>
-                    <th><span th:replace="~{fragmentos :: columna('Registrado por', 'residente', 'texto')}"></span></th>
-                    <th><span th:replace="~{fragmentos :: columna('Torre', 'torre', 'torre')}"></span></th>
+                    <th rowspan="2"><span th:replace="~{fragmentos :: columna('Nombre', 'nombre', 'texto')}"></span></th>
+                    <th rowspan="2"><span th:replace="~{fragmentos :: columna('Apellido paterno', 'paterno', 'texto')}"></span></th>
+                    <th rowspan="2"><span th:replace="~{fragmentos :: col('Apellido materno', 'materno', 'texto', 'sinMaterno', 'Solo sin apellido materno')}"></span></th>
+                    <th rowspan="2"><span th:replace="~{fragmentos :: col('Placas', 'placas', 'texto', 'sinPlacas', 'Solo sin placas')}"></span></th>
+                    <th rowspan="2"><span th:replace="~{fragmentos :: columna('Registrado por', 'residente', 'texto')}"></span></th>
+                    <th colspan="2" class="grupo division">Vivienda</th>
+                    <th rowspan="2" class="division"></th>
+                </tr>
+                <tr>
+                    <th class="division"><span th:replace="~{fragmentos :: columna('Torre', 'torre', 'torre')}"></span></th>
                     <th><span th:replace="~{fragmentos :: columna('Número interior', 'numero', 'numero')}"></span></th>
-                    <th></th>
                 </tr>
                 </thead>
                 <tbody>
@@ -43,9 +46,9 @@
                     <td th:text="${#strings.isEmpty(v.apellidoMaterno)} ? '—' : ${v.apellidoMaterno}"></td>
                     <td th:text="${#strings.isEmpty(v.placas)} ? '—' : ${v.placas}"></td>
                     <td th:text="${v.residente}"></td>
-                    <td th:text="${v.torre}"></td>
+                    <td class="division" th:text="${v.torre}"></td>
                     <td th:text="${v.numero}"></td>
-                    <td>
+                    <td class="division">
                         <div class="acciones">
                             <a class="boton boton-chico boton-secundario" th:href="@{/visitantes/{id}/editar(id=${v.id})}">Editar</a>
 <form th:action="@{/visitantes/{id}/borrar(id=${v.id})}" method="post"

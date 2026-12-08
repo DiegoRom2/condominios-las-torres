@@ -136,6 +136,11 @@ h2 { font-size: 1.15rem; margin: 0 0 12px; }
 .boton-peligro { background: #fff; color: var(--error-texto); border-color: #e9bdb8; }
 .boton-peligro:hover { background: var(--error-fondo); }
 .boton-chico { padding: 4px 10px; font-size: .85rem; }
+/* Exportar: con el color de su logo, muy tenue (PDF rojo, Excel verde) */
+.boton-pdf { background: #fdeeee; color: #b42318; border-color: #f3c7c3; }
+.boton-pdf:hover { background: #fadcda; }
+.boton-excel { background: #e9f6ee; color: #1b6e3b; border-color: #bfe3cc; }
+.boton-excel:hover { background: #d5eedf; }
 .boton-claro { background: transparent; color: #fff; border-color: rgba(255,255,255,.5); }
 .boton-claro:hover { background: var(--primario-oscuro); }
 
@@ -345,7 +350,12 @@ input[type="file"] { padding: 7px; background: var(--fondo); }
 .flechita-panel form { display: grid; gap: 8px; margin: 8px 0 0; padding-top: 8px; border-top: 1px solid var(--borde); }
 .flechita-panel form .flechita-titulo { margin: 0; }
 .flechita-panel label { display: grid; gap: 4px; margin: 0; font-size: .8rem; font-weight: 600; color: var(--texto-suave); }
-.flechita-panel input { padding: 6px 10px; font-size: .9rem; }
+.flechita-panel input, .flechita-panel select { padding: 6px 10px; font-size: .9rem; }
+.flechita-panel .casilla { display: flex; gap: 8px; font-weight: 500; color: var(--texto); }
+/* Rango de horas: Desde – Hasta en un renglón, con la rayita fija en medio */
+.rango-horas { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 6px; }
+.rango-guion { padding-bottom: 8px; font-weight: 700; color: var(--texto-suave); }
+.flechita-nota { margin: 0; font-size: .75rem; line-height: 1.35; color: var(--texto-suave); }
 .flechita-botones { display: flex; justify-content: flex-end; align-items: center; gap: 12px; }
 .flechita-botones a { font-size: .85rem; }
 .filtros-activos {

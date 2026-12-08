@@ -1,6 +1,7 @@
 package mx.unam.aragon.tsp.lastorres.condominios.webController;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Map;
 
 import org.springframework.http.CacheControl;
 import org.springframework.http.ContentDisposition;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.validation.Valid;
@@ -23,6 +25,7 @@ import mx.unam.aragon.tsp.lastorres.condominios.businessLayer.SolicitudesBusines
 import mx.unam.aragon.tsp.lastorres.condominios.dtos.ArchivoDto;
 import mx.unam.aragon.tsp.lastorres.condominios.dtos.RechazoDtoIn;
 import mx.unam.aragon.tsp.lastorres.condominios.exceptions.ReglaNegocioException;
+import mx.unam.aragon.tsp.lastorres.condominios.helpers.Consulta;
 
 /**
  * Revisión de solicitudes de cuenta de residente (solo administrador).
@@ -37,10 +40,19 @@ public class SolicitudWebController {
         this.solicitudesBusinessLayer = solicitudesBusinessLayer;
     }
 
+    /** Prefijos de los parámetros de cada tabla: cada una tiene sus propios filtros y su propio "Quitar filtros". */
+    public static final String PENDIENTES = "p-";
+    public static final String REVISADAS = "r-";
+
     @GetMapping
-    public String lista(Model model) {
-        model.addAttribute("pendientes", solicitudesBusinessLayer.obtenerPendientes());
-        model.addAttribute("revisadas", solicitudesBusinessLayer.obtenerRevisadas());
+    public String lista(@RequestParam Map<String, String> parametros, Model model) {
+        Consulta pendientes = Consulta.de(parametros, PENDIENTES);
+        Consulta revisadas = Consulta.de(parametros, REVISADAS);
+        model.addAttribute("consultaPendientes", pendientes);
+        model.addAttribute("tablaPendientes", solicitudesBusinessLayer.buscarPendientes(pendientes));
+        model.addAttribute("consultaRevisadas", revisadas);
+        model.addAttribute("tablaRevisadas", solicitudesBusinessLayer.buscarRevisadas(revisadas));
+        model.addAttribute("estadosRevisadas", SolicitudesBusinessLayer.ESTADOS_REVISADAS);
         return "solicitudes/lista";
     }
 

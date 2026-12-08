@@ -22,8 +22,11 @@ import mx.unam.aragon.tsp.lastorres.condominios.entities.ViviendaEntity;
 import mx.unam.aragon.tsp.lastorres.condominios.exceptions.NoEncontradoException;
 import mx.unam.aragon.tsp.lastorres.condominios.exceptions.ReglaNegocioException;
 import mx.unam.aragon.tsp.lastorres.condominios.helpers.Archivos;
+import mx.unam.aragon.tsp.lastorres.condominios.helpers.Consulta;
 import mx.unam.aragon.tsp.lastorres.condominios.helpers.Correos;
 import mx.unam.aragon.tsp.lastorres.condominios.helpers.Mappers;
+import mx.unam.aragon.tsp.lastorres.condominios.helpers.Resultado;
+import mx.unam.aragon.tsp.lastorres.condominios.helpers.Tabla;
 import mx.unam.aragon.tsp.lastorres.condominios.repositories.IArchivoRepository;
 import mx.unam.aragon.tsp.lastorres.condominios.repositories.IResidenteRepository;
 import mx.unam.aragon.tsp.lastorres.condominios.repositories.ISolicitudRegistroRepository;
@@ -152,6 +155,46 @@ public class SolicitudesBusinessLayer {
         return solicitudRepository.findByEstadoOrderByFechaSolicitudAsc(SolicitudRegistroEntity.PENDIENTE).stream()
                 .map(this::toDto)
                 .toList();
+    }
+
+    /**
+     * Tabla "Por revisar" con el orden y los filtros que eligió la persona.
+     * Columnas: nombre, paterno, materno (+ sinMaterno), torre, numero (+ piso), usuario,
+     * enviada (día y rango de horas).
+     */
+    public Resultado<SolicitudDto> buscarPendientes(Consulta consulta) {
+        return tabla()
+                .texto("usuario", "Usuario", SolicitudDto::getUsuario)
+                .fecha("enviada", "Enviada", SolicitudDto::getFechaSolicitud)
+                .conHoras("enviada", "Hora de envío", SolicitudDto::getFechaSolicitud)
+                .aplicar(obtenerPendientes(), consulta);
+    }
+
+    /** Opciones del filtro de la columna Estado del historial. */
+    public static final List<String> ESTADOS_REVISADAS = List.of("Aprobada", "Rechazada");
+
+    /**
+     * Tabla "Historial" (ya revisadas). Columnas: nombre, paterno, materno (+ sinMaterno), torre,
+     * numero (+ piso), estado, revisada (día y rango de horas), por (quién la revisó).
+     */
+    public Resultado<SolicitudDto> buscarRevisadas(Consulta consulta) {
+        return tabla()
+                .lista("estado", "Estado", SolicitudDto::getEstadoTexto, ESTADOS_REVISADAS)
+                .fecha("revisada", "Revisada", SolicitudDto::getFechaRevision)
+                .conHoras("revisada", "Hora de revisión", SolicitudDto::getFechaRevision)
+                .texto("por", "Por", SolicitudDto::getRevisadoPor)
+                .aplicar(obtenerRevisadas(), consulta);
+    }
+
+    private Tabla<SolicitudDto> tabla() {
+        return new Tabla<SolicitudDto>()
+                .texto("nombre", "Nombre", SolicitudDto::getNombre)
+                .texto("paterno", "Apellido paterno", SolicitudDto::getApellidoPaterno)
+                .texto("materno", "Apellido materno", SolicitudDto::getApellidoMaterno)
+                .sinDato("sinMaterno", "Sin apellido materno", SolicitudDto::getApellidoMaterno)
+                .torre("torre", SolicitudDto::getTorre, viviendasBusinessLayer::existeTorre)
+                .numeroInterior("numero", SolicitudDto::getNumero, viviendasBusinessLayer::existeNumero)
+                .piso("piso", SolicitudDto::getPiso, viviendasBusinessLayer::existePiso);
     }
 
     public List<SolicitudDto> obtenerRevisadas() {
@@ -332,7 +375,8 @@ public class SolicitudesBusinessLayer {
         return new SolicitudDto(e.getId(), e.getNombre(), e.getApellidoPaterno(), e.getApellidoMaterno(),
                 e.getCorreo(), e.getTelefono(),
                 Mappers.etiqueta(e.getVivienda()), e.getUsuario(), e.getEstado(), e.getFechaSolicitud(),
-                e.getFechaRevision(), e.getRevisadoPor(), e.getMotivoRechazo(), e.getComprobanteNombre(), null, false);
+                e.getFechaRevision(), e.getRevisadoPor(), e.getMotivoRechazo(), e.getComprobanteNombre(), null, false,
+                e.getVivienda().getTorre(), e.getVivienda().getNumero(), e.getVivienda().getPiso());
     }
 
     private String avisoCorreo(boolean enviado, String correo) {

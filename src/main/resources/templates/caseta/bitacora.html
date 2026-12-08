@@ -6,11 +6,13 @@
 <main class="contenedor">
     <div class="encabezado">
         <h1>Bitácora de accesos</h1>
+        <a class="boton" th:href="@{/caseta}"><svg th:replace="~{fragmentos :: icono('arrow-left')}"></svg>Volver a la caseta</a>
+    </div>
+    <div class="botones-pagina">
+        <!-- Se exporta con el mismo orden y los mismos filtros que tiene la tabla -->
         <div class="acciones">
-            <!-- Se exporta con el mismo orden y los mismos filtros que tiene la tabla -->
-            <a class="boton" th:href="@{/api/v1/reportes/bitacora/pdf} + ${consulta.query}"><svg th:replace="~{fragmentos :: icono('file-type-pdf')}"></svg>Exportar PDF</a>
-            <a class="boton boton-secundario" th:href="@{/api/v1/reportes/bitacora/excel} + ${consulta.query}"><svg th:replace="~{fragmentos :: icono('file-spreadsheet')}"></svg>Exportar Excel</a>
-            <a class="boton boton-secundario" th:href="@{/caseta}"><svg th:replace="~{fragmentos :: icono('arrow-left')}"></svg>Volver a la caseta</a>
+            <a class="boton boton-pdf" th:href="@{/api/v1/reportes/bitacora/pdf} + ${consulta.query}"><svg th:replace="~{fragmentos :: icono('file-type-pdf')}"></svg>Exportar PDF</a>
+            <a class="boton boton-excel" th:href="@{/api/v1/reportes/bitacora/excel} + ${consulta.query}"><svg th:replace="~{fragmentos :: icono('file-spreadsheet')}"></svg>Exportar Excel</a>
         </div>
     </div>
     <div th:replace="~{fragmentos :: avisos}"></div>
@@ -29,14 +31,16 @@
                     <th rowspan="2" class="division"><span th:replace="~{fragmentos :: columna('Motivo', 'motivo', 'orden')}"></span></th>
                     <th colspan="2" class="grupo division">Entrada</th>
                     <th colspan="2" class="grupo division">Salida</th>
-                    <th rowspan="2" class="division">Estado</th>
+                    <th rowspan="2" class="division"><span th:replace="~{fragmentos :: col('Estado', 'estado', 'lista', ${estados}, null)}"></span></th>
                     <th rowspan="2"></th>
                 </tr>
                 <tr>
                     <th class="division"><span th:replace="~{fragmentos :: columna('Torre', 'torre', 'torre')}"></span></th>
                     <th><span th:replace="~{fragmentos :: columna('Número interior', 'numero', 'numero')}"></span></th>
-                    <th class="division"><span th:replace="~{fragmentos :: columna('Fecha', 'entrada', 'fecha')}"></span></th><th>Hora</th>
-                    <th class="division"><span th:replace="~{fragmentos :: columna('Fecha', 'salida', 'fecha')}"></span></th><th>Hora</th>
+                    <th class="division"><span th:replace="~{fragmentos :: columna('Fecha', 'entrada', 'fecha')}"></span></th>
+                    <th><span th:replace="~{fragmentos :: columna('Hora', 'entrada', 'hora')}"></span></th>
+                    <th class="division"><span th:replace="~{fragmentos :: columna('Fecha', 'salida', 'fecha')}"></span></th>
+                    <th><span th:replace="~{fragmentos :: columna('Hora', 'salida', 'hora')}"></span></th>
                 </tr>
                 </thead>
                 <tbody>

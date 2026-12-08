@@ -80,10 +80,10 @@
                 <summary><svg th:replace="~{fragmentos :: icono('building')}"></svg>Viviendas<span class="insignia" th:if="${solicitudesPendientes > 0}"
                                         th:text="${solicitudesPendientes}">0</span><svg th:replace="~{fragmentos :: icono('chevron-down')}"></svg></summary>
                 <div class="desplegable-panel">
-                    <a th:href="@{/residentes}" th:classappend="${ruta.startsWith('/residentes')} ? 'actual'"><span><svg th:replace="~{fragmentos :: icono('users-group')}"></svg>Residentes</span></a>
-                    <a th:href="@{/viviendas}" th:classappend="${ruta.startsWith('/viviendas')} ? 'actual'"><span><svg th:replace="~{fragmentos :: icono('building-skyscraper')}"></svg>Torres</span></a>
-                    <a th:href="@{/solicitudes}" th:classappend="${ruta.startsWith('/solicitudes')} ? 'actual'"><span><svg th:replace="~{fragmentos :: icono('file-certificate')}"></svg>Solicitudes de cuenta</span><span
+                    <!-- Solicitudes de cuenta está dentro de Residentes (botón debajo de "Nuevo residente") -->
+                    <a th:href="@{/residentes}" th:classappend="${ruta.startsWith('/residentes') or ruta.startsWith('/solicitudes')} ? 'actual'"><span><svg th:replace="~{fragmentos :: icono('users-group')}"></svg>Residentes</span><span
                             class="insignia" th:if="${solicitudesPendientes > 0}" th:text="${solicitudesPendientes}">0</span></a>
+                    <a th:href="@{/viviendas}" th:classappend="${ruta.startsWith('/viviendas')} ? 'actual'"><span><svg th:replace="~{fragmentos :: icono('building-skyscraper')}"></svg>Torres</span></a>
                 </div>
             </details>
         </th:block>
@@ -97,45 +97,109 @@
 
 <!--
     Título de una columna con su flechita para ordenar y filtrar.
-    tipo: texto | orden (solo ordenar) | torre | numero (número interior + piso) | numeroSolo | piso | fecha | telefono
-    Usa las variables del modelo "consulta" (lo que viene en la URL) y "tabla".
+    tipo: texto, orden (solo ordenar), torre (una letra), numero (número interior + piso), numeroSolo,
+          piso, fecha (un día que ya pasó), fechaFutura (acepta días que no llegan), telefono,
+          lista (opciones en "extra") y hora (rango de horas; clave = la de su columna de fecha, con la que
+          comparte el día: cambiar uno cambia el otro).
+    En texto, "extra" es la clave de la casilla "Solo sin ..." y "extraTexto" su leyenda.
+    Si la página tiene dos tablas, cada una va dentro de th:with="consulta=..., tabla=..." (ver solicitudes).
 -->
-<span th:fragment="columna(titulo, clave, tipo)" class="columna"
-      th:with="ordenada=${consulta.ordenadaPor(clave)},
-               filtrada=${consulta.filtradaPor(clave) or (tipo == 'numero' and consulta.filtradaPor('piso'))},
-               numerica=${tipo == 'numero' or tipo == 'numeroSolo' or tipo == 'piso'}">
+<th:block th:fragment="columna(titulo, clave, tipo)"><span th:replace="~{fragmentos :: col(${titulo}, ${clave}, ${tipo}, null, null)}"></span></th:block>
+
+<span th:fragment="col(titulo, clave, tipo, extra, extraTexto)" class="columna"
+      th:with="esHora=${tipo == 'hora'},
+               esFecha=${tipo == 'fecha' or tipo == 'fechaFutura'},
+               casilla=${tipo == 'texto' and extra != null},
+               claveOrden=${esHora} ? ${clave + 'Hora'} : ${clave},
+               campos=${esHora} ? ${ {clave, clave + 'Desde', clave + 'Hasta'} }
+                      : (${tipo == 'numero'} ? ${ {clave, 'piso'} } : (${casilla} ? ${ {clave, extra} } : ${ {clave} })),
+               quitar=${esFecha} ? ${ {clave, clave + 'Desde', clave + 'Hasta'} } : ${campos},
+               ordenada=${consulta.ordenadaPor(claveOrden)},
+               filtrada=${esHora} ? ${consulta.filtradaPor(clave + 'Desde', clave + 'Hasta')} : ${consulta.filtradaPor(campos)},
+               numerica=${tipo == 'numero' or tipo == 'numeroSolo' or tipo == 'piso'},
+               temporal=${esHora or esFecha}">
     <span th:text="${titulo}">Columna</span>
     <details class="flechita" th:classappend="${ordenada or filtrada} ? 'activa'">
         <summary th:title="'Ordenar y filtrar ' + ${titulo}"
                  th:text="${ordenada} ? (${consulta.descendente} ? '▼' : '▲') : '▾'">▾</summary>
         <div class="flechita-panel">
             <p class="flechita-titulo">Ordenar</p>
-            <a class="flechita-opcion" th:href="${consulta.conOrden(clave, 'asc')}"
+            <a class="flechita-opcion" th:href="${consulta.conOrden(claveOrden, 'asc')}"
                th:classappend="${ordenada and !consulta.descendente} ? 'elegida'"
-               th:text="${tipo == 'fecha'} ? 'Más antiguas primero' : (${numerica} ? 'De menor a mayor' : 'De la A a la Z')">A-Z</a>
-            <a class="flechita-opcion" th:href="${consulta.conOrden(clave, 'desc')}"
+               th:text="${temporal} ? 'Más antiguas primero' : (${numerica} ? 'De menor a mayor' : 'De la A a la Z')">A-Z</a>
+            <a class="flechita-opcion" th:href="${consulta.conOrden(claveOrden, 'desc')}"
                th:classappend="${ordenada and consulta.descendente} ? 'elegida'"
-               th:text="${tipo == 'fecha'} ? 'Más recientes primero' : (${numerica} ? 'De mayor a menor' : 'De la Z a la A')">Z-A</a>
+               th:text="${temporal} ? 'Más recientes primero' : (${numerica} ? 'De mayor a menor' : 'De la Z a la A')">Z-A</a>
 
             <form th:unless="${tipo == 'orden'}" method="get">
                 <p class="flechita-titulo">Filtrar</p>
-                <!-- Se conservan el orden y los demás filtros: los filtros se combinan -->
-                <input type="hidden" th:each="p : ${tipo == 'numero' ? consulta.otros(clave, 'piso') : consulta.otros(clave)}"
-                       th:name="${p.key}" th:value="${p.value}">
-                <label>
-                    <span th:text="${tipo == 'fecha'} ? 'Día' : (${tipo == 'numero'} ? 'Número interior' : ${titulo})">Valor</span>
-                    <input th:type="${tipo == 'fecha'} ? 'date' : 'text'" th:name="${clave}" th:value="${consulta.get(clave)}"
-                           th:inputmode="${tipo == 'piso' or tipo == 'telefono'} ? 'numeric'"
-                           th:placeholder="${tipo == 'torre'} ? 'Ej. A (exacta)' : (${numerica} ? (${tipo == 'piso'} ? 'Ej. 2' : 'Ej. 101') : (${tipo == 'telefono'} ? 'Ej. 55 1122' : 'Contiene…'))">
+                <!-- Se conservan el orden, los demás filtros y los de otra tabla de la página: los filtros se combinan -->
+                <input type="hidden" th:each="p : ${consulta.otros(campos)}" th:name="${p.key}" th:value="${p.value}">
+
+                <label th:if="${!temporal and tipo != 'lista'}">
+                    <span th:text="${tipo == 'numero'} ? 'Número interior' : ${titulo}">Valor</span>
+                    <input type="text" th:name="${consulta.nombre(clave)}" th:value="${consulta.get(clave)}"
+                           th:maxlength="${tipo == 'torre'} ? 1 : (${tipo == 'numero' or tipo == 'numeroSolo'} ? 3)"
+                           th:data-solo="${tipo == 'torre'} ? 'letra' : (${tipo == 'numero' or tipo == 'numeroSolo'} ? 'numero3')"
+                           th:autocapitalize="${tipo == 'torre'} ? 'characters'"
+                           th:inputmode="${numerica or tipo == 'telefono'} ? 'numeric'"
+                           th:placeholder="${tipo == 'torre'} ? 'Una letra, ej. A' : (${numerica} ? (${tipo == 'piso'} ? 'Ej. 2' : 'Hasta 3 números, ej. 101') : (${tipo == 'telefono'} ? 'Ej. 55 1122' : 'Contiene…'))">
+                </label>
+                <label class="casilla" th:if="${casilla}">
+                    <input type="checkbox" th:name="${consulta.nombre(extra)}" value="1" th:checked="${consulta.get(extra) != null}">
+                    <span th:text="${extraTexto}">Solo sin…</span>
                 </label>
                 <label th:if="${tipo == 'numero'}">
                     <span>Piso</span>
-                    <input type="text" inputmode="numeric" name="piso" th:value="${consulta.get('piso')}" placeholder="Ej. 2">
+                    <input type="text" inputmode="numeric" th:name="${consulta.nombre('piso')}" th:value="${consulta.get('piso')}" placeholder="Ej. 2">
                 </label>
+
+                <label th:if="${esFecha}">
+                    <span>Día</span>
+                    <input type="date" th:name="${consulta.nombre(clave)}" th:value="${consulta.get(clave)}"
+                           th:max="${tipo == 'fecha'} ? ${hoy}">
+                </label>
+
+                <th:block th:if="${esHora}">
+                    <!-- El día es el mismo dato que el filtro de la columna Fecha; trae marcado hoy -->
+                    <label>
+                        <span>Día</span>
+                        <input type="date" th:name="${consulta.nombre(clave)}" th:value="${consulta.get(clave) ?: hoy}" th:max="${hoy}">
+                    </label>
+                    <div class="rango-horas">
+                        <label>
+                            <span>Desde</span>
+                            <select th:name="${consulta.nombre(clave + 'Desde')}">
+                                <option th:each="h : ${#numbers.sequence(0, 23)}" th:value="${h}"
+                                        th:text="${#numbers.formatInteger(h, 2) + ':00'}"
+                                        th:selected="${(consulta.get(clave + 'Desde') ?: '0') == '' + h}">00:00</option>
+                            </select>
+                        </label>
+                        <span class="rango-guion" aria-hidden="true">–</span>
+                        <label>
+                            <span>Hasta</span>
+                            <select th:name="${consulta.nombre(clave + 'Hasta')}">
+                                <option th:each="h : ${#numbers.sequence(0, 23)}" th:value="${h}"
+                                        th:text="${#numbers.formatInteger(h, 2) + ':00'}"
+                                        th:selected="${(consulta.get(clave + 'Hasta') ?: '23') == '' + h}">23:00</option>
+                            </select>
+                        </label>
+                    </div>
+                    <p class="flechita-nota">"Hasta" incluye toda esa hora. Si es menor que "Desde", llega a la madrugada del día siguiente.</p>
+                </th:block>
+
+                <label th:if="${tipo == 'lista'}">
+                    <span th:text="${titulo}">Opción</span>
+                    <select th:name="${consulta.nombre(clave)}">
+                        <option value="">Todos</option>
+                        <option th:each="o : ${extra}" th:value="${o}" th:text="${o}" th:selected="${consulta.get(clave) == o}"></option>
+                    </select>
+                </label>
+
                 <!--/* "Quitar" solo quita el filtro de esta columna; para quitar todo (filtros y orden)
                        está el botón "Quitar filtros" arriba de la tabla. No hay botón para quitar el orden. */-->
                 <div class="flechita-botones">
-                    <a th:if="${filtrada}" th:href="${tipo == 'numero' ? consulta.sin(clave, 'piso') : consulta.sin(clave)}">Quitar</a>
+                    <a th:if="${filtrada}" th:href="${consulta.sin(quitar)}">Quitar</a>
                     <button class="boton boton-chico" type="submit">Filtrar</button>
                 </div>
             </form>

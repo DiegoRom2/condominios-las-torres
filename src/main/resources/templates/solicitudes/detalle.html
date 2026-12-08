@@ -31,7 +31,8 @@
             </dd>
             <th:block th:unless="${solicitud.pendiente}">
                 <dt>Revisada</dt>
-                <dd th:text="${#temporals.format(solicitud.fechaRevision, 'dd/MM/yyyy HH:mm') + ' por ' + solicitud.revisadoPor}"></dd>
+                <dd><span th:text="${#temporals.format(solicitud.fechaRevision, 'dd/MM/yyyy HH:mm')}"></span> por
+                    <strong th:text="${solicitud.revisadoPor}">admin</strong></dd>
             </th:block>
             <th:block th:if="${solicitud.motivoRechazo}">
                 <dt>Motivo del rechazo</dt><dd th:text="${solicitud.motivoRechazo}"></dd>

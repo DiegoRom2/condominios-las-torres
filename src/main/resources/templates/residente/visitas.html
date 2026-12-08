@@ -11,19 +11,37 @@
     <p class="suave">Entradas y salidas de tus visitantes, de las personas autorizadas en caseta.</p>
 
     <section class="tarjeta">
-        <p class="vacio" th:if="${#lists.isEmpty(accesos)}">Todavía no has recibido visitas.</p>
-        <div class="tabla-scroll" th:unless="${#lists.isEmpty(accesos)}">
-            <table>
+        <p class="vacio" th:if="${tabla.total == 0}">Todavía no has recibido visitas.</p>
+        <th:block th:unless="${tabla.total == 0}">
+        <div th:replace="~{fragmentos :: estadoFiltros}"></div>
+        <div class="tabla-scroll">
+            <!-- Mismas columnas que la bitácora, sin vivienda (siempre es la tuya) -->
+            <table class="tabla-agrupada">
                 <thead>
-                <tr><th>Visitante</th><th>Motivo</th><th>Entrada</th><th>Salida</th><th>Estado</th></tr>
+                <tr>
+                    <th rowspan="2"><span th:replace="~{fragmentos :: columna('Visitante', 'visitante', 'texto')}"></span></th>
+                    <th rowspan="2" class="division"><span th:replace="~{fragmentos :: columna('Motivo', 'motivo', 'orden')}"></span></th>
+                    <th colspan="2" class="grupo division">Entrada</th>
+                    <th colspan="2" class="grupo division">Salida</th>
+                    <th rowspan="2" class="division"><span th:replace="~{fragmentos :: col('Estado', 'estado', 'lista', ${estados}, null)}"></span></th>
+                </tr>
+                <tr>
+                    <th class="division"><span th:replace="~{fragmentos :: columna('Fecha', 'entrada', 'fecha')}"></span></th>
+                    <th><span th:replace="~{fragmentos :: columna('Hora', 'entrada', 'hora')}"></span></th>
+                    <th class="division"><span th:replace="~{fragmentos :: columna('Fecha', 'salida', 'fecha')}"></span></th>
+                    <th><span th:replace="~{fragmentos :: columna('Hora', 'salida', 'hora')}"></span></th>
+                </tr>
                 </thead>
                 <tbody>
-                <tr th:each="a : ${accesos}">
+                <tr class="sin-resultados" th:if="${tabla.sinResultados}"><td colspan="7">Sin resultados</td></tr>
+                <tr th:each="a : ${tabla.filas}">
                     <td th:text="${a.visitante}"></td>
-                    <td th:text="${a.motivo}"></td>
-                    <td th:text="${#temporals.format(a.fechaEntrada, 'dd/MM/yyyy HH:mm')}"></td>
-                    <td th:text="${a.fechaSalida != null} ? ${#temporals.format(a.fechaSalida, 'dd/MM/yyyy HH:mm')} : '—'"></td>
-                    <td>
+                    <td class="division" th:text="${a.motivo}"></td>
+                    <td class="division" th:text="${#temporals.format(a.fechaEntrada, 'dd/MM/yyyy')}"></td>
+                    <td th:text="${#temporals.format(a.fechaEntrada, 'HH:mm')}"></td>
+                    <td class="division" th:text="${a.fechaSalida != null} ? ${#temporals.format(a.fechaSalida, 'dd/MM/yyyy')} : '—'"></td>
+                    <td th:text="${a.fechaSalida != null} ? ${#temporals.format(a.fechaSalida, 'HH:mm')} : '—'"></td>
+                    <td class="division">
                         <span class="pastilla pastilla-dentro" th:if="${a.dentro}">Dentro</span>
                         <span class="pastilla pastilla-salio" th:unless="${a.dentro}">Salió</span>
                     </td>
@@ -31,6 +49,7 @@
                 </tbody>
             </table>
         </div>
+        </th:block>
     </section>
 </main>
 </body>

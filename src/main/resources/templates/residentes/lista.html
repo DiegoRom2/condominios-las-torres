@@ -9,6 +9,9 @@
     </div>
     <div class="botones-pagina">
         <a class="boton" th:href="@{/residentes/nuevo}"><svg th:replace="~{fragmentos :: icono('plus')}"></svg>Nuevo residente</a>
+        <!-- La insignia dice cuántas solicitudes faltan por revisar (igual que en el menú) -->
+        <a class="boton boton-secundario" th:href="@{/solicitudes}"><svg th:replace="~{fragmentos :: icono('file-certificate')}"></svg>Solicitudes de cuenta<span
+                class="insignia" th:if="${solicitudesPendientes > 0}" th:text="${solicitudesPendientes}">0</span></a>
     </div>
     <div th:replace="~{fragmentos :: avisos}"></div>
 
@@ -17,17 +20,20 @@
         <th:block th:unless="${tabla.total == 0}">
         <div th:replace="~{fragmentos :: estadoFiltros}"></div>
         <div class="tabla-scroll">
-            <table>
+            <table class="tabla-agrupada">
                 <thead>
                 <tr>
-                    <th><span th:replace="~{fragmentos :: columna('Nombre', 'nombre', 'texto')}"></span></th>
-                    <th><span th:replace="~{fragmentos :: columna('Apellido paterno', 'paterno', 'texto')}"></span></th>
-                    <th><span th:replace="~{fragmentos :: columna('Apellido materno', 'materno', 'texto')}"></span></th>
-                    <th><span th:replace="~{fragmentos :: columna('Torre', 'torre', 'torre')}"></span></th>
+                    <th rowspan="2"><span th:replace="~{fragmentos :: columna('Nombre', 'nombre', 'texto')}"></span></th>
+                    <th rowspan="2"><span th:replace="~{fragmentos :: columna('Apellido paterno', 'paterno', 'texto')}"></span></th>
+                    <th rowspan="2"><span th:replace="~{fragmentos :: col('Apellido materno', 'materno', 'texto', 'sinMaterno', 'Solo sin apellido materno')}"></span></th>
+                    <th colspan="2" class="grupo division">Vivienda</th>
+                    <th rowspan="2" class="division"><span th:replace="~{fragmentos :: columna('Correo', 'correo', 'texto')}"></span></th>
+                    <th rowspan="2"><span th:replace="~{fragmentos :: columna('Teléfono', 'telefono', 'telefono')}"></span></th>
+                    <th rowspan="2"></th>
+                </tr>
+                <tr>
+                    <th class="division"><span th:replace="~{fragmentos :: columna('Torre', 'torre', 'torre')}"></span></th>
                     <th><span th:replace="~{fragmentos :: columna('Número interior', 'numero', 'numero')}"></span></th>
-                    <th><span th:replace="~{fragmentos :: columna('Correo', 'correo', 'texto')}"></span></th>
-                    <th><span th:replace="~{fragmentos :: columna('Teléfono', 'telefono', 'telefono')}"></span></th>
-                    <th></th>
                 </tr>
                 </thead>
                 <tbody>
@@ -41,9 +47,9 @@
                     </td>
                     <td th:text="${r.apellidoPaterno}"></td>
                     <td th:text="${#strings.isEmpty(r.apellidoMaterno)} ? '—' : ${r.apellidoMaterno}"></td>
-                    <td th:text="${r.torre}"></td>
+                    <td class="division" th:text="${r.torre}"></td>
                     <td th:text="${r.numero}"></td>
-                    <td th:text="${r.correo}"></td>
+                    <td class="division" th:text="${r.correo}"></td>
                     <td class="sin-cortar" th:text="${r.telefonoConLada}"></td>
                     <td>
                         <div class="acciones">

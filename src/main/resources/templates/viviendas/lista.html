@@ -15,13 +15,16 @@
         <th:block th:unless="${tabla.total == 0}">
         <div th:replace="~{fragmentos :: estadoFiltros}"></div>
         <div class="tabla-scroll">
-            <table>
+            <table class="tabla-agrupada">
                 <thead>
+                <tr>
+                    <th colspan="3" class="grupo">Vivienda</th>
+                    <th rowspan="2" class="division"></th>
+                </tr>
                 <tr>
                     <th><span th:replace="~{fragmentos :: columna('Torre', 'torre', 'torre')}"></span></th>
                     <th><span th:replace="~{fragmentos :: columna('Número interior', 'numero', 'numeroSolo')}"></span></th>
                     <th><span th:replace="~{fragmentos :: columna('Piso', 'piso', 'piso')}"></span></th>
-                    <th></th>
                 </tr>
                 </thead>
                 <tbody>
@@ -30,7 +33,7 @@
                     <td th:text="${v.torre}"></td>
                     <td th:text="${v.numero}"></td>
                     <td th:text="${v.piso}"></td>
-                    <td>
+                    <td class="division">
                         <div class="acciones">
                             <a class="boton boton-chico boton-secundario" th:href="@{/viviendas/{id}/editar(id=${v.id})}">Editar</a>
 <form th:action="@{/viviendas/{id}/borrar(id=${v.id})}" method="post"

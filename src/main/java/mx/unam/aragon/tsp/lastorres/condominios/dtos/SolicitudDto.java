@@ -42,6 +42,15 @@ public class SolicitudDto {
     private String residenteExistente;
     /** Solo en solicitudes aprobadas: true si la persona todavía no abre su enlace de activación. */
     private boolean pendienteActivacion;
+    /** La vivienda por partes, para las columnas Torre y Número interior (y el filtro por piso). */
+    private String torre;
+    private String numero;
+    private int piso;
+
+    /** "Aprobada" o "Rechazada" (o "Pendiente"), como se muestra en la tabla. */
+    public String getEstadoTexto() {
+        return estado == null ? "" : estado.charAt(0) + estado.substring(1).toLowerCase();
+    }
 
     public boolean isPendiente() {
         return "PENDIENTE".equals(estado);

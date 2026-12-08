@@ -12,7 +12,7 @@
 
     <section class="resumen">
         <div class="dato dato-acento">
-            <div class="numero" th:text="${#lists.size(dentro)}">0</div>
+            <div class="numero" th:text="${tabla.total}">0</div>
             <div class="nombre">Visitantes dentro</div>
         </div>
         <div class="dato">
@@ -58,21 +58,39 @@
         </form>
     </section>
 
-    <section class="tarjeta">
+    <section class="tarjeta" id="dentro">
         <h2>Dentro del condominio</h2>
-        <p class="vacio" th:if="${#lists.isEmpty(dentro)}">No hay visitantes dentro en este momento.</p>
-        <div class="tabla-scroll" th:unless="${#lists.isEmpty(dentro)}">
-            <table>
+        <p class="vacio" th:if="${tabla.total == 0}">No hay visitantes dentro en este momento.</p>
+        <th:block th:unless="${tabla.total == 0}">
+        <div th:replace="~{fragmentos :: estadoFiltros}"></div>
+        <div class="tabla-scroll">
+            <!-- Mismas columnas y flechitas que la bitácora -->
+            <table class="tabla-agrupada">
                 <thead>
-                <tr><th>Visitante</th><th>Vivienda</th><th>Motivo</th><th>Entrada</th><th></th></tr>
+                <tr>
+                    <th rowspan="2"><span th:replace="~{fragmentos :: columna('Visitante', 'visitante', 'texto')}"></span></th>
+                    <th colspan="2" class="grupo division">Vivienda</th>
+                    <th rowspan="2" class="division"><span th:replace="~{fragmentos :: columna('Motivo', 'motivo', 'orden')}"></span></th>
+                    <th colspan="2" class="grupo division">Entrada</th>
+                    <th rowspan="2" class="division"></th>
+                </tr>
+                <tr>
+                    <th class="division"><span th:replace="~{fragmentos :: columna('Torre', 'torre', 'torre')}"></span></th>
+                    <th><span th:replace="~{fragmentos :: columna('Número interior', 'numero', 'numero')}"></span></th>
+                    <th class="division"><span th:replace="~{fragmentos :: columna('Fecha', 'entrada', 'fecha')}"></span></th>
+                    <th><span th:replace="~{fragmentos :: columna('Hora', 'entrada', 'hora')}"></span></th>
+                </tr>
                 </thead>
                 <tbody>
-                <tr th:each="a : ${dentro}">
+                <tr class="sin-resultados" th:if="${tabla.sinResultados}"><td colspan="7">Sin resultados</td></tr>
+                <tr th:each="a : ${tabla.filas}">
                     <td th:text="${a.visitante}"></td>
-                    <td th:text="${a.vivienda}"></td>
-                    <td th:text="${a.motivo}"></td>
-                    <td th:text="${#temporals.format(a.fechaEntrada, 'dd/MM/yyyy HH:mm')}"></td>
-                    <td>
+                    <td class="division" th:text="${a.torre}"></td>
+                    <td th:text="${a.numero}"></td>
+                    <td class="division" th:text="${a.motivo}"></td>
+                    <td class="division" th:text="${#temporals.format(a.fechaEntrada, 'dd/MM/yyyy')}"></td>
+                    <td th:text="${#temporals.format(a.fechaEntrada, 'HH:mm')}"></td>
+                    <td class="division">
                         <form th:action="@{/caseta/{id}/salida(id=${a.id})}" method="post"
                               th:data-confirmar="${'¿Estás seguro de querer autorizar la salida de ' + a.visitante + '?'}"
                               data-titulo-confirmar="Autorizar salida" data-boton-confirmar="Autorizar">
@@ -83,6 +101,7 @@
                 </tbody>
             </table>
         </div>
+        </th:block>
     </section>
 </main>
 </body>

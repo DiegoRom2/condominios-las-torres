@@ -50,22 +50,40 @@ public class AccesosBusinessLayer {
 
     /**
      * Bitácora con el orden y los filtros que eligió la persona (también se usa al exportar).
-     * Columnas: visitante, torre, numero (+ piso), motivo (solo orden), entrada y salida (por día).
+     * Columnas: visitante, torre, numero (+ piso), motivo (solo orden), entrada y salida (por día, y por
+     * rango de horas con entradaDesde/entradaHasta y salidaDesde/salidaHasta), estado (Dentro o Salió).
      * Sin orden elegido, queda del acceso más reciente al más antiguo.
      *
-     * @param soloDentro true = solo los visitantes que siguen dentro (reporte de la caseta)
+     * @param soloDentro true = solo los visitantes que siguen dentro ("Dentro del condominio" en la caseta)
      */
     @Transactional(readOnly = true)
     public Resultado<AccesoDto> buscar(Consulta consulta, boolean soloDentro) {
-        return new Tabla<AccesoDto>()
-                .texto("visitante", "Visitante", AccesoDto::getVisitante)
-                .torre("torre", AccesoDto::getTorre, viviendasBusinessLayer::existeTorre)
-                .numeroInterior("numero", AccesoDto::getNumero, viviendasBusinessLayer::existeNumero)
-                .piso("piso", AccesoDto::getPiso, viviendasBusinessLayer::existePiso)
-                .soloOrden("motivo", "Motivo", AccesoDto::getMotivo)
+        return tabla(true).aplicar(soloDentro ? obtenerDentro() : obtenerTodos(), consulta);
+    }
+
+    /** "Historial de visitas" del residente: mismas columnas, sin vivienda (siempre es la suya). */
+    @Transactional(readOnly = true)
+    public Resultado<AccesoDto> buscarDeResidente(int residenteId, Consulta consulta) {
+        return tabla(false).aplicar(obtenerDeResidente(residenteId), consulta);
+    }
+
+    /** Opciones del filtro de la columna Estado. */
+    public static final List<String> ESTADOS = List.of("Dentro", "Salió");
+
+    private Tabla<AccesoDto> tabla(boolean conVivienda) {
+        Tabla<AccesoDto> tabla = new Tabla<AccesoDto>()
+                .texto("visitante", "Visitante", AccesoDto::getVisitante);
+        if (conVivienda) {
+            tabla.torre("torre", AccesoDto::getTorre, viviendasBusinessLayer::existeTorre)
+                    .numeroInterior("numero", AccesoDto::getNumero, viviendasBusinessLayer::existeNumero)
+                    .piso("piso", AccesoDto::getPiso, viviendasBusinessLayer::existePiso);
+        }
+        return tabla.soloOrden("motivo", "Motivo", AccesoDto::getMotivo)
                 .fecha("entrada", "Entrada", AccesoDto::getFechaEntrada)
+                .conHoras("entrada", "Hora de entrada", AccesoDto::getFechaEntrada)
                 .fecha("salida", "Salida", AccesoDto::getFechaSalida)
-                .aplicar(soloDentro ? obtenerDentro() : obtenerTodos(), consulta);
+                .conHoras("salida", "Hora de salida", AccesoDto::getFechaSalida)
+                .lista("estado", "Estado", a -> a.isDentro() ? "Dentro" : "Salió", ESTADOS);
     }
 
     /**

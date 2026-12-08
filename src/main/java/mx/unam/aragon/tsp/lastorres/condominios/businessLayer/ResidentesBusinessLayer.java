@@ -50,13 +50,14 @@ public class ResidentesBusinessLayer {
 
     /**
      * Residentes con el orden y los filtros que eligió la persona.
-     * Columnas: nombre, paterno, materno, torre, numero (+ piso), correo, telefono.
+     * Columnas: nombre, paterno, materno (+ casilla sinMaterno), torre, numero (+ piso), correo, telefono.
      */
     public Resultado<ResidenteDto> buscar(Consulta consulta) {
         return new Tabla<ResidenteDto>()
                 .texto("nombre", "Nombre", ResidenteDto::getNombre)
                 .texto("paterno", "Apellido paterno", ResidenteDto::getApellidoPaterno)
                 .texto("materno", "Apellido materno", ResidenteDto::getApellidoMaterno)
+                .sinDato("sinMaterno", "Sin apellido materno", ResidenteDto::getApellidoMaterno)
                 .torre("torre", ResidenteDto::getTorre, viviendasBusinessLayer::existeTorre)
                 .numeroInterior("numero", ResidenteDto::getNumero, viviendasBusinessLayer::existeNumero)
                 .piso("piso", ResidenteDto::getPiso, viviendasBusinessLayer::existePiso)
