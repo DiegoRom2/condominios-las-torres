@@ -117,7 +117,7 @@ public class ResidentesBusinessLayer {
 
         if (visitanteRepository.existsByResidente_IdAndActivoTrue(id)) {
             throw new ReglaNegocioException(
-                    "No se puede borrar al residente porque tiene visitantes autorizados");
+                    "No se puede borrar al residente porque tiene visitantes registrados");
         }
 
         entity.setActivo(false);

@@ -5,7 +5,7 @@
 <header th:replace="~{fragmentos :: barra}"></header>
 <main class="contenedor">
     <div class="encabezado">
-        <h1>Visitantes autorizados</h1>
+        <h1>Visitantes registrados</h1>
     </div>
     <div class="botones-pagina">
         <a class="boton" th:href="@{/visitantes/nuevo}">Nuevo visitante</a>
@@ -29,7 +29,7 @@
                     <th><span th:replace="~{fragmentos :: columna('Apellido paterno', 'paterno', 'texto')}"></span></th>
                     <th><span th:replace="~{fragmentos :: columna('Apellido materno', 'materno', 'texto')}"></span></th>
                     <th><span th:replace="~{fragmentos :: columna('Placas', 'placas', 'texto')}"></span></th>
-                    <th><span th:replace="~{fragmentos :: columna('Autorizado por', 'autorizo', 'texto')}"></span></th>
+                    <th><span th:replace="~{fragmentos :: columna('Registrado por', 'residente', 'texto')}"></span></th>
                     <th><span th:replace="~{fragmentos :: columna('Torre', 'torre', 'torre')}"></span></th>
                     <th><span th:replace="~{fragmentos :: columna('Número interior', 'numero', 'numero')}"></span></th>
                     <th></th>

@@ -61,7 +61,7 @@ public class CasetaWebController {
             model.addAttribute("error", e.getMessage());
             return vistaCaseta(model);
         }
-        redirect.addFlashAttribute("mensaje", "Entrada registrada");
+        redirect.addFlashAttribute("mensaje", "Entrada autorizada");
         return "redirect:/caseta";
     }
 

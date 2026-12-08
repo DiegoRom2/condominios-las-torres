@@ -64,12 +64,12 @@
                 <div class="campo">
                     <label for="contrasena">Contraseña</label>
                     <!-- Las contraseñas nunca se vuelven a mostrar en la página -->
-                    <input id="contrasena" name="contrasena" type="password" maxlength="64" autocomplete="new-password">
+                    <input id="contrasena" name="contrasena" type="password" maxlength="12" autocomplete="new-password">
                     <p class="error-campo" th:errors="*{contrasena}"></p>
                 </div>
                 <div class="campo">
                     <label for="confirmarContrasena">Confirma la contraseña</label>
-                    <input id="confirmarContrasena" name="confirmarContrasena" type="password" maxlength="64"
+                    <input id="confirmarContrasena" name="confirmarContrasena" type="password" maxlength="12"
                            autocomplete="new-password">
                     <p class="error-campo" th:errors="*{confirmarContrasena}"></p>
                 </div>

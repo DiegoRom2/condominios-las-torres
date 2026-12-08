@@ -50,7 +50,8 @@ class MenuYTextosTests {
     void laCasetaMuestraLosContadoresAlGuardiaYSuMenuSoloTieneLaCaseta() throws Exception {
         String html = get("/caseta", "guardia:guardia-test").body();
         assertTrue(html.contains("Visitantes dentro"));
-        assertTrue(html.contains("Visitantes autorizados"));
+        assertTrue(html.contains("Visitantes registrados"));
+        assertTrue(html.contains("Autorizar entrada"));
         assertTrue(html.contains("Caseta (Inicio)"));
         assertTrue(html.contains("Ver bitácora"));
         assertFalse(html.contains("href=\"/visitantes\""), "el guardia no ve Visitantes en el menú");

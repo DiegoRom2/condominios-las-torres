@@ -27,7 +27,7 @@
             <dd>
                 <a th:href="@{/solicitudes/{id}/comprobante(id=${solicitud.id})}" target="_blank" rel="noopener"
                    th:text="${solicitud.comprobanteNombre}">archivo</a>
-                <span class="nota">(se abre en otra pestaña)</span>
+                <span class="nota" style="display:block">(se abre en otra pestaña)</span>
             </dd>
             <th:block th:unless="${solicitud.pendiente}">
                 <dt>Revisada</dt>

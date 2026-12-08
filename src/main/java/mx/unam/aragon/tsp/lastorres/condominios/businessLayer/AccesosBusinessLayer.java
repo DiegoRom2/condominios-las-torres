@@ -133,7 +133,7 @@ public class AccesosBusinessLayer {
                 entity.getMotivo(),
                 entity.getFechaEntrada()));
 
-        return new IdDto(entity.getId(), "Entrada registrada");
+        return new IdDto(entity.getId(), "Entrada autorizada");
     }
 
     @Transactional
@@ -174,7 +174,7 @@ public class AccesosBusinessLayer {
             throw new ReglaNegocioException("Solo se puede anular la última salida de " + entity.getNombreVisitante());
         }
         if (!visitante.isActivo()) {
-            throw new ReglaNegocioException(entity.getNombreVisitante() + " ya no está autorizado");
+            throw new ReglaNegocioException(entity.getNombreVisitante() + " ya no está registrado");
         }
 
         entity.setFechaSalida(null);

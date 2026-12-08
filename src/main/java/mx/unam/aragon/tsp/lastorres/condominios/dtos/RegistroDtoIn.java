@@ -48,7 +48,7 @@ public class RegistroDtoIn {
     private String usuario;
 
     @NotBlank(message = "La contraseña es obligatoria")
-    @Size(min = 8, max = 64, message = "La contraseña debe tener entre 8 y 64 caracteres")
+    @Size(min = 8, max = 12, message = "La contraseña debe tener entre 8 y 12 caracteres")
     private String contrasena;
 
     @NotBlank(message = "Confirma tu contraseña")

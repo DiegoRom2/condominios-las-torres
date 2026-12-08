@@ -14,9 +14,9 @@ public interface IReporteService {
     /** Genera la bitácora de accesos en formato Excel (.xlsx). */
     byte[] generarBitacoraExcel(boolean soloDentro, Consulta consulta);
 
-    /** Genera el catálogo de visitantes autorizados en formato PDF. */
+    /** Genera la lista de visitantes registrados en formato PDF. */
     byte[] generarVisitantesPdf(Consulta consulta);
 
-    /** Genera el catálogo de visitantes autorizados en formato Excel (.xlsx). */
+    /** Genera la lista de visitantes registrados en formato Excel (.xlsx). */
     byte[] generarVisitantesExcel(Consulta consulta);
 }

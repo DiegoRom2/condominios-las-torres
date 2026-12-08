@@ -29,6 +29,6 @@ public class VisitanteDtoIn {
     @Size(max = 10, message = "Las placas no pueden tener más de 10 caracteres")
     private String placas;
 
-    @NotNull(message = "El residente que autoriza es obligatorio")
+    @NotNull(message = "Elige al residente que registra al visitante")
     private Integer residenteId;
 }

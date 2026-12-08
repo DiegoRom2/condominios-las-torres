@@ -43,7 +43,7 @@ public class VisitantesBusinessLayer {
 
     /**
      * Visitantes con el orden y los filtros que eligió la persona (también se usa al exportar).
-     * Columnas: nombre, paterno, materno, placas, autorizo, torre, numero (+ piso).
+     * Columnas: nombre, paterno, materno, placas, residente (quién lo registró), torre, numero (+ piso).
      */
     public Resultado<VisitanteDto> buscar(Consulta consulta) {
         return new Tabla<VisitanteDto>()
@@ -51,7 +51,7 @@ public class VisitantesBusinessLayer {
                 .texto("paterno", "Apellido paterno", VisitanteDto::getApellidoPaterno)
                 .texto("materno", "Apellido materno", VisitanteDto::getApellidoMaterno)
                 .texto("placas", "Placas", VisitanteDto::getPlacas)
-                .texto("autorizo", "Autorizado por", VisitanteDto::getResidente)
+                .texto("residente", "Registrado por", VisitanteDto::getResidente)
                 .torre("torre", VisitanteDto::getTorre, viviendasBusinessLayer::existeTorre)
                 .numeroInterior("numero", VisitanteDto::getNumero, viviendasBusinessLayer::existeNumero)
                 .piso("piso", VisitanteDto::getPiso, viviendasBusinessLayer::existePiso)

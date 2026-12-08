@@ -272,11 +272,11 @@ public class SolicitudesBusinessLayer {
                         %s
                         <p>Para empezar a usar tu cuenta (usuario <strong>%s</strong>), confirma tu correo
                         con este botón:</p>
-                        <p><a href="%s" style="background:#1f4e79;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">Activar mi cuenta</a></p>
+                        %s
                         <p style="color:#5d6b7a;font-size:13px">El enlace sirve una sola vez y caduca en 48 horas.
                         Si tú no pediste esta cuenta, ignora este correo.</p>
                         """.formatted(Correos.seguro(solicitud.getNombre()), parrafo,
-                        Correos.seguro(solicitud.getUsuario()), Correos.seguro(enlace))));
+                        Correos.seguro(solicitud.getUsuario()), Correos.boton(enlace, "Activar mi cuenta"))));
     }
 
     @Transactional
@@ -293,7 +293,7 @@ public class SolicitudesBusinessLayer {
                 "Tu solicitud en Las Torres fue rechazada",
                 Correos.plantilla("Tu solicitud no fue aprobada", """
                         <p>Hola %s:</p>
-                        <p>La administración revisó tu solicitud para <strong>%s</strong> y no pudo aprobarla.</p>
+                        <p>La administración revisó tu solicitud para <strong>%s</strong> y no fue aprobada.</p>
                         <p><strong>Motivo:</strong> %s</p>
                         <p>Si crees que es un error, comunícate con la administración o envía una nueva solicitud en
                         <a href="%s/registro">%s/registro</a>.</p>

@@ -6,18 +6,16 @@
 <main class="contenedor">
     <div class="encabezado">
         <h1>Mis visitantes registrados</h1>
-        <div class="acciones">
-            <a class="boton boton-secundario" th:href="@{/mis-visitas}">Historial de visitas</a>
-            <a class="boton boton-secundario" th:href="@{/mis-pases}">Mis pases QR</a>
-        </div>
+    </div>
+    <!-- "Mis pases QR" no va aquí porque ya está en el menú de arriba -->
+    <div class="botones-pagina">
+        <a class="boton" th:href="@{/mis-visitantes/nuevo}">Registrar visitante</a>
+        <a class="boton boton-secundario" th:href="@{/mis-visitas}">Historial de visitas</a>
     </div>
     <div th:replace="~{fragmentos :: avisos}"></div>
-    <div class="registrar-visitante">
-        <p class="nota">Una vez registrado, usa «Generar Pase QR» para mandarle su pase.</p>
-        <a class="boton" th:href="@{/mis-visitantes/nuevo}">Registrar visitante</a>
-    </div>
-    <p class="suave">Las personas de esta lista pueden entrar al condominio; el guardia las busca en la caseta.
-        Con <strong>Generar Pase QR</strong> le mandas a tu visita un código para que entre más rápido.</p>
+    <p class="suave">Las personas de esta lista pueden entrar al condominio: el guardia las busca en la caseta una vez
+        registrado. Con <strong>Generar Pase QR</strong> le mandas a tu visita un link que genera un código para que
+        entre más rápido.</p>
 
     <section class="tarjeta">
         <p class="vacio" th:if="${#lists.isEmpty(visitantesLista)}">Todavía no has registrado a ningún visitante.</p>

@@ -30,7 +30,7 @@
                 <p class="error-campo" th:errors="*{placas}"></p>
             </div>
             <div class="campo">
-                <label for="residenteId">Autorizado por</label>
+                <label for="residenteId">Registrado por (residente)</label>
                 <select id="residenteId" th:field="*{residenteId}">
                     <option value="">Selecciona un residente…</option>
                     <option th:each="r : ${residentes}" th:value="${r.id}"

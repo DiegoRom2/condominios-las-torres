@@ -25,22 +25,22 @@
         </div>
         <div class="dato">
             <div class="numero" th:text="${totalVisitantes}">0</div>
-            <div class="nombre">Visitantes autorizados</div>
+            <div class="nombre">Visitantes registrados</div>
         </div>
     </section>
 
     <div class="aviso aviso-info">
         <strong>¿La visita trae pase QR?</strong> Escanea el QR de <strong>su celular</strong> con la cámara
-        del celular de la caseta: se abre el pase y desde ahí registras la entrada. El QR cambia cada 30 segundos,
+        del celular de la caseta: se abre el pase y desde ahí autorizas la entrada. El QR cambia cada 30 segundos,
         así que una captura de pantalla no sirve.
     </div>
 
     <section class="tarjeta">
-        <h2>Registrar entrada</h2>
+        <h2>Autorizar entrada</h2>
         <form th:action="@{/caseta/entrada}" th:object="${entrada}" method="post">
             <div class="fila">
                 <div class="campo">
-                    <label for="visitanteId">Visitante autorizado</label>
+                    <label for="visitanteId">Visitante registrado</label>
                     <select id="visitanteId" th:field="*{visitanteId}">
                         <option value="">Selecciona un visitante…</option>
                         <option th:each="v : ${visitantes}" th:value="${v.id}"
@@ -54,7 +54,7 @@
                     <p class="error-campo" th:errors="*{motivo}"></p>
                 </div>
             </div>
-            <button class="boton" type="submit">Registrar entrada</button>
+            <button class="boton" type="submit">Autorizar entrada</button>
         </form>
     </section>
 

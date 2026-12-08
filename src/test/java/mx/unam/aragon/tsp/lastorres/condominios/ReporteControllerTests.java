@@ -98,14 +98,14 @@ class ReporteControllerTests {
     void visitantesPdfYExcelConAdminDevuelvenArchivosValidos() {
         ResponseEntity<byte[]> pdf = peticionGet("/api/v1/reportes/visitantes/pdf", "admin", "admin-test");
         assertEquals(HttpStatus.OK, pdf.getStatusCode());
-        assertTrue(encabezadoDisposicion(pdf).contains("visitantes-autorizados.pdf"));
+        assertTrue(encabezadoDisposicion(pdf).contains("visitantes-registrados.pdf"));
         assertEsPdf(pdf.getBody());
 
         ResponseEntity<byte[]> excel = peticionGet("/api/v1/reportes/visitantes/excel", "admin", "admin-test");
         assertEquals(HttpStatus.OK, excel.getStatusCode());
         assertNotNull(excel.getHeaders().getContentType());
         assertEquals(CONTENT_TYPE_XLSX, excel.getHeaders().getContentType().toString());
-        assertTrue(encabezadoDisposicion(excel).contains("visitantes-autorizados.xlsx"));
+        assertTrue(encabezadoDisposicion(excel).contains("visitantes-registrados.xlsx"));
         assertEsXlsx(excel.getBody());
     }
 

@@ -28,7 +28,7 @@
 
     <div class="decision" th:if="${pase.valido or pase.estado == 'PROGRAMADO'}">
         <section class="tarjeta" th:if="${pase.valido}">
-            <h2>Registrar entrada</h2>
+            <h2>Autorizar entrada</h2>
             <p class="suave">Revisa que el nombre de la identificación coincida con el del pase.</p>
             <form th:action="@{/caseta/pase/entrada}" method="post">
                 <input type="hidden" name="p" th:value="${paseId}">
@@ -37,7 +37,7 @@
                     <label for="motivo">Motivo de la visita</label>
                     <input id="motivo" name="motivo" type="text" maxlength="120" value="Visita con pase QR">
                 </div>
-                <button class="boton" type="submit">Registrar entrada</button>
+                <button class="boton" type="submit">Autorizar entrada</button>
             </form>
         </section>
         <section class="tarjeta">

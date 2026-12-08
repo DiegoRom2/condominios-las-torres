@@ -57,21 +57,21 @@ public class ReporteController {
     }
 
     @GetMapping("/visitantes/pdf")
-    @Operation(summary = "Exportar catálogo de visitantes autorizados en PDF")
+    @Operation(summary = "Exportar visitantes registrados en PDF")
     public ResponseEntity<byte[]> visitantesPdf(
             @Parameter(description = "Orden y filtros de la tabla, por ejemplo orden=visitante&dir=desc&torre=A")
             @RequestParam Map<String, String> filtros) {
         byte[] archivo = reporteService.generarVisitantesPdf(Consulta.de(filtros));
-        return construirDescarga(archivo, MediaType.APPLICATION_PDF, "visitantes-autorizados.pdf");
+        return construirDescarga(archivo, MediaType.APPLICATION_PDF, "visitantes-registrados.pdf");
     }
 
     @GetMapping("/visitantes/excel")
-    @Operation(summary = "Exportar catálogo de visitantes autorizados en Excel (.xlsx)")
+    @Operation(summary = "Exportar visitantes registrados en Excel (.xlsx)")
     public ResponseEntity<byte[]> visitantesExcel(
             @Parameter(description = "Orden y filtros de la tabla, por ejemplo orden=visitante&dir=desc&torre=A")
             @RequestParam Map<String, String> filtros) {
         byte[] archivo = reporteService.generarVisitantesExcel(Consulta.de(filtros));
-        return construirDescarga(archivo, MEDIA_TYPE_XLSX, "visitantes-autorizados.xlsx");
+        return construirDescarga(archivo, MEDIA_TYPE_XLSX, "visitantes-registrados.xlsx");
     }
 
     private ResponseEntity<byte[]> construirDescarga(byte[] contenido, MediaType tipo, String nombreArchivo) {

@@ -78,7 +78,7 @@ public class MiCuentaWebController {
             model.addAttribute("error", e.getMessage());
             return formulario(model, "Registrar visitante", "/mis-visitantes");
         }
-        redirect.addFlashAttribute("mensaje", "Visitante autorizado");
+        redirect.addFlashAttribute("mensaje", "Visitante registrado");
         return "redirect:/mis-visitantes";
     }
 

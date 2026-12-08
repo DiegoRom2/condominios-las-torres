@@ -1,6 +1,6 @@
 # Condominios Las Torres — Control de acceso
 
-API REST en **Java 21 + Spring Boot** para controlar quién entra y sale del condominio **Las Torres**: viviendas, residentes, visitantes autorizados y la bitácora de la caseta de vigilancia.
+API REST en **Java 21 + Spring Boot** para controlar quién entra y sale del condominio **Las Torres**: viviendas, residentes, visitantes registrados y la bitácora de la caseta de vigilancia.
 
 > **Avance 3:** interfaz web con inicio de sesión y roles (Thymeleaf + Spring Security), base de datos **PostgreSQL en Neon** y despliegue en **Render**.
 
@@ -11,8 +11,9 @@ API REST en **Java 21 + Spring Boot** para controlar quién entra y sale del con
 - Las personas que viven en el condominio **solicitan su cuenta** subiendo un comprobante de domicilio; la administración lo revisa y **aprueba o rechaza**, y se les avisa por **correo**. Al aprobarse, la cuenta se **activa con un enlace** que llega a ese correo.
 - Registra las **viviendas** (torre, número interior y piso); en pantalla, la sección se llama **Torres**.
 - Registra a los **residentes** de cada vivienda.
-- Cada residente da de alta a sus **visitantes autorizados** desde su propia cuenta.
-- El guardia registra la **entrada** y la **salida** de cada visitante y puede consultar **quién está dentro** en este momento. La **caseta es la página de inicio** del administrador y del guardia, con contadores arriba (visitantes dentro, viviendas, residentes y visitantes autorizados).
+- Cada residente da de alta a sus **visitantes registrados** desde su propia cuenta.
+- **Registrado** y **autorizado** no son lo mismo: el residente *registra* a quien puede visitarlo, y el guardia *autoriza* su entrada en la caseta ("Autorizar entrada").
+- El guardia autoriza la **entrada** y registra la **salida** de cada visitante y puede consultar **quién está dentro** en este momento. La **caseta es la página de inicio** del administrador y del guardia, con contadores arriba (visitantes dentro, viviendas, residentes y visitantes registrados).
 - Antes de registrar una salida se pide confirmar, y si se registró por error se puede **anular la salida** desde la bitácora.
 - Las tablas de **Bitácora, Visitantes, Residentes y Torres** tienen una **flechita en cada columna** para ordenar (ascendente o descendente) y filtrar. Los filtros se combinan, y "Quitar filtros" los borra todos. Si se escribe un dato que no puede existir (una torre que no hay, un piso con letras, una fecha futura), sale la ventana **"Ingresa un dato válido"**.
 - **Exportar PDF y Excel** (bitácora y visitantes) respeta el orden y los filtros que tiene la tabla.
@@ -24,11 +25,11 @@ API REST en **Java 21 + Spring Boot** para controlar quién entra y sale del con
 ### Reglas de negocio
 
 - No puede haber dos viviendas con la misma torre y número.
-- No se borra una vivienda con residentes, ni un residente con visitantes autorizados.
+- No se borra una vivienda con residentes, ni un residente con visitantes registrados.
 - Dos residentes no pueden compartir correo.
-- Solo un residente existente puede autorizar visitantes.
+- Solo un residente existente puede registrar visitantes.
 - Un visitante no puede entrar dos veces sin haber salido, ni registrar dos salidas del mismo acceso.
-- Solo se puede **anular la última salida** de un visitante, y solo si no ha vuelto a entrar y sigue autorizado; al anularla, el visitante vuelve a aparecer dentro.
+- Solo se puede **anular la última salida** de un visitante, y solo si no ha vuelto a entrar y sigue registrado; al anularla, el visitante vuelve a aparecer dentro.
 - La bitácora guarda la torre, el número interior y el piso **como estaban al momento de la entrada**, aunque después cambie la vivienda.
 - No se borra un visitante mientras está dentro del condominio.
 - Una cuenta de residente solo se activa cuando la administración revisa su comprobante y la aprueba **y** la persona abre el enlace de activación de su correo.
@@ -39,7 +40,7 @@ API REST en **Java 21 + Spring Boot** para controlar quién entra y sale del con
 - La foto de perfil solo la ven su dueño, la administración y la caseta.
 - Solo se avisa la llegada de visitas a residentes con cuenta activada y avisos encendidos.
 - Si se borra a un residente, su cuenta deja de funcionar.
-- Un pase QR sirve **solo el día elegido** (hoy o hasta 30 días después) y **una sola vez**. Deja de servir si el residente lo cancela, si la caseta lo rechaza o si el residente quita la autorización del visitante.
+- Un pase QR sirve **solo el día elegido** (hoy o hasta 30 días después) y **una sola vez**. Deja de servir si el residente lo cancela, si la caseta lo rechaza o si el residente quita al visitante de su lista.
 - El enlace del pase se queda en el **primer celular que lo abre**; en otro celular no se abre (el residente puede "liberarlo" si la visita cambia de celular).
 - El QR cambia cada 30 segundos: una captura de pantalla de más de un minuto ya no sirve.
 
@@ -50,7 +51,7 @@ El sistema pide iniciar sesión. Hay tres roles:
 | Rol | Usuario inicial | Qué puede hacer |
 |---|---|---|
 | Administrador | `admin` | Todo. Menú: **Caseta (Inicio)**, **Visitantes** y **Viviendas ▾** (Residentes, Torres y Solicitudes de cuenta, con el número de solicitudes pendientes). También Swagger |
-| Guardia | `guardia` | Menú: **Caseta (Inicio)**. Registrar entradas y salidas, anular una salida y consultar la bitácora (botón "Ver bitácora") |
+| Guardia | `guardia` | Menú: **Caseta (Inicio)**. Autorizar entradas, registrar salidas, anular una salida y consultar la bitácora (botón "Ver bitácora") |
 | Residente | (cada quien crea la suya en `/registro`) | Menú: **Mis visitantes** y **Mis pases QR**. Registrar a sus visitantes, generar pases QR, ver su historial de visitas y elegir si recibe avisos de llegada |
 
 Los tres roles tienen la pantalla **Mi cuenta** (`/mi-cuenta`, clic en tu nombre en la barra) para subir o quitar su foto de perfil.
@@ -117,8 +118,8 @@ Todo el texto que escribe un usuario (nombres, motivo, etc.) se escapa con `Corr
 3. La visita abre el enlace y da clic en **Abrir mi pase**: el pase se queda ligado a **ese celular** con una cookie. Ahí aparece un **QR que cambia cada 30 segundos**; la página le pide el nuevo al servidor cada vez que se acaba el tiempo.
 4. En la caseta, el guardia escanea el QR con la cámara de su celular (con su sesión iniciada; si no la tiene, inicia sesión y regresa solo al pase). Ve el nombre de la visita, a quién visita y si el pase es válido.
 5. El guardia pide una identificación y:
-   - **Registra la entrada**: se usa la misma lógica de la caseta (no puede entrar si ya está dentro y al residente le llega el aviso de llegada) y el pase queda **usado**. La página de la visita cambia sola a "Ya entraste".
-   - O lo **rechaza** con un motivo, si la persona no es la autorizada: el pase se cancela y al residente le llega un correo.
+   - **Autoriza la entrada**: se usa la misma lógica de la caseta (no puede entrar si ya está dentro y al residente le llega el aviso de llegada) y el pase queda **usado**. La página de la visita cambia sola a "Ya entraste".
+   - O lo **rechaza** con un motivo, si la persona no es la del pase: el pase se cancela y al residente le llega un correo.
 
 Cómo cambia el QR (`CodigosTemporales`, la misma idea que TOTP de las apps de verificación en dos pasos):
 
@@ -260,11 +261,11 @@ docker run -p 8081:8081 -e DB_URL="..." -e DB_USER="..." -e DB_PASSWORD="..." co
 | GET | `/api/v1/accesos` | Bitácora completa (más reciente primero) |
 | GET | `/api/v1/accesos/dentro` | Visitantes dentro en este momento |
 | GET | `/api/v1/accesos/{id}` | Un acceso |
-| POST | `/api/v1/accesos/entrada` | Registrar entrada |
+| POST | `/api/v1/accesos/entrada` | Autorizar entrada |
 | PUT | `/api/v1/accesos/{id}/salida` | Registrar salida |
 | PUT | `/api/v1/accesos/{id}/anular-salida` | Anular la última salida de un visitante (vuelve a quedar dentro) |
 | GET | `/api/v1/reportes/bitacora/pdf` · `/excel` | Bitácora en PDF o Excel (`?soloDentro=true` para solo quien está dentro) |
-| GET | `/api/v1/reportes/visitantes/pdf` · `/excel` | Visitantes autorizados en PDF o Excel |
+| GET | `/api/v1/reportes/visitantes/pdf` · `/excel` | Visitantes registrados en PDF o Excel |
 
 Los reportes aceptan el mismo orden y filtros que las tablas, por ejemplo `?torre=A&piso=1&orden=visitante&dir=desc` o `?entrada=2026-12-07` (día exacto).
 

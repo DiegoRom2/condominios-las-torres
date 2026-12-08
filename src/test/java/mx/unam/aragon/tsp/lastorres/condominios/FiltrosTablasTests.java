@@ -109,7 +109,7 @@ class FiltrosTablasTests {
 
     @Test
     void lasPaginasConFlechitasCarganParaElAdmin() throws Exception {
-        for (String ruta : List.of("/bitacora?orden=entrada&dir=asc", "/visitantes?orden=autorizo&numero=1",
+        for (String ruta : List.of("/bitacora?orden=entrada&dir=asc", "/visitantes?orden=residente&numero=1",
                 "/residentes?telefono=%2B52%2055&orden=correo", "/viviendas?orden=piso&dir=desc&torre=A")) {
             HttpResponse<String> respuesta = get(ruta, "admin:admin-test");
             assertEquals(200, respuesta.statusCode(), ruta);

@@ -171,11 +171,11 @@ public class ReporteService implements IReporteService {
             PdfWriter.getInstance(doc, baos);
             doc.open();
 
-            agregarEncabezadoPdf(doc, "Visitantes Autorizados", "Total de visitantes: " + visitantes.size(),
+            agregarEncabezadoPdf(doc, "Visitantes Registrados", "Total de visitantes: " + visitantes.size(),
                     resultado.descripcion());
 
             if (visitantes.isEmpty()) {
-                agregarMensajeVacioPdf(doc, mensajeVacio(resultado, "No hay visitantes autorizados registrados."));
+                agregarMensajeVacioPdf(doc, mensajeVacio(resultado, "No hay visitantes registrados."));
             } else {
                 PdfPTable tabla = new PdfPTable(new float[] { 1.5f, 1.5f, 1.5f, 1.1f, 2.4f, 0.8f, 1.1f });
                 tabla.setWidthPercentage(100);
@@ -212,7 +212,7 @@ public class ReporteService implements IReporteService {
                 ws.width(c, anchos[c]);
             }
 
-            escribirEncabezadoExcel(ws, "Condominio Las Torres — Visitantes Autorizados", anchos.length,
+            escribirEncabezadoExcel(ws, "Condominio Las Torres — Visitantes Registrados", anchos.length,
                     resultado.descripcion());
             escribirCabeceraTablaExcel(ws, 3, COLUMNAS_VISITANTES);
 
@@ -229,7 +229,7 @@ public class ReporteService implements IReporteService {
             }
 
             ws.value(fila + 1, 0, visitantes.isEmpty()
-                    ? mensajeVacio(resultado, "No hay visitantes autorizados registrados.")
+                    ? mensajeVacio(resultado, "No hay visitantes registrados.")
                     : "Total de visitantes: " + visitantes.size());
             ws.style(fila + 1, 0).bold().set();
         } catch (IOException e) {
@@ -240,7 +240,7 @@ public class ReporteService implements IReporteService {
 
     /** Las mismas columnas que la tabla de Visitantes. */
     private static final String[] COLUMNAS_VISITANTES = { "Nombre", "Apellido paterno", "Apellido materno",
-            "Placas", "Autorizado por", "Torre", "Número interior" };
+            "Placas", "Registrado por", "Torre", "Número interior" };
 
     private String[] celdasVisitante(VisitanteDto v) {
         return new String[] {

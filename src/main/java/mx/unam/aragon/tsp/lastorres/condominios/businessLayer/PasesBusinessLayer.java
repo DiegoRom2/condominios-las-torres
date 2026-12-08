@@ -237,7 +237,7 @@ public class PasesBusinessLayer {
         IdDto acceso = accesosBusinessLayer.registrarEntrada(new AccesoDtoIn(entity.getVisitante().getId(), motivoLimpio));
         entity.setFechaUso(LocalDateTime.now(ZONA_HORARIA));
         paseRepository.save(entity);
-        return new IdDto(acceso.getId(), "Entrada registrada con pase: " + nombreCompleto(entity.getVisitante()));
+        return new IdDto(acceso.getId(), "Entrada autorizada con pase: " + nombreCompleto(entity.getVisitante()));
     }
 
     /**
@@ -328,7 +328,7 @@ public class PasesBusinessLayer {
             case "USADO" -> "Usado el " + FORMATO_HORA.format(p.getFechaUso());
             case "CANCELADO" -> p.getMotivoCancelacion();
             case "CADUCADO" -> "Caducó sin usarse";
-            default -> "Ya no autorizas a este visitante";
+            default -> "Ya quitaste a este visitante de tu lista";
         };
     }
 
@@ -352,7 +352,7 @@ public class PasesBusinessLayer {
                     ? "Este pase ya se había rechazado en la caseta."
                     : "El residente canceló este pase.";
             case "CADUCADO" -> "Este pase era para el " + FORMATO_DIA.format(p.getFecha()) + " y ya caducó.";
-            default -> "El residente ya no autoriza a este visitante.";
+            default -> "El residente ya no tiene registrado a este visitante.";
         };
     }
 

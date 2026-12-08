@@ -56,7 +56,7 @@ import mx.unam.aragon.tsp.lastorres.condominios.repositories.IViviendaRepository
         })
 class ActivacionCuentaTests {
 
-    private static final String CONTRASENA = "contrasena-vecina";
+    private static final String CONTRASENA = "vecina-1234";
     private static final Pattern ENLACE = Pattern.compile("/activar\\?token=([A-Za-z0-9_-]+)");
 
     @LocalServerPort
