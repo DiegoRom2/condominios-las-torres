@@ -3,7 +3,7 @@ package mx.unam.aragon.tsp.lastorres.condominios.dtos;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Pattern;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -18,12 +18,14 @@ import lombok.Setter;
 @NoArgsConstructor
 public class ViviendaDtoIn {
 
+    /** Una sola letra de la A a la Z; si llega en minúscula, se guarda en mayúscula. */
     @NotBlank(message = "La torre es obligatoria")
-    @Size(max = 10, message = "La torre no puede tener más de 10 caracteres")
+    @Pattern(regexp = "\\s*([A-Za-z]\\s*)?", message = "La torre es una sola letra, de la A a la Z")
     private String torre;
 
+    /** Solo números, máximo 3 (por ejemplo 7, 12 o 101). */
     @NotBlank(message = "El número de departamento es obligatorio")
-    @Size(max = 10, message = "El número no puede tener más de 10 caracteres")
+    @Pattern(regexp = "\\s*(\\d{1,3}\\s*)?", message = "El número de departamento lleva solo números, máximo 3")
     private String numero;
 
     @Min(value = 0, message = "El piso no puede ser negativo")

@@ -45,6 +45,10 @@
       "value": ""
     },
     {
+      "key": "numeroVivienda",
+      "value": ""
+    },
+    {
       "key": "viviendaId",
       "value": ""
     },
@@ -309,7 +313,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"torre\": \"P\",\n  \"numero\": \"{{sufijo}}\",\n  \"piso\": 1\n}",
+              "raw": "{\n  \"torre\": \"P\",\n  \"numero\": \"{{numeroVivienda}}\",\n  \"piso\": 1\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -323,8 +327,10 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "// Número único en cada corrida, para no chocar con datos de corridas anteriores",
-                  "pm.collectionVariables.set('sufijo', String(Date.now()).slice(-6));"
+                  "// Datos únicos en cada corrida, para no chocar con corridas anteriores:",
+                  "// sufijo (6 cifras) para correos; numeroVivienda (3 cifras, el máximo de un número interior)",
+                  "pm.collectionVariables.set('sufijo', String(Date.now()).slice(-6));",
+                  "pm.collectionVariables.set('numeroVivienda', String(100 + Math.floor(Math.random() * 900)));"
                 ]
               }
             },
@@ -366,7 +372,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Responde 200 OK', () => pm.response.to.have.status(200));",
-                  "pm.test('Es la vivienda creada', () => pm.expect(pm.response.json().etiqueta).to.eql('Torre P - ' + pm.collectionVariables.get('sufijo')));"
+                  "pm.test('Es la vivienda creada', () => pm.expect(pm.response.json().etiqueta).to.eql('Torre P - ' + pm.collectionVariables.get('numeroVivienda')));"
                 ]
               }
             }
@@ -395,7 +401,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"torre\": \"p\",\n  \"numero\": \"{{sufijo}}\",\n  \"piso\": 1\n}",
+              "raw": "{\n  \"torre\": \"p\",\n  \"numero\": \"{{numeroVivienda}}\",\n  \"piso\": 1\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -456,6 +462,51 @@
                 "exec": [
                   "pm.test('Responde 400 Datos inválidos', () => pm.response.to.have.status(400));",
                   "pm.test('Indica qué campos están mal', () => pm.expect(pm.response.json().detalles).to.be.an('array').that.is.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear vivienda con torre de dos letras y número de 4 cifras",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/viviendas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "viviendas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"torre\": \"AB\",\n  \"numero\": \"1010\",\n  \"piso\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400 Datos inválidos', () => pm.response.to.have.status(400));",
+                  "pm.test('La torre es una sola letra', () => pm.expect(pm.response.json().detalles.join(' ')).to.include('una sola letra'));",
+                  "pm.test('El número lleva máximo 3 cifras', () => pm.expect(pm.response.json().detalles.join(' ')).to.include('máximo 3'));"
                 ]
               }
             }
@@ -528,7 +579,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"torre\": \"P\",\n  \"numero\": \"{{sufijo}}\",\n  \"piso\": 2\n}",
+              "raw": "{\n  \"torre\": \"P\",\n  \"numero\": \"{{numeroVivienda}}\",\n  \"piso\": 2\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1906,7 +1957,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/reportes/visitantes/excel?torre=ZZ",
+              "raw": "{{baseUrl}}/api/v1/reportes/visitantes/excel?torre=Z",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -1920,7 +1971,7 @@
               "query": [
                 {
                   "key": "torre",
-                  "value": "ZZ"
+                  "value": "Z"
                 }
               ]
             }
