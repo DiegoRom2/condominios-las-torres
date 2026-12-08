@@ -34,31 +34,34 @@
 
     <section class="tarjeta">
         <h2>Pases generados</h2>
-        <p class="vacio" th:if="${#lists.isEmpty(pases)}">
+        <p class="vacio" th:if="${tabla.total == 0}">
             Todavía no generas pases. En <a th:href="@{/mis-visitantes}">Mis visitantes</a>, usa «Generar Pase QR».
         </p>
-        <div class="tabla-scroll" th:unless="${#lists.isEmpty(pases)}">
+        <th:block th:unless="${tabla.total == 0}">
+        <div th:replace="~{fragmentos :: estadoFiltros}"></div>
+        <div class="tabla-scroll">
             <table>
                 <thead>
-                <tr><th>Visitante</th><th>Día</th><th>Estado</th><th>Enlace</th><th></th></tr>
+                <tr>
+                    <th><span th:replace="~{fragmentos :: columna('Visitante', 'visitante', 'texto')}"></span></th>
+                    <!-- El día del pase puede ser uno que todavía no llega -->
+                    <th><span th:replace="~{fragmentos :: columna('Día', 'dia', 'fechaFutura')}"></span></th>
+                    <th><span th:replace="~{fragmentos :: col('Estado', 'estado', 'lista', ${estados}, null)}"></span></th>
+                    <th><span th:replace="~{fragmentos :: columna('Motivo', 'motivo', 'texto')}"></span></th>
+                    <th><span th:replace="~{fragmentos :: col('Enlace', 'enlace', 'lista', ${enlaces}, null)}"></span></th>
+                    <th>Más información</th>
+                    <th></th>
+                </tr>
                 </thead>
                 <tbody>
-                <tr th:each="p : ${pases}">
+                <tr class="sin-resultados" th:if="${tabla.sinResultados}"><td colspan="7">Sin resultados</td></tr>
+                <tr th:each="p : ${tabla.filas}">
                     <td th:text="${p.visitante}"></td>
                     <td th:text="${#temporals.format(p.fecha, 'dd/MM/yyyy')}"></td>
-                    <td>
-                        <!-- "Rechazado en la caseta:" en la pastilla y el motivo en el renglón de abajo -->
-                        <th:block th:with="rechazo='Rechazado en la caseta: ',
-                                           rechazado=${#strings.startsWith(p.descripcion, 'Rechazado en la caseta: ')}">
-                        <span class="pastilla"
-                              th:classappend="${p.estado == 'VIGENTE' or p.estado == 'PROGRAMADO'} ? 'pastilla-aprobada'
-                                             : (${p.estado == 'USADO'} ? 'pastilla-salio' : 'pastilla-rechazada')"
-                              th:text="${rechazado} ? 'Rechazado en la caseta:' : ${p.descripcion}"></span>
-                        <div class="motivo-rechazo" th:if="${rechazado}"
-                             th:text="${#strings.substringAfter(p.descripcion, rechazo)}"></div>
-                        </th:block>
-                    </td>
-                    <td th:text="${!p.puedeCancelar} ? '—' : (${p.abierto} ? 'Abierto en un celular' : 'Sin abrir')"></td>
+                    <td><span class="pastilla" th:classappend="${'pastilla-' + p.color}" th:text="${p.estado}"></span></td>
+                    <td class="motivo-pase" th:text="${p.motivo} ?: '—'"></td>
+                    <td th:text="${p.enlace}"></td>
+                    <td><a class="boton boton-chico boton-secundario" th:href="@{/mis-pases/{id}(id=${p.id})}">Ver</a></td>
                     <td>
                         <div class="acciones" th:if="${p.puedeCancelar}">
                             <form th:if="${p.abierto}" th:action="@{/mis-pases/{id}/liberar(id=${p.id})}" method="post"
@@ -77,6 +80,7 @@
                 </tbody>
             </table>
         </div>
+        </th:block>
     </section>
 </main>
 <script th:if="${enlacePaseNuevo}" th:inline="javascript">

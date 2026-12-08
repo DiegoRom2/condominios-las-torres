@@ -26,7 +26,10 @@ import mx.unam.aragon.tsp.lastorres.condominios.exceptions.NoEncontradoException
 import mx.unam.aragon.tsp.lastorres.condominios.exceptions.ReglaNegocioException;
 import mx.unam.aragon.tsp.lastorres.condominios.helpers.CodigosQr;
 import mx.unam.aragon.tsp.lastorres.condominios.helpers.CodigosTemporales;
+import mx.unam.aragon.tsp.lastorres.condominios.helpers.Consulta;
 import mx.unam.aragon.tsp.lastorres.condominios.helpers.Mappers;
+import mx.unam.aragon.tsp.lastorres.condominios.helpers.Resultado;
+import mx.unam.aragon.tsp.lastorres.condominios.helpers.Tabla;
 import mx.unam.aragon.tsp.lastorres.condominios.helpers.Tokens;
 import mx.unam.aragon.tsp.lastorres.condominios.repositories.IPaseRepository;
 
@@ -114,12 +117,29 @@ public class PasesBusinessLayer {
     public List<PaseDto> obtenerDeResidente(int residenteId) {
         LocalDate hoy = hoy();
         return paseRepository.findByVisitante_Residente_IdOrderByFechaDescIdDesc(residenteId).stream()
-                .map(p -> {
-                    String estado = estado(p, hoy);
-                    return new PaseDto(p.getId(), nombreCompleto(p.getVisitante()), p.getFecha(), estado,
-                            descripcionParaResidente(p, estado), sigueActivo(estado), p.getDispositivoHash() != null);
-                })
+                .map(p -> paraResidente(p, hoy))
                 .toList();
+    }
+
+    /**
+     * "Mis pases QR" con el orden y los filtros que eligió el residente.
+     * Columnas: visitante, dia (acepta días que no llegan), estado, motivo, enlace.
+     */
+    @Transactional(readOnly = true)
+    public Resultado<PaseDto> buscarDeResidente(int residenteId, Consulta consulta) {
+        return new Tabla<PaseDto>()
+                .texto("visitante", "Visitante", PaseDto::visitante)
+                .fechaFutura("dia", "Día", p -> p.fecha().atStartOfDay())
+                .lista("estado", "Estado", PaseDto::estado, PaseDto.ESTADOS)
+                .texto("motivo", "Motivo", PaseDto::motivo)
+                .lista("enlace", "Enlace", PaseDto::enlace, PaseDto.ENLACES)
+                .aplicar(obtenerDeResidente(residenteId), consulta);
+    }
+
+    /** Página de un pase ("Ver"): solo si es de un visitante de este residente; si no, 404. */
+    @Transactional(readOnly = true)
+    public PaseDto obtenerPropio(int paseId, int residenteId) {
+        return paraResidente(propio(paseId, residenteId), hoy());
     }
 
     /** El residente cancela uno de sus pases (por ejemplo, si la visita ya no va a llegar). */
@@ -132,6 +152,7 @@ public class PasesBusinessLayer {
         }
         entity.setFechaCancelacion(LocalDateTime.now(ZONA_HORARIA));
         entity.setMotivoCancelacion("Lo cancelaste");
+        entity.setCanceladoPor(RESIDENTE);
         paseRepository.save(entity);
         return new IdDto(paseId, "Pase cancelado");
     }
@@ -241,11 +262,13 @@ public class PasesBusinessLayer {
     }
 
     /**
-     * El guardia rechaza el pase, por ejemplo si la persona que lo trae no es la autorizada.
-     * El pase se cancela y al residente le llega un correo.
+     * El guardia (o el administrador, que también cubre la caseta) rechaza el pase, por ejemplo si la
+     * persona que lo trae no es la autorizada. El pase se cancela y al residente le llega un correo.
+     *
+     * @param rechazadoPor GUARDIA o ADMIN, para que el residente vea quién lo rechazó
      */
     @Transactional
-    public IdDto rechazar(Integer paseId, String codigoTemporal, String motivo) {
+    public IdDto rechazar(Integer paseId, String codigoTemporal, String motivo, String rechazadoPor) {
         if (motivo == null || motivo.isBlank()) {
             throw new ReglaNegocioException("Escribe por qué se rechaza el pase");
         }
@@ -260,7 +283,8 @@ public class PasesBusinessLayer {
         }
         LocalDateTime ahora = LocalDateTime.now(ZONA_HORARIA);
         entity.setFechaCancelacion(ahora);
-        entity.setMotivoCancelacion("Rechazado en la caseta: " + motivoLimpio);
+        entity.setMotivoCancelacion(RECHAZO + motivoLimpio);
+        entity.setCanceladoPor(ADMIN.equals(rechazadoPor) ? ADMIN : GUARDIA);
         paseRepository.save(entity);
 
         // El correo sale hasta que se confirma la transacción (ver AvisoPaseService)
@@ -271,6 +295,42 @@ public class PasesBusinessLayer {
     }
 
     // ---------------------------------------------------------------- Apoyo
+
+    /** Quién canceló o rechazó un pase (columna cancelado_por). */
+    public static final String RESIDENTE = "RESIDENTE";
+    public static final String GUARDIA = "GUARDIA";
+    public static final String ADMIN = "ADMIN";
+
+    /** Así empieza el motivo de un pase rechazado en la caseta; lo que sigue es lo que escribió quien lo rechazó. */
+    private static final String RECHAZO = "Rechazado en la caseta: ";
+
+    private PaseDto paraResidente(PaseEntity p, LocalDate hoy) {
+        String estado = estado(p, hoy);
+        boolean rechazado = "CANCELADO".equals(estado) && p.getMotivoCancelacion() != null
+                && p.getMotivoCancelacion().startsWith(RECHAZO);
+        String estadoTexto = switch (estado) {
+            case "VIGENTE" -> "Vigente";
+            case "PROGRAMADO" -> "Programado";
+            case "USADO" -> "Usado";
+            case "CADUCADO" -> "Vencido";
+            default -> rechazado ? "Rechazado" : "Cancelado"; // CANCELADO o SIN_AUTORIZACION
+        };
+        String motivo = null;
+        String quien = null;
+        if (rechazado) {
+            motivo = p.getMotivoCancelacion().substring(RECHAZO.length());
+            quien = ADMIN.equals(p.getCanceladoPor()) ? "Admin" : "Guardia";
+        } else if ("CANCELADO".equals(estado)) {
+            motivo = "Lo cancelaste tú";
+            quien = "Tú";
+        } else if ("SIN_AUTORIZACION".equals(estado)) {
+            motivo = "Quitaste a este visitante de tu lista";
+            quien = "Tú";
+        }
+        return new PaseDto(p.getId(), nombreCompleto(p.getVisitante()), p.getFecha(), estadoTexto,
+                descripcionParaResidente(p, estado), motivo, quien, p.getFechaCreacion(), p.getFechaUso(),
+                p.getFechaCancelacion(), sigueActivo(estado), p.getDispositivoHash() != null);
+    }
 
     private PaseEntity propio(int paseId, int residenteId) {
         return paseRepository.findByIdAndVisitante_Residente_Id(paseId, residenteId)
@@ -326,7 +386,8 @@ public class PasesBusinessLayer {
             case "VIGENTE" -> "Válido hoy";
             case "PROGRAMADO" -> "Válido el " + FORMATO_DIA.format(p.getFecha());
             case "USADO" -> "Usado el " + FORMATO_HORA.format(p.getFechaUso());
-            case "CANCELADO" -> p.getMotivoCancelacion();
+            case "CANCELADO" -> (p.getMotivoCancelacion().startsWith(RECHAZO) ? "Rechazado en la caseta el " : "Cancelado el ")
+                    + FORMATO_HORA.format(p.getFechaCancelacion());
             case "CADUCADO" -> "Caducó sin usarse";
             default -> "Ya quitaste a este visitante de tu lista";
         };
@@ -348,7 +409,7 @@ public class PasesBusinessLayer {
             case "VIGENTE" -> "Pase válido para hoy. Pide una identificación y revisa que el nombre coincida.";
             case "PROGRAMADO" -> "Este pase es para el " + FORMATO_DIA.format(p.getFecha()) + "; hoy todavía no es válido.";
             case "USADO" -> "Este pase ya se usó el " + FORMATO_HORA.format(p.getFechaUso()) + ". Cada pase sirve una sola vez.";
-            case "CANCELADO" -> p.getMotivoCancelacion().startsWith("Rechazado")
+            case "CANCELADO" -> p.getMotivoCancelacion().startsWith(RECHAZO)
                     ? "Este pase ya se había rechazado en la caseta."
                     : "El residente canceló este pase.";
             case "CADUCADO" -> "Este pase era para el " + FORMATO_DIA.format(p.getFecha()) + " y ya caducó.";

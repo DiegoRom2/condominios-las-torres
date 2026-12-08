@@ -17,6 +17,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Base64;
+import java.util.Map;
 
 import javax.imageio.ImageIO;
 
@@ -36,6 +37,7 @@ import mx.unam.aragon.tsp.lastorres.condominios.businessLayer.PasesBusinessLayer
 import mx.unam.aragon.tsp.lastorres.condominios.businessLayer.VisitantesBusinessLayer;
 import mx.unam.aragon.tsp.lastorres.condominios.core.services.INotificacionService;
 import mx.unam.aragon.tsp.lastorres.condominios.dtos.AccesoDtoIn;
+import mx.unam.aragon.tsp.lastorres.condominios.dtos.PaseDto;
 import mx.unam.aragon.tsp.lastorres.condominios.dtos.PaseNuevoDto;
 import mx.unam.aragon.tsp.lastorres.condominios.dtos.VisitanteDtoIn;
 import mx.unam.aragon.tsp.lastorres.condominios.entities.PaseEntity;
@@ -43,6 +45,7 @@ import mx.unam.aragon.tsp.lastorres.condominios.entities.ResidenteEntity;
 import mx.unam.aragon.tsp.lastorres.condominios.exceptions.NoEncontradoException;
 import mx.unam.aragon.tsp.lastorres.condominios.exceptions.ReglaNegocioException;
 import mx.unam.aragon.tsp.lastorres.condominios.helpers.CodigosTemporales;
+import mx.unam.aragon.tsp.lastorres.condominios.helpers.Consulta;
 import mx.unam.aragon.tsp.lastorres.condominios.helpers.Tokens;
 import mx.unam.aragon.tsp.lastorres.condominios.repositories.IAccesoRepository;
 import mx.unam.aragon.tsp.lastorres.condominios.repositories.IPaseRepository;
@@ -243,15 +246,61 @@ class PasesTests {
         String tr = codigosTemporales.codigoActual(rechazado.id());
 
         pasesBusinessLayer.cancelar(cancelado.id(), carlos);
-        assertThrows(ReglaNegocioException.class, () -> pasesBusinessLayer.rechazar(rechazado.id(), tr, " "));
-        pasesBusinessLayer.rechazar(rechazado.id(), tr, "La identificación no coincide");
+        assertThrows(ReglaNegocioException.class, () -> pasesBusinessLayer.rechazar(rechazado.id(), tr, " ", "GUARDIA"));
+        pasesBusinessLayer.rechazar(rechazado.id(), tr, "La identificación no coincide", "GUARDIA");
 
         assertEquals("CANCELADO", pasesBusinessLayer.consultar(cancelado.id(), tc).estado());
         assertEquals("CANCELADO", pasesBusinessLayer.consultar(rechazado.id(), tr).estado());
         assertThrows(ReglaNegocioException.class, () -> pasesBusinessLayer.registrarEntrada(cancelado.id(), tc, null));
         assertThrows(ReglaNegocioException.class, () -> pasesBusinessLayer.registrarEntrada(rechazado.id(), tr, null));
-        assertTrue(pasesBusinessLayer.obtenerDeResidente(carlos).stream()
-                .anyMatch(p -> p.descripcion().equals("Rechazado en la caseta: La identificación no coincide")));
+        // En "Mis pases QR": estado, motivo y quién lo rechazó o canceló
+        PaseDto paseRechazado = pasesBusinessLayer.obtenerPropio(rechazado.id(), carlos);
+        assertEquals("Rechazado", paseRechazado.estado());
+        assertEquals("La identificación no coincide", paseRechazado.motivo());
+        assertEquals("Guardia", paseRechazado.canceladoPor());
+        PaseDto paseCancelado = pasesBusinessLayer.obtenerPropio(cancelado.id(), carlos);
+        assertEquals("Cancelado", paseCancelado.estado());
+        assertEquals("Lo cancelaste tú", paseCancelado.motivo());
+        assertEquals("Tú", paseCancelado.canceladoPor());
+        assertEquals("RESIDENTE", paseRepository.findById(cancelado.id()).orElseThrow().getCanceladoPor());
+        assertEquals("GUARDIA", paseRepository.findById(rechazado.id()).orElseThrow().getCanceladoPor());
+    }
+
+    @Test
+    void siLoRechazaElAdministradorElResidenteLoVe() {
+        int carlos = residente("carlos.mendoza@ejemplo.com");
+        PaseNuevoDto pase = pasesBusinessLayer.crear(nuevoVisitante("DiezB", carlos), carlos, null);
+        pasesBusinessLayer.rechazar(pase.id(), codigosTemporales.codigoActual(pase.id()), "No trae identificación", "ADMIN");
+
+        PaseDto dto = pasesBusinessLayer.obtenerPropio(pase.id(), carlos);
+        assertEquals("Admin", dto.canceladoPor());
+        assertEquals("No trae identificación", dto.motivo());
+        // Con el filtro de la tabla por estado y por motivo
+        assertTrue(pasesBusinessLayer.buscarDeResidente(carlos, Consulta.de(Map.of("estado", "Rechazado"))).filas().stream()
+                .anyMatch(p -> p.id() == pase.id()));
+        assertTrue(pasesBusinessLayer.buscarDeResidente(carlos, Consulta.de(Map.of("estado", "Vigente"))).filas().stream()
+                .noneMatch(p -> p.id() == pase.id()));
+        assertTrue(pasesBusinessLayer.buscarDeResidente(carlos, Consulta.de(Map.of("motivo", "identificación"))).filas().stream()
+                .anyMatch(p -> p.id() == pase.id()));
+    }
+
+    @Test
+    void elFiltroPorDiaDeLosPasesAceptaDiasQueNoLlegan() {
+        int carlos = residente("carlos.mendoza@ejemplo.com");
+        LocalDate manana = LocalDate.now(ZoneId.of("America/Mexico_City")).plusDays(1);
+        PaseNuevoDto pase = pasesBusinessLayer.crear(nuevoVisitante("DiezC", carlos), carlos, manana);
+
+        var resultado = pasesBusinessLayer.buscarDeResidente(carlos, Consulta.de(Map.of("dia", manana.toString())));
+        assertTrue(resultado.invalidos().isEmpty());
+        assertTrue(resultado.filas().stream().anyMatch(p -> p.id() == pase.id() && p.estado().equals("Programado")));
+    }
+
+    @Test
+    void elResidenteNoPuedeVerPasesDeOtro() {
+        int carlos = residente("carlos.mendoza@ejemplo.com");
+        PaseNuevoDto pase = pasesBusinessLayer.crear(nuevoVisitante("DiezD", carlos), carlos, null);
+        int laura = residente("laura.hernandez@ejemplo.com");
+        assertThrows(NoEncontradoException.class, () -> pasesBusinessLayer.obtenerPropio(pase.id(), laura));
     }
 
     @Test

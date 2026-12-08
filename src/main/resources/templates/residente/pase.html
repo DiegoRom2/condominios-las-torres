@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Pase QR')}"></head>
+<body>
+<header th:replace="~{fragmentos :: barra}"></header>
+<main class="contenedor">
+    <div class="encabezado">
+        <h1 th:text="${'Pase de ' + pase.visitante}">Pase</h1>
+        <a class="boton boton-secundario" th:href="@{/mis-pases}">Volver</a>
+    </div>
+    <div th:replace="~{fragmentos :: avisos}"></div>
+
+    <!-- Como la página de cada solicitud de cuenta: todo lo del pase y, si no sirvió, quién y por qué -->
+    <section class="tarjeta">
+        <dl class="detalle">
+            <dt>Estado</dt>
+            <dd><span class="pastilla" th:classappend="${'pastilla-' + pase.color}" th:text="${pase.estado}"></span></dd>
+            <dt>Visitante</dt><dd th:text="${pase.visitante}"></dd>
+            <dt>Día del pase</dt><dd th:text="${#temporals.format(pase.fecha, 'dd/MM/yyyy')}"></dd>
+            <dt>Generado</dt><dd th:text="${#temporals.format(pase.fechaCreacion, 'dd/MM/yyyy HH:mm')}"></dd>
+            <dt>Detalle</dt><dd th:text="${pase.descripcion}"></dd>
+            <th:block th:if="${pase.puedeCancelar}">
+                <dt>Enlace</dt><dd th:text="${pase.enlace}"></dd>
+            </th:block>
+            <th:block th:if="${pase.canceladoPor != null}">
+                <dt th:text="${pase.estado == 'Rechazado'} ? 'Rechazado por' : 'Cancelado por'">Rechazado por</dt>
+                <dd><strong th:text="${pase.canceladoPor}">Guardia</strong>
+                    <span th:if="${pase.fechaCancelacion != null}"
+                          th:text="${'el ' + #temporals.format(pase.fechaCancelacion, 'dd/MM/yyyy HH:mm')}"></span></dd>
+                <dt>Motivo</dt><dd th:text="${pase.motivo}"></dd>
+            </th:block>
+        </dl>
+    </section>
+
+    <section class="tarjeta" th:if="${pase.estado == 'Rechazado'}">
+        <h2>¿Qué hago ahora?</h2>
+        <p class="suave">Este pase ya no sirve. Si la visita sí debe entrar, genera un pase nuevo desde
+            <a th:href="@{/mis-visitantes}">Mis visitantes</a> y revisa que sus datos coincidan con su identificación.</p>
+    </section>
+</main>
+</body>
+</html>

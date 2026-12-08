@@ -2,6 +2,7 @@ package mx.unam.aragon.tsp.lastorres.condominios.webController;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.Map;
 
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.core.Authentication;
@@ -15,8 +16,10 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import mx.unam.aragon.tsp.lastorres.condominios.businessLayer.PasesBusinessLayer;
 import mx.unam.aragon.tsp.lastorres.condominios.businessLayer.VisitantesBusinessLayer;
+import mx.unam.aragon.tsp.lastorres.condominios.dtos.PaseDto;
 import mx.unam.aragon.tsp.lastorres.condominios.dtos.PaseNuevoDto;
 import mx.unam.aragon.tsp.lastorres.condominios.exceptions.ReglaNegocioException;
+import mx.unam.aragon.tsp.lastorres.condominios.helpers.Consulta;
 import mx.unam.aragon.tsp.lastorres.condominios.seguridad.SesionActual;
 
 /**
@@ -65,13 +68,25 @@ public class PaseWebController {
         }
     }
 
+    /** Los parámetros de la URL traen el orden y los filtros que se eligieron con las flechitas. */
     @GetMapping("/mis-pases")
-    public String misPases(Authentication autenticacion, Model model) {
+    public String misPases(@RequestParam Map<String, String> parametros, Authentication autenticacion, Model model) {
         if (model.getAttribute("paseNuevo") instanceof PaseNuevoDto pase) {
             model.addAttribute("enlacePaseNuevo", pasesBusinessLayer.enlaceVisitante(pase.codigo()));
         }
-        model.addAttribute("pases", pasesBusinessLayer.obtenerDeResidente(sesionActual.residenteId(autenticacion)));
+        Consulta consulta = Consulta.de(parametros);
+        model.addAttribute("consulta", consulta);
+        model.addAttribute("tabla", pasesBusinessLayer.buscarDeResidente(sesionActual.residenteId(autenticacion), consulta));
+        model.addAttribute("estados", PaseDto.ESTADOS);
+        model.addAttribute("enlaces", PaseDto.ENLACES);
         return "residente/pases";
+    }
+
+    /** Página de un pase (botón "Ver"): estado, visitante, quién lo rechazó o canceló y por qué. */
+    @GetMapping("/mis-pases/{id}")
+    public String verMiPase(@PathVariable int id, Authentication autenticacion, Model model) {
+        model.addAttribute("pase", pasesBusinessLayer.obtenerPropio(id, sesionActual.residenteId(autenticacion)));
+        return "residente/pase";
     }
 
     @PostMapping("/mis-pases/{id}/cancelar")
@@ -122,10 +137,11 @@ public class PaseWebController {
 
     @PostMapping("/caseta/pase/rechazar")
     public String rechazarPase(@RequestParam("p") Integer paseId, @RequestParam("t") String codigoTemporal,
-            @RequestParam(required = false) String motivo, RedirectAttributes redirect) {
+            @RequestParam(required = false) String motivo, Authentication autenticacion, RedirectAttributes redirect) {
+        String quien = WebAdvice.tieneRol(autenticacion, "ADMIN") ? PasesBusinessLayer.ADMIN : PasesBusinessLayer.GUARDIA;
         try {
             redirect.addFlashAttribute("mensaje",
-                    pasesBusinessLayer.rechazar(paseId, codigoTemporal, motivo).getMensaje());
+                    pasesBusinessLayer.rechazar(paseId, codigoTemporal, motivo, quien).getMensaje());
             return "redirect:/caseta";
         } catch (ReglaNegocioException e) {
             return regresarAlPase(paseId, codigoTemporal, e, redirect);

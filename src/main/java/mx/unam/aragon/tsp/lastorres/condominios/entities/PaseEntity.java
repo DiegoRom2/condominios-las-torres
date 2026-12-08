@@ -73,6 +73,10 @@ public class PaseEntity {
     @Column(name = "motivo_cancelacion", length = 200)
     private String motivoCancelacion;
 
+    /** Quién lo canceló o rechazó: RESIDENTE, GUARDIA o ADMIN; null si sigue activo. */
+    @Column(name = "cancelado_por", length = 20)
+    private String canceladoPor;
+
     public PaseEntity(VisitanteEntity visitante, String codigoHash, LocalDate fecha, LocalDateTime fechaCreacion) {
         this.visitante = visitante;
         this.codigoHash = codigoHash;
