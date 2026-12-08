@@ -15,16 +15,23 @@ API REST en **Java 21 + Spring Boot** para controlar quién entra y sale del con
 - **Registrado** y **autorizado** no son lo mismo: el residente *registra* a quien puede visitarlo, y el guardia *autoriza* su entrada y su salida en la caseta ("Autorizar entrada" y "Autorizar salida").
 - El guardia autoriza la **entrada** y la **salida** de cada visitante y puede consultar **quién está dentro** en este momento. La **caseta es la página de inicio** del administrador y del guardia, con contadores arriba (visitantes dentro, viviendas, residentes y visitantes registrados).
 - Antes de autorizar una salida se pide confirmar, y si se autorizó por error se puede **anular la salida** desde la bitácora.
-- Las tablas de **Bitácora, Visitantes, Residentes y Torres** tienen una **flechita en cada columna** para ordenar (ascendente o descendente) y filtrar. Los filtros se combinan, y "Quitar filtros" los borra todos. Si se escribe un dato que no puede existir (una torre que no hay, un piso con letras, una fecha futura), sale la ventana **"Ingresa un dato válido"**.
-- **Exportar PDF y Excel** (bitácora y visitantes) respeta el orden y los filtros que tiene la tabla.
+- **Todas las tablas se ven igual y tienen una flechita en cada columna** para ordenar (ascendente o descendente) y filtrar: Bitácora, Dentro del condominio (caseta), Visitantes, Residentes, Torres, las dos tablas de Solicitudes de cuenta, y Mis visitantes, Historial de visitas y Mis pases QR del residente. Donde sale la vivienda, el encabezado **Vivienda** agrupa Torre y Número interior; las fechas se parten en **Fecha** y **Hora**.
+  - Los filtros se combinan y "Quitar filtros" los borra todos (en Solicitudes, cada tabla tiene los suyos).
+  - **Torre**: una sola letra (A-Z; si se escribe en minúscula se pasa a mayúscula). **Número interior**: solo números, máximo 3.
+  - **Hora**: rango "Desde – Hasta" de 00:00 a 23:00 del día elegido (por defecto, hoy; es el mismo día que el filtro de Fecha). "Hasta" incluye toda esa hora, y si es menor que "Desde" el rango llega a la madrugada del día siguiente (por ejemplo, de 22:00 a 02:59). Ordenar por hora toma en cuenta el día.
+  - Casillas **"Solo sin apellido materno"** y **"Solo sin placas"**.
+  - Si se escribe un dato que no puede existir (una torre que no hay, un piso con letras, una fecha futura), sale la ventana **"Ingresa un dato válido"**.
+- **Exportar PDF** (rojo tenue) y **Exportar Excel** (verde tenue), de la bitácora y de los visitantes, respetan el orden y los filtros que tiene la tabla.
 - Nombre, **apellido paterno** y **apellido materno** (opcional) se guardan por separado. El teléfono se escribe con la lada **+52** fija y se guardan solo los 10 dígitos.
 - Cuando entra un visitante, su residente recibe un **aviso por correo** (lo puede apagar en "Mi cuenta").
 - El residente puede generar un **pase con QR** para su visita: le manda un enlace, la visita lo abre en su celular y ahí aparece un **QR que cambia cada 30 segundos**; el guardia lo escanea y registra la entrada desde ahí.
+- En **Mis pases QR** cada pase dice su estado (Vigente, Programado, Usado, Cancelado, Rechazado o Vencido) y, si no sirvió, el **motivo**. Con **Ver** se abre la página del pase: quién lo rechazó o canceló (guardia, admin o tú), cuándo y por qué.
 - Cualquier usuario puede subir su **foto de perfil** desde "Mi cuenta", con la cámara o la galería del celular.
 
 ### Reglas de negocio
 
 - No puede haber dos viviendas con la misma torre y número.
+- La torre es **una sola letra** de la A a la Z (se guarda en mayúscula) y el número interior lleva **solo números, máximo 3** (7, 12 o 101). Se revisa en el formulario y en la API.
 - No se borra una vivienda con residentes, ni un residente con visitantes registrados.
 - Dos residentes no pueden compartir correo.
 - **Máximo 2 residentes por vivienda.** Se revisa cuando la administración crea un residente o lo cambia de vivienda, cuando alguien solicita su cuenta (si la vivienda está llena se le avisa de inmediato) y al aprobar la solicitud. En los formularios, las viviendas llenas salen como "(completa)". El número se cambia en `application.properties` (`condominio.maximo-residentes-por-vivienda`).
@@ -51,7 +58,7 @@ El sistema pide iniciar sesión. Hay tres roles:
 
 | Rol | Usuario inicial | Qué puede hacer |
 |---|---|---|
-| Administrador | `admin` | Todo. Menú: **Caseta (Inicio)**, **Visitantes** y **Viviendas ▾** (Residentes, Torres y Solicitudes de cuenta, con el número de solicitudes pendientes). También Swagger |
+| Administrador | `admin` | Todo. Menú: **Caseta (Inicio)**, **Visitantes** y **Viviendas ▾** (Residentes y Torres). **Solicitudes de cuenta** es un botón en Residentes, debajo de "Nuevo residente"; el número de solicitudes pendientes sale en Viviendas, en Residentes y en ese botón. También Swagger |
 | Guardia | `guardia` | Menú: **Caseta (Inicio)**. Autorizar entradas y salidas, anular una salida y consultar la bitácora (botón "Ver bitácora") |
 | Residente | (cada quien crea la suya en `/registro`) | Menú: **Mis visitantes** y **Mis pases QR**. Registrar a sus visitantes, generar pases QR, ver su historial de visitas y elegir si recibe avisos de llegada |
 
@@ -65,7 +72,7 @@ La API (`/api/v1/...`) usa los mismos usuarios con autenticación HTTP Basic.
 
 1. La persona entra a `/registro`, llena sus datos, elige usuario y contraseña, y sube su comprobante de domicilio.
 2. La solicitud queda **pendiente**; si intenta iniciar sesión, se le indica que su cuenta está en revisión.
-3. El administrador la revisa en **Viviendas ▾ → Solicitudes de cuenta**, abre el comprobante y la **aprueba** o la **rechaza** con un motivo. En ambos casos se le envía un correo.
+3. El administrador la revisa en **Viviendas ▾ → Residentes → Solicitudes de cuenta**, abre el comprobante y la **aprueba** o la **rechaza** con un motivo. En ambos casos se le envía un correo.
 4. Al aprobarla se crea su cuenta **sin activar**, y el correo trae el botón **Activar mi cuenta**. Si intenta iniciar sesión antes (con su contraseña correcta), se le recuerda que falta activarla.
 5. El enlace abre `/activar`, que muestra un botón; la cuenta se activa al presionarlo y ya puede iniciar sesión.
 6. Si el enlace se perdió o caducó, el administrador usa **Reenviar enlace de activación** en el detalle de la solicitud.
@@ -120,7 +127,7 @@ Todo el texto que escribe un usuario (nombres, motivo, etc.) se escapa con `Corr
 4. En la caseta, el guardia escanea el QR con la cámara de su celular (con su sesión iniciada; si no la tiene, inicia sesión y regresa solo al pase). Ve el nombre de la visita, a quién visita y si el pase es válido.
 5. El guardia pide una identificación y:
    - **Autoriza la entrada**: se usa la misma lógica de la caseta (no puede entrar si ya está dentro y al residente le llega el aviso de llegada) y el pase queda **usado**. La página de la visita cambia sola a "Ya entraste".
-   - O lo **rechaza** con un motivo, si la persona no es la del pase: el pase se cancela y al residente le llega un correo.
+   - O lo **rechaza** con un motivo, si la persona no es la del pase: el pase se cancela y al residente le llega un correo. Se guarda quién lo rechazó (`cancelado_por`: GUARDIA o ADMIN; RESIDENTE si lo canceló el residente) para mostrarlo en Mis pases QR.
 
 Cómo cambia el QR (`CodigosTemporales`, la misma idea que TOTP de las apps de verificación en dos pasos):
 
@@ -209,18 +216,19 @@ Usan una base de datos H2 en memoria, así que no tocan Neon ni hace falta confi
 | `FotoPerfilTests` | La foto se guarda como JPEG de 256x256 y sin GPS, con límites de 8 MB y 40 MP. Solo PNG/JPG; la anterior se borra; permisos (dueño/ADMIN/GUARDIA sí, otro residente 404); caché de 5 min |
 | `ImagenesTests` | Recorte y reescalado, orientación EXIF (en ambos órdenes de bytes), borrado de metadatos y rechazo de imágenes gigantes o dañadas |
 | `ReporteControllerTests` | Reportes PDF y Excel, y sus permisos |
-| `PasesTests` | Pases QR: un solo uso, solo el día elegido, QR que cambia, primer celular, cancelar, liberar y rechazar en la caseta |
+| `PasesTests` | Pases QR: un solo uso, solo el día elegido, QR que cambia, primer celular, cancelar, liberar y rechazar en la caseta; quién lo rechazó o canceló y por qué, filtros de Mis pases QR (estado, motivo, días futuros) y que nadie vea pases ajenos |
 | `ApellidosTests` | Nombre, apellido paterno y apellido materno por separado; el materno es opcional |
 | `BitacoraTests` | La bitácora guarda torre, número y piso por separado; solo se anula la última salida y el visitante vuelve a aparecer dentro |
-| `TablaTests` | Ordenar en español (sin importar acentos), número interior como número, filtros combinados, torre exacta, piso y fecha inválidos, teléfono con o sin +52 |
-| `FiltrosTablasTests` | Las cuatro tablas con flechitas, la ventana "Ingresa un dato válido", "Sin resultados" y los reportes con filtros |
+| `TablaTests` | Ordenar en español (sin importar acentos), número interior como número, filtros combinados, torre de una letra que exista, número de máximo 3 cifras, piso y fecha inválidos, teléfono con o sin +52 |
+| `FiltrosNuevosTests` | Casillas "Solo sin ...", lista de opciones, rango de horas (incluye toda la hora de "Hasta", cruza la medianoche, por defecto es hoy), ordenar por hora con todo y día, días futuros y dos tablas en la misma página sin mezclar sus filtros |
+| `FiltrosTablasTests` | Todas las tablas con flechitas y el grupo Vivienda, la ventana "Ingresa un dato válido", "Sin resultados", el rango de horas en la bitácora, Solicitudes desde Residentes y los reportes con filtros |
 | `LimiteResidentesTests` | Máximo 2 residentes por vivienda: al crear, al cambiar de vivienda, al solicitar la cuenta y al aprobarla |
 | `CorreosYRegistroTests` | Los correos se ven bien en cualquier bandeja (botón y párrafos) y la contraseña del registro va de 8 a 12 caracteres |
 | `MenuYTextosTests` | La caseta como inicio (con contadores), el menú de cada rol y el teléfono con lada |
 
 ### Pruebas con Postman
 
-La colección tiene 54 peticiones con pruebas automáticas: seguridad (sin usuario, contraseña incorrecta, guardia sin permiso), CRUD de viviendas, residentes y visitantes, reglas de negocio de la caseta (incluido anular una salida) y descarga de reportes, también con filtros.
+La colección tiene 55 peticiones con pruebas automáticas: seguridad (sin usuario, contraseña incorrecta, guardia sin permiso), CRUD de viviendas (incluida la torre de una letra y el número de máximo 3 cifras), residentes y visitantes, reglas de negocio de la caseta (incluido anular una salida) y descarga de reportes, también con filtros.
 
 1. En Postman: **Import** → elige el archivo de la colección.
 2. En la pestaña **Variables** de la colección, escribe en **Current value** la contraseña de `admin` (`contrasena`) y la de `guardia` (`contrasenaGuardia`). No las pongas en *Initial value*, porque esa columna se guarda en el archivo.
@@ -270,7 +278,7 @@ docker run -p 8081:8081 -e DB_URL="..." -e DB_USER="..." -e DB_PASSWORD="..." co
 | GET | `/api/v1/reportes/bitacora/pdf` · `/excel` | Bitácora en PDF o Excel (`?soloDentro=true` para solo quien está dentro) |
 | GET | `/api/v1/reportes/visitantes/pdf` · `/excel` | Visitantes registrados en PDF o Excel |
 
-Los reportes aceptan el mismo orden y filtros que las tablas, por ejemplo `?torre=A&piso=1&orden=visitante&dir=desc` o `?entrada=2026-12-07` (día exacto).
+Los reportes aceptan el mismo orden y filtros que las tablas, por ejemplo `?torre=A&piso=1&orden=visitante&dir=desc`, `?entrada=2026-12-07` (día exacto), `?entrada=2026-12-07&entradaDesde=22&entradaHasta=2` (de las 22:00 a las 02:59 del día siguiente) o `?estado=Dentro`.
 
 ### Ejemplos de cuerpo (JSON)
 
