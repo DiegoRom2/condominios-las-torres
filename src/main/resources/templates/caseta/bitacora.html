@@ -7,35 +7,40 @@
     <div class="encabezado">
         <h1>Bitácora de accesos</h1>
         <div class="acciones">
-            <a class="boton" th:href="@{/api/v1/reportes/bitacora/pdf}">Exportar PDF</a>
-            <a class="boton boton-secundario" th:href="@{/api/v1/reportes/bitacora/excel}">Exportar Excel</a>
+            <!-- Se exporta con el mismo orden y los mismos filtros que tiene la tabla -->
+            <a class="boton" th:href="@{/api/v1/reportes/bitacora/pdf} + ${consulta.query}">Exportar PDF</a>
+            <a class="boton boton-secundario" th:href="@{/api/v1/reportes/bitacora/excel} + ${consulta.query}">Exportar Excel</a>
             <a class="boton boton-secundario" th:href="@{/caseta}">Volver a la caseta</a>
         </div>
     </div>
     <div th:replace="~{fragmentos :: avisos}"></div>
 
     <section class="tarjeta">
-        <p class="vacio" th:if="${#lists.isEmpty(accesos)}">Todavía no hay accesos registrados.</p>
-        <div class="tabla-scroll" th:unless="${#lists.isEmpty(accesos)}">
+        <p class="vacio" th:if="${tabla.total == 0}">Todavía no hay accesos registrados.</p>
+        <th:block th:unless="${tabla.total == 0}">
+        <div th:replace="~{fragmentos :: estadoFiltros}"></div>
+        <div class="tabla-scroll">
             <table class="tabla-agrupada">
                 <thead>
                 <tr>
-                    <th rowspan="2">Visitante</th>
+                    <th rowspan="2"><span th:replace="~{fragmentos :: columna('Visitante', 'visitante', 'texto')}"></span></th>
                     <th colspan="2" class="grupo">Vivienda</th>
-                    <th rowspan="2">Motivo</th>
+                    <th rowspan="2"><span th:replace="~{fragmentos :: columna('Motivo', 'motivo', 'orden')}"></span></th>
                     <th colspan="2" class="grupo">Entrada</th>
                     <th colspan="2" class="grupo">Salida</th>
                     <th rowspan="2">Estado</th>
                     <th rowspan="2"></th>
                 </tr>
                 <tr>
-                    <th>Torre</th><th>Número interior</th>
-                    <th>Fecha</th><th>Hora</th>
-                    <th>Fecha</th><th>Hora</th>
+                    <th><span th:replace="~{fragmentos :: columna('Torre', 'torre', 'torre')}"></span></th>
+                    <th><span th:replace="~{fragmentos :: columna('Número interior', 'numero', 'numero')}"></span></th>
+                    <th><span th:replace="~{fragmentos :: columna('Fecha', 'entrada', 'fecha')}"></span></th><th>Hora</th>
+                    <th><span th:replace="~{fragmentos :: columna('Fecha', 'salida', 'fecha')}"></span></th><th>Hora</th>
                 </tr>
                 </thead>
                 <tbody>
-                <tr th:each="a : ${accesos}">
+                <tr class="sin-resultados" th:if="${tabla.sinResultados}"><td colspan="10">Sin resultados</td></tr>
+                <tr th:each="a : ${tabla.filas}">
                     <td th:text="${a.visitante}"></td>
                     <td th:text="${a.torre}"></td>
                     <td th:text="${a.numero}"></td>
@@ -60,6 +65,7 @@
                 </tbody>
             </table>
         </div>
+        </th:block>
     </section>
 </main>
 </body>

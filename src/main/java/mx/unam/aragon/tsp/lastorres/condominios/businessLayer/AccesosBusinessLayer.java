@@ -21,6 +21,9 @@ import mx.unam.aragon.tsp.lastorres.condominios.exceptions.NoEncontradoException
 import mx.unam.aragon.tsp.lastorres.condominios.exceptions.ReglaNegocioException;
 import mx.unam.aragon.tsp.lastorres.condominios.helpers.Mappers;
 import mx.unam.aragon.tsp.lastorres.condominios.repositories.IAccesoRepository;
+import mx.unam.aragon.tsp.lastorres.condominios.helpers.Consulta;
+import mx.unam.aragon.tsp.lastorres.condominios.helpers.Resultado;
+import mx.unam.aragon.tsp.lastorres.condominios.helpers.Tabla;
 
 /**
  * Bitácora de la caseta: entradas y salidas de visitantes.
@@ -34,13 +37,35 @@ public class AccesosBusinessLayer {
 
     private final IAccesoRepository accesoRepository;
     private final VisitantesBusinessLayer visitantesBusinessLayer;
+    private final ViviendasBusinessLayer viviendasBusinessLayer;
     private final ApplicationEventPublisher eventos;
 
     public AccesosBusinessLayer(IAccesoRepository accesoRepository, VisitantesBusinessLayer visitantesBusinessLayer,
-            ApplicationEventPublisher eventos) {
+            ViviendasBusinessLayer viviendasBusinessLayer, ApplicationEventPublisher eventos) {
         this.accesoRepository = accesoRepository;
         this.visitantesBusinessLayer = visitantesBusinessLayer;
+        this.viviendasBusinessLayer = viviendasBusinessLayer;
         this.eventos = eventos;
+    }
+
+    /**
+     * Bitácora con el orden y los filtros que eligió la persona (también se usa al exportar).
+     * Columnas: visitante, torre, numero (+ piso), motivo (solo orden), entrada y salida (por día).
+     * Sin orden elegido, queda del acceso más reciente al más antiguo.
+     *
+     * @param soloDentro true = solo los visitantes que siguen dentro (reporte de la caseta)
+     */
+    @Transactional(readOnly = true)
+    public Resultado<AccesoDto> buscar(Consulta consulta, boolean soloDentro) {
+        return new Tabla<AccesoDto>()
+                .texto("visitante", "Visitante", AccesoDto::getVisitante)
+                .torre("torre", AccesoDto::getTorre, viviendasBusinessLayer::existeTorre)
+                .numeroInterior("numero", AccesoDto::getNumero)
+                .piso("piso", AccesoDto::getPiso)
+                .soloOrden("motivo", "Motivo", AccesoDto::getMotivo)
+                .fecha("entrada", "Entrada", AccesoDto::getFechaEntrada)
+                .fecha("salida", "Salida", AccesoDto::getFechaSalida)
+                .aplicar(soloDentro ? obtenerDentro() : obtenerTodos(), consulta);
     }
 
     /**

@@ -1,6 +1,7 @@
 package mx.unam.aragon.tsp.lastorres.condominios.webController;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -19,6 +20,8 @@ import mx.unam.aragon.tsp.lastorres.condominios.dtos.VisitanteDto;
 import mx.unam.aragon.tsp.lastorres.condominios.dtos.VisitanteDtoIn;
 import mx.unam.aragon.tsp.lastorres.condominios.dtos.ResidenteDto;
 import mx.unam.aragon.tsp.lastorres.condominios.exceptions.ReglaNegocioException;
+import org.springframework.web.bind.annotation.RequestParam;
+import mx.unam.aragon.tsp.lastorres.condominios.helpers.Consulta;
 
 /**
  * Pantallas de visitantes autorizados (solo administrador).
@@ -41,9 +44,12 @@ public class VisitanteWebController {
         return residentesBusinessLayer.obtenerTodos();
     }
 
+    /** Los parámetros de la URL traen el orden y los filtros que se eligieron con las flechitas de cada columna. */
     @GetMapping
-    public String lista(Model model) {
-        model.addAttribute("visitantesLista", visitantesBusinessLayer.obtenerTodos());
+    public String lista(@RequestParam Map<String, String> parametros, Model model) {
+        Consulta consulta = Consulta.de(parametros);
+        model.addAttribute("consulta", consulta);
+        model.addAttribute("tabla", visitantesBusinessLayer.buscar(consulta));
         return "visitantes/lista";
     }
 

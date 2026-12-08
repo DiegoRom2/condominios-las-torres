@@ -1,6 +1,7 @@
 package mx.unam.aragon.tsp.lastorres.condominios.webController;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -20,6 +21,8 @@ import mx.unam.aragon.tsp.lastorres.condominios.dtos.ResidenteDto;
 import mx.unam.aragon.tsp.lastorres.condominios.dtos.ResidenteDtoIn;
 import mx.unam.aragon.tsp.lastorres.condominios.dtos.ViviendaDto;
 import mx.unam.aragon.tsp.lastorres.condominios.exceptions.ReglaNegocioException;
+import org.springframework.web.bind.annotation.RequestParam;
+import mx.unam.aragon.tsp.lastorres.condominios.helpers.Consulta;
 
 /**
  * Pantallas de residentes (solo administrador).
@@ -45,9 +48,12 @@ public class ResidenteWebController {
         return viviendasBusinessLayer.obtenerTodas();
     }
 
+    /** Los parámetros de la URL traen el orden y los filtros que se eligieron con las flechitas de cada columna. */
     @GetMapping
-    public String lista(Model model) {
-        model.addAttribute("residentesLista", residentesBusinessLayer.obtenerTodos());
+    public String lista(@RequestParam Map<String, String> parametros, Model model) {
+        Consulta consulta = Consulta.de(parametros);
+        model.addAttribute("consulta", consulta);
+        model.addAttribute("tabla", residentesBusinessLayer.buscar(consulta));
         // Foto de perfil de los residentes que tienen cuenta y ya subieron una (id de residente -> ruta)
         model.addAttribute("fotos", cuentasBusinessLayer.fotosDeResidentes());
         return "residentes/lista";

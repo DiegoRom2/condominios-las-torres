@@ -14,6 +14,9 @@ import mx.unam.aragon.tsp.lastorres.condominios.exceptions.ReglaNegocioException
 import mx.unam.aragon.tsp.lastorres.condominios.helpers.Mappers;
 import mx.unam.aragon.tsp.lastorres.condominios.repositories.IResidenteRepository;
 import mx.unam.aragon.tsp.lastorres.condominios.repositories.IViviendaRepository;
+import mx.unam.aragon.tsp.lastorres.condominios.helpers.Consulta;
+import mx.unam.aragon.tsp.lastorres.condominios.helpers.Resultado;
+import mx.unam.aragon.tsp.lastorres.condominios.helpers.Tabla;
 
 /**
  * Reglas de negocio de las viviendas (departamentos) de Las Torres.
@@ -33,6 +36,23 @@ public class ViviendasBusinessLayer {
         return viviendaRepository.findByActivoTrueOrderByIdAsc().stream()
                 .map(Mappers::toDto)
                 .toList();
+    }
+
+    /**
+     * Viviendas con el orden y los filtros que eligió la persona (pantalla "Torres").
+     * Columnas: torre, numero, piso.
+     */
+    public Resultado<ViviendaDto> buscar(Consulta consulta) {
+        return new Tabla<ViviendaDto>()
+                .torre("torre", ViviendaDto::getTorre, this::existeTorre)
+                .numeroInterior("numero", ViviendaDto::getNumero)
+                .piso("piso", ViviendaDto::getPiso)
+                .aplicar(obtenerTodas(), consulta);
+    }
+
+    /** ¿Hay (o hubo) viviendas en esa torre? */
+    public boolean existeTorre(String torre) {
+        return torre != null && viviendaRepository.existsByTorreIgnoreCase(torre.trim());
     }
 
     public ViviendaDto obtenerPorId(int id) {

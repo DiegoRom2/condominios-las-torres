@@ -16,6 +16,9 @@ import mx.unam.aragon.tsp.lastorres.condominios.helpers.Mappers;
 import mx.unam.aragon.tsp.lastorres.condominios.repositories.IAccesoRepository;
 import mx.unam.aragon.tsp.lastorres.condominios.repositories.IVisitanteRepository;
 import mx.unam.aragon.tsp.lastorres.condominios.helpers.Nombres;
+import mx.unam.aragon.tsp.lastorres.condominios.helpers.Consulta;
+import mx.unam.aragon.tsp.lastorres.condominios.helpers.Resultado;
+import mx.unam.aragon.tsp.lastorres.condominios.helpers.Tabla;
 
 /**
  * Reglas de negocio de los visitantes autorizados.
@@ -26,13 +29,33 @@ public class VisitantesBusinessLayer {
     private final IVisitanteRepository visitanteRepository;
     private final IAccesoRepository accesoRepository;
     private final ResidentesBusinessLayer residentesBusinessLayer;
+    private final ViviendasBusinessLayer viviendasBusinessLayer;
 
     public VisitantesBusinessLayer(IVisitanteRepository visitanteRepository,
             IAccesoRepository accesoRepository,
-            ResidentesBusinessLayer residentesBusinessLayer) {
+            ResidentesBusinessLayer residentesBusinessLayer,
+            ViviendasBusinessLayer viviendasBusinessLayer) {
         this.visitanteRepository = visitanteRepository;
         this.accesoRepository = accesoRepository;
         this.residentesBusinessLayer = residentesBusinessLayer;
+        this.viviendasBusinessLayer = viviendasBusinessLayer;
+    }
+
+    /**
+     * Visitantes con el orden y los filtros que eligió la persona (también se usa al exportar).
+     * Columnas: nombre, paterno, materno, placas, autorizo, torre, numero (+ piso).
+     */
+    public Resultado<VisitanteDto> buscar(Consulta consulta) {
+        return new Tabla<VisitanteDto>()
+                .texto("nombre", "Nombre", VisitanteDto::getNombre)
+                .texto("paterno", "Apellido paterno", VisitanteDto::getApellidoPaterno)
+                .texto("materno", "Apellido materno", VisitanteDto::getApellidoMaterno)
+                .texto("placas", "Placas", VisitanteDto::getPlacas)
+                .texto("autorizo", "Autorizado por", VisitanteDto::getResidente)
+                .torre("torre", VisitanteDto::getTorre, viviendasBusinessLayer::existeTorre)
+                .numeroInterior("numero", VisitanteDto::getNumero)
+                .piso("piso", VisitanteDto::getPiso)
+                .aplicar(obtenerTodos(), consulta);
     }
 
     public List<VisitanteDto> obtenerTodos() {

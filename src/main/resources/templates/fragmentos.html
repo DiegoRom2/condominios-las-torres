@@ -8,6 +8,7 @@
     <title th:text="${titulo} + ' · Las Torres'">Las Torres</title>
     <link rel="stylesheet" th:href="@{/css/estilos.css}">
     <script th:src="@{/js/ventanas.js}" defer></script>
+    <script th:src="@{/js/tablas.js}" defer></script>
 </head>
 
 <body>
@@ -44,6 +45,66 @@
         </form>
     </div>
 </header>
+
+<!--
+    Título de una columna con su flechita para ordenar y filtrar.
+    tipo: texto | orden (solo ordenar) | torre | numero (número interior + piso) | numeroSolo | piso | fecha | telefono
+    Usa las variables del modelo "consulta" (lo que viene en la URL) y "tabla".
+-->
+<span th:fragment="columna(titulo, clave, tipo)" class="columna"
+      th:with="ordenada=${consulta.ordenadaPor(clave)},
+               filtrada=${consulta.filtradaPor(clave) or (tipo == 'numero' and consulta.filtradaPor('piso'))},
+               numerica=${tipo == 'numero' or tipo == 'numeroSolo' or tipo == 'piso'}">
+    <span th:text="${titulo}">Columna</span>
+    <details class="flechita" th:classappend="${ordenada or filtrada} ? 'activa'">
+        <summary th:title="'Ordenar y filtrar ' + ${titulo}"
+                 th:text="${ordenada} ? (${consulta.descendente} ? '▼' : '▲') : '▾'">▾</summary>
+        <div class="flechita-panel">
+            <p class="flechita-titulo">Ordenar</p>
+            <a class="flechita-opcion" th:href="${consulta.conOrden(clave, 'asc')}"
+               th:classappend="${ordenada and !consulta.descendente} ? 'elegida'"
+               th:text="${tipo == 'fecha'} ? 'Más antiguas primero' : (${numerica} ? 'De menor a mayor' : 'De la A a la Z')">A-Z</a>
+            <a class="flechita-opcion" th:href="${consulta.conOrden(clave, 'desc')}"
+               th:classappend="${ordenada and consulta.descendente} ? 'elegida'"
+               th:text="${tipo == 'fecha'} ? 'Más recientes primero' : (${numerica} ? 'De mayor a menor' : 'De la Z a la A')">Z-A</a>
+
+            <form th:unless="${tipo == 'orden'}" method="get">
+                <p class="flechita-titulo">Filtrar</p>
+                <!-- Se conservan el orden y los demás filtros: los filtros se combinan -->
+                <input type="hidden" th:each="p : ${tipo == 'numero' ? consulta.otros(clave, 'piso') : consulta.otros(clave)}"
+                       th:name="${p.key}" th:value="${p.value}">
+                <label>
+                    <span th:text="${tipo == 'fecha'} ? 'Día' : (${tipo == 'numero'} ? 'Número interior' : ${titulo})">Valor</span>
+                    <input th:type="${tipo == 'fecha'} ? 'date' : 'text'" th:name="${clave}" th:value="${consulta.get(clave)}"
+                           th:inputmode="${tipo == 'piso' or tipo == 'telefono'} ? 'numeric'"
+                           th:placeholder="${tipo == 'torre'} ? 'Ej. A (exacta)' : (${numerica} ? (${tipo == 'piso'} ? 'Ej. 2' : 'Ej. 101') : (${tipo == 'telefono'} ? 'Ej. 55 1122' : 'Contiene…'))">
+                </label>
+                <label th:if="${tipo == 'numero'}">
+                    <span>Piso</span>
+                    <input type="text" inputmode="numeric" name="piso" th:value="${consulta.get('piso')}" placeholder="Ej. 2">
+                </label>
+                <div class="flechita-botones">
+                    <a th:if="${filtrada}" th:href="${tipo == 'numero' ? consulta.sin(clave, 'piso') : consulta.sin(clave)}">Quitar</a>
+                    <button class="boton boton-chico" type="submit">Filtrar</button>
+                </div>
+            </form>
+        </div>
+    </details>
+</span>
+
+<!--
+    Arriba de una tabla con flechitas: cuántos renglones se ven y el botón "Quitar filtros".
+    Si algún filtro trae un dato que no puede existir, sale la ventana "Ingresa un dato válido".
+-->
+<th:block th:fragment="estadoFiltros">
+    <div class="filtros-activos" th:if="${consulta.hayFiltros()}">
+        <span>Mostrando <strong th:text="${tabla.filas.size()}">0</strong> de <span th:text="${tabla.total}">0</span>
+            · <span th:text="${tabla.descripcion}"></span></span>
+        <a class="boton boton-chico boton-secundario" th:href="${consulta.sinFiltros()}">Quitar filtros</a>
+    </div>
+    <div hidden data-ventana-aviso data-titulo="Ingresa un dato válido"
+         th:if="${!#lists.isEmpty(tabla.invalidos)}" th:text="${#strings.listJoin(tabla.invalidos, ' ')}"></div>
+</th:block>
 
 <!-- Mensajes de éxito o error después de una acción -->
 <div th:fragment="avisos">

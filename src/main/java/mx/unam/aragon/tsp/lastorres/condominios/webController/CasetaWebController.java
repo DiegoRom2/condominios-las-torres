@@ -1,5 +1,7 @@
 package mx.unam.aragon.tsp.lastorres.condominios.webController;
 
+import java.util.Map;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -14,6 +16,8 @@ import mx.unam.aragon.tsp.lastorres.condominios.businessLayer.AccesosBusinessLay
 import mx.unam.aragon.tsp.lastorres.condominios.businessLayer.VisitantesBusinessLayer;
 import mx.unam.aragon.tsp.lastorres.condominios.dtos.AccesoDtoIn;
 import mx.unam.aragon.tsp.lastorres.condominios.exceptions.ReglaNegocioException;
+import org.springframework.web.bind.annotation.RequestParam;
+import mx.unam.aragon.tsp.lastorres.condominios.helpers.Consulta;
 
 /**
  * Pantallas de la caseta de vigilancia (guardia y administrador):
@@ -74,9 +78,12 @@ public class CasetaWebController {
         return "redirect:/bitacora";
     }
 
+    /** Los parámetros de la URL traen el orden y los filtros que se eligieron con las flechitas de cada columna. */
     @GetMapping("/bitacora")
-    public String bitacora(Model model) {
-        model.addAttribute("accesos", accesosBusinessLayer.obtenerTodos());
+    public String bitacora(@RequestParam Map<String, String> parametros, Model model) {
+        Consulta consulta = Consulta.de(parametros);
+        model.addAttribute("consulta", consulta);
+        model.addAttribute("tabla", accesosBusinessLayer.buscar(consulta, false));
         return "caseta/bitacora";
     }
 

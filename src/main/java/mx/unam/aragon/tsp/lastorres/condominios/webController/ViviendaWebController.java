@@ -1,5 +1,7 @@
 package mx.unam.aragon.tsp.lastorres.condominios.webController;
 
+import java.util.Map;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -15,6 +17,8 @@ import mx.unam.aragon.tsp.lastorres.condominios.businessLayer.ViviendasBusinessL
 import mx.unam.aragon.tsp.lastorres.condominios.dtos.ViviendaDto;
 import mx.unam.aragon.tsp.lastorres.condominios.dtos.ViviendaDtoIn;
 import mx.unam.aragon.tsp.lastorres.condominios.exceptions.ReglaNegocioException;
+import org.springframework.web.bind.annotation.RequestParam;
+import mx.unam.aragon.tsp.lastorres.condominios.helpers.Consulta;
 
 /**
  * Pantallas de viviendas (solo administrador).
@@ -29,9 +33,12 @@ public class ViviendaWebController {
         this.viviendasBusinessLayer = viviendasBusinessLayer;
     }
 
+    /** Los parámetros de la URL traen el orden y los filtros que se eligieron con las flechitas de cada columna. */
     @GetMapping
-    public String lista(Model model) {
-        model.addAttribute("viviendas", viviendasBusinessLayer.obtenerTodas());
+    public String lista(@RequestParam Map<String, String> parametros, Model model) {
+        Consulta consulta = Consulta.de(parametros);
+        model.addAttribute("consulta", consulta);
+        model.addAttribute("tabla", viviendasBusinessLayer.buscar(consulta));
         return "viviendas/lista";
     }
 

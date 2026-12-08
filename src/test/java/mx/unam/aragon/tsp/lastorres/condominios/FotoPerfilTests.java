@@ -249,7 +249,9 @@ class FotoPerfilTests {
 
         String html = texto(get("/residentes", "admin", "admin-test"));
 
-        assertTrue(html.contains("Carla Ibarra"));
+        // Nombre y apellidos van en columnas separadas; la foto sale junto al nombre
+        assertTrue(html.contains("<span>Carla</span>"), html);
+        assertTrue(html.contains("<td>Ibarra</td>"));
         assertTrue(html.contains("/cuentas/" + usuario("residente.con.foto").getId() + "/foto?v="));
     }
 

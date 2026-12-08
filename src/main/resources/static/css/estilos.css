@@ -63,7 +63,7 @@ a { color: var(--primario); }
 }
 
 /* ---------- Contenido ---------- */
-.contenedor { max-width: 1040px; margin: 0 auto; padding: 24px 16px 48px; }
+.contenedor { max-width: 1200px; margin: 0 auto; padding: 24px 16px 48px; }
 .encabezado {
   display: flex;
   flex-wrap: wrap;
@@ -265,3 +265,70 @@ input[type="file"] { padding: 7px; background: var(--fondo); }
 /* Tablas con encabezado en dos renglones (Vivienda → Torre | Número; Entrada → Fecha | Hora) */
 .tabla-agrupada th.grupo { text-align: center; border-bottom: 1px solid var(--borde); }
 .tabla-agrupada thead tr:first-child th[rowspan] { vertical-align: bottom; }
+
+/* ---------- Flechitas para ordenar y filtrar ---------- */
+.columna { display: inline-flex; align-items: center; gap: 4px; }
+.columna > span:first-child { min-width: 0; }
+.flechita { display: inline-block; position: relative; }
+.flechita > summary {
+  list-style: none;
+  cursor: pointer;
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  font-size: .75rem;
+  color: var(--texto-suave);
+  user-select: none;
+}
+.flechita > summary::-webkit-details-marker { display: none; }
+.flechita > summary:hover, .flechita[open] > summary { background: var(--fondo); color: var(--primario); }
+.flechita.activa > summary { background: #dce8f4; color: var(--primario); }
+.flechita-panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 30;
+  width: 240px;
+  padding: 10px;
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(15, 30, 45, .16);
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: .9rem;
+  font-weight: 400;
+  color: var(--texto);
+  white-space: normal;
+}
+.flechita-titulo { margin: 0 0 4px; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: var(--texto-suave); }
+.flechita-opcion { display: block; padding: 6px 8px; border-radius: 6px; color: var(--texto); text-decoration: none; }
+.flechita-opcion:hover { background: var(--fondo); }
+.flechita-opcion.elegida { background: #dce8f4; color: var(--primario); font-weight: 600; }
+.flechita-panel form { display: grid; gap: 8px; margin: 8px 0 0; padding-top: 8px; border-top: 1px solid var(--borde); }
+.flechita-panel form .flechita-titulo { margin: 0; }
+.flechita-panel label { display: grid; gap: 4px; margin: 0; font-size: .8rem; font-weight: 600; color: var(--texto-suave); }
+.flechita-panel input { padding: 6px 10px; font-size: .9rem; }
+.flechita-botones { display: flex; justify-content: flex-end; align-items: center; gap: 12px; }
+.flechita-botones a { font-size: .85rem; }
+.filtros-activos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--fondo);
+  font-size: .9rem;
+  color: var(--texto-suave);
+}
+.sin-resultados td { text-align: center; color: var(--texto-suave); padding: 24px; }
+
+/* Botones debajo del título (Visitantes y Residentes) */
+.botones-pagina { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; margin: -4px 0 16px; }
+.sin-cortar { white-space: nowrap; }

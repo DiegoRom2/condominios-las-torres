@@ -29,6 +29,8 @@ import mx.unam.aragon.tsp.lastorres.condominios.businessLayer.VisitantesBusiness
 import mx.unam.aragon.tsp.lastorres.condominios.core.services.IReporteService;
 import mx.unam.aragon.tsp.lastorres.condominios.dtos.AccesoDto;
 import mx.unam.aragon.tsp.lastorres.condominios.dtos.VisitanteDto;
+import mx.unam.aragon.tsp.lastorres.condominios.helpers.Consulta;
+import mx.unam.aragon.tsp.lastorres.condominios.helpers.Resultado;
 
 /**
  * Genera reportes en PDF (OpenPDF) y Excel .xlsx (fastexcel) reutilizando
@@ -61,10 +63,9 @@ public class ReporteService implements IReporteService {
     }
 
     @Override
-    public byte[] generarBitacoraPdf(boolean soloDentro) {
-        List<AccesoDto> accesos = soloDentro
-                ? accesosBusinessLayer.obtenerDentro()
-                : accesosBusinessLayer.obtenerTodos();
+    public byte[] generarBitacoraPdf(boolean soloDentro, Consulta consulta) {
+        Resultado<AccesoDto> resultado = accesosBusinessLayer.buscar(consulta, soloDentro);
+        List<AccesoDto> accesos = resultado.filas();
 
         String titulo = soloDentro
                 ? "Bitácora de Accesos — Visitantes Dentro"
@@ -75,10 +76,10 @@ public class ReporteService implements IReporteService {
             PdfWriter.getInstance(doc, baos);
             doc.open();
 
-            agregarEncabezadoPdf(doc, titulo, "Total de registros: " + accesos.size());
+            agregarEncabezadoPdf(doc, titulo, "Total de registros: " + accesos.size(), resultado.descripcion());
 
             if (accesos.isEmpty()) {
-                agregarMensajeVacioPdf(doc, "No hay accesos registrados para mostrar.");
+                agregarMensajeVacioPdf(doc, mensajeVacio(resultado, "No hay accesos registrados para mostrar."));
             } else {
                 PdfPTable tabla = new PdfPTable(new float[] { 2.4f, 0.8f, 1.1f, 2.4f, 1.2f, 0.8f, 1.2f, 0.8f, 0.9f });
                 tabla.setWidthPercentage(100);
@@ -108,10 +109,9 @@ public class ReporteService implements IReporteService {
     }
 
     @Override
-    public byte[] generarBitacoraExcel(boolean soloDentro) {
-        List<AccesoDto> accesos = soloDentro
-                ? accesosBusinessLayer.obtenerDentro()
-                : accesosBusinessLayer.obtenerTodos();
+    public byte[] generarBitacoraExcel(boolean soloDentro, Consulta consulta) {
+        Resultado<AccesoDto> resultado = accesosBusinessLayer.buscar(consulta, soloDentro);
+        List<AccesoDto> accesos = resultado.filas();
 
         String subtitulo = soloDentro
                 ? "Visitantes dentro del condominio"
@@ -126,7 +126,7 @@ public class ReporteService implements IReporteService {
                 ws.width(c, anchos[c]);
             }
 
-            escribirEncabezadoExcel(ws, "Condominio Las Torres — " + subtitulo, anchos.length);
+            escribirEncabezadoExcel(ws, "Condominio Las Torres — " + subtitulo, anchos.length, resultado.descripcion());
 
             String[] columnas = { "Visitante", "Torre", "Número interior", "Motivo",
                     "Fecha entrada", "Hora entrada", "Fecha salida", "Hora salida", "Estado" };
@@ -151,7 +151,9 @@ public class ReporteService implements IReporteService {
                 fila++;
             }
 
-            ws.value(fila + 1, 0, "Total de registros: " + accesos.size());
+            ws.value(fila + 1, 0, accesos.isEmpty()
+                    ? mensajeVacio(resultado, "No hay accesos registrados para mostrar.")
+                    : "Total de registros: " + accesos.size());
             ws.style(fila + 1, 0).bold().set();
         } catch (IOException e) {
             throw new UncheckedIOException("No se pudo generar el reporte Excel de la bitácora", e);
@@ -160,36 +162,34 @@ public class ReporteService implements IReporteService {
     }
 
     @Override
-    public byte[] generarVisitantesPdf() {
-        List<VisitanteDto> visitantes = visitantesBusinessLayer.obtenerTodos();
+    public byte[] generarVisitantesPdf(Consulta consulta) {
+        Resultado<VisitanteDto> resultado = visitantesBusinessLayer.buscar(consulta);
+        List<VisitanteDto> visitantes = resultado.filas();
 
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        try (Document doc = new Document(PageSize.A4, 32, 32, 32, 32)) {
+        try (Document doc = new Document(PageSize.A4.rotate(), 32, 32, 32, 32)) {
             PdfWriter.getInstance(doc, baos);
             doc.open();
 
-            agregarEncabezadoPdf(doc, "Visitantes Autorizados", "Total de visitantes activos: " + visitantes.size());
+            agregarEncabezadoPdf(doc, "Visitantes Autorizados", "Total de visitantes: " + visitantes.size(),
+                    resultado.descripcion());
 
             if (visitantes.isEmpty()) {
-                agregarMensajeVacioPdf(doc, "No hay visitantes autorizados registrados.");
+                agregarMensajeVacioPdf(doc, mensajeVacio(resultado, "No hay visitantes autorizados registrados."));
             } else {
-                PdfPTable tabla = new PdfPTable(new float[] { 0.8f, 2.6f, 1.3f, 2.4f, 1.7f });
+                PdfPTable tabla = new PdfPTable(new float[] { 1.5f, 1.5f, 1.5f, 1.1f, 2.4f, 0.8f, 1.1f });
                 tabla.setWidthPercentage(100);
                 tabla.setHeaderRows(1);
 
-                agregarEncabezadosTablaPdf(tabla, "ID", "Nombre completo", "Placas", "Autorizado por", "Vivienda");
+                agregarEncabezadosTablaPdf(tabla, COLUMNAS_VISITANTES);
 
                 for (int i = 0; i < visitantes.size(); i++) {
                     VisitanteDto v = visitantes.get(i);
                     Color fondo = (i % 2 == 1) ? COLOR_FILA_PAR : Color.WHITE;
-                    String nombreCompleto = v.getNombreCompleto();
-                    String placas = (v.getPlacas() == null || v.getPlacas().isBlank()) ? "—" : v.getPlacas();
-
-                    agregarCeldaPdf(tabla, String.valueOf(v.getId()), fondo, Element.ALIGN_CENTER);
-                    agregarCeldaPdf(tabla, nombreCompleto, fondo, Element.ALIGN_LEFT);
-                    agregarCeldaPdf(tabla, placas, fondo, Element.ALIGN_CENTER);
-                    agregarCeldaPdf(tabla, textoSeguro(v.getResidente()), fondo, Element.ALIGN_LEFT);
-                    agregarCeldaPdf(tabla, textoSeguro(v.getVivienda()), fondo, Element.ALIGN_LEFT);
+                    String[] celdas = celdasVisitante(v);
+                    for (int c = 0; c < celdas.length; c++) {
+                        agregarCeldaPdf(tabla, celdas[c], fondo, c >= 5 || c == 3 ? Element.ALIGN_CENTER : Element.ALIGN_LEFT);
+                    }
                 }
 
                 doc.add(tabla);
@@ -199,43 +199,38 @@ public class ReporteService implements IReporteService {
     }
 
     @Override
-    public byte[] generarVisitantesExcel() {
-        List<VisitanteDto> visitantes = visitantesBusinessLayer.obtenerTodos();
+    public byte[] generarVisitantesExcel(Consulta consulta) {
+        Resultado<VisitanteDto> resultado = visitantesBusinessLayer.buscar(consulta);
+        List<VisitanteDto> visitantes = resultado.filas();
 
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         try (Workbook wb = new Workbook(baos, "Condominios Las Torres", "1.0")) {
             Worksheet ws = wb.newWorksheet("Visitantes");
 
-            ws.width(0, 10);
-            ws.width(1, 30);
-            ws.width(2, 15);
-            ws.width(3, 28);
-            ws.width(4, 20);
+            int[] anchos = { 18, 18, 18, 12, 30, 8, 16 };
+            for (int c = 0; c < anchos.length; c++) {
+                ws.width(c, anchos[c]);
+            }
 
-            escribirEncabezadoExcel(ws, "Condominio Las Torres — Visitantes Autorizados", 5);
-
-            String[] columnas = { "ID", "Nombre completo", "Placas", "Autorizado por", "Vivienda" };
-            escribirCabeceraTablaExcel(ws, 3, columnas);
+            escribirEncabezadoExcel(ws, "Condominio Las Torres — Visitantes Autorizados", anchos.length,
+                    resultado.descripcion());
+            escribirCabeceraTablaExcel(ws, 3, COLUMNAS_VISITANTES);
 
             int fila = 4;
             for (int i = 0; i < visitantes.size(); i++) {
-                VisitanteDto v = visitantes.get(i);
-                String nombreCompleto = v.getNombreCompleto();
-                String placas = (v.getPlacas() == null || v.getPlacas().isBlank()) ? "—" : v.getPlacas();
-
-                ws.value(fila, 0, v.getId());
-                ws.value(fila, 1, nombreCompleto);
-                ws.value(fila, 2, placas);
-                ws.value(fila, 3, textoSeguro(v.getResidente()));
-                ws.value(fila, 4, textoSeguro(v.getVivienda()));
-
+                String[] celdas = celdasVisitante(visitantes.get(i));
+                for (int c = 0; c < celdas.length; c++) {
+                    ws.value(fila, c, celdas[c]);
+                }
                 if (i % 2 == 1) {
-                    ws.range(fila, 0, fila, 4).style().fillColor(HEX_FILA_PAR).set();
+                    ws.range(fila, 0, fila, anchos.length - 1).style().fillColor(HEX_FILA_PAR).set();
                 }
                 fila++;
             }
 
-            ws.value(fila + 1, 0, "Total de visitantes: " + visitantes.size());
+            ws.value(fila + 1, 0, visitantes.isEmpty()
+                    ? mensajeVacio(resultado, "No hay visitantes autorizados registrados.")
+                    : "Total de visitantes: " + visitantes.size());
             ws.style(fila + 1, 0).bold().set();
         } catch (IOException e) {
             throw new UncheckedIOException("No se pudo generar el reporte Excel de visitantes", e);
@@ -243,7 +238,27 @@ public class ReporteService implements IReporteService {
         return baos.toByteArray();
     }
 
-    private void agregarEncabezadoPdf(Document doc, String titulo, String resumen) {
+    /** Las mismas columnas que la tabla de Visitantes. */
+    private static final String[] COLUMNAS_VISITANTES = { "Nombre", "Apellido paterno", "Apellido materno",
+            "Placas", "Autorizado por", "Torre", "Número interior" };
+
+    private String[] celdasVisitante(VisitanteDto v) {
+        return new String[] {
+                textoSeguro(v.getNombre()),
+                textoSeguro(v.getApellidoPaterno()),
+                textoSeguro(v.getApellidoMaterno()),
+                (v.getPlacas() == null || v.getPlacas().isBlank()) ? "—" : v.getPlacas(),
+                textoSeguro(v.getResidente()),
+                textoSeguro(v.getTorre()),
+                textoSeguro(v.getNumero()) };
+    }
+
+    /** Si la tabla tiene datos pero el filtro no dejó nada, se dice así. */
+    private String mensajeVacio(Resultado<?> resultado, String sinDatos) {
+        return resultado.total() > 0 ? "Ningún registro coincide con los filtros." : sinDatos;
+    }
+
+    private void agregarEncabezadoPdf(Document doc, String titulo, String resumen, String filtros) {
         Font fuenteMarca = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10, COLOR_TEXTO_SUAVE);
         Font fuenteTitulo = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 16, COLOR_PRIMARIO);
         Font fuenteMeta = FontFactory.getFont(FontFactory.HELVETICA, 9, COLOR_TEXTO_SUAVE);
@@ -259,8 +274,14 @@ public class ReporteService implements IReporteService {
         String generado = "Generado el " + LocalDateTime.now(ZONA_HORARIA).format(FORMATO_FECHA)
                 + " (CDMX)  |  " + resumen;
         Paragraph meta = new Paragraph(generado, fuenteMeta);
-        meta.setSpacingAfter(14);
+        meta.setSpacingAfter(filtros.isEmpty() ? 14 : 2);
         doc.add(meta);
+
+        if (!filtros.isEmpty()) {
+            Paragraph pFiltros = new Paragraph("Filtros y orden: " + filtros, fuenteMeta);
+            pFiltros.setSpacingAfter(14);
+            doc.add(pFiltros);
+        }
     }
 
     private void agregarMensajeVacioPdf(Document doc, String mensaje) {
@@ -298,7 +319,7 @@ public class ReporteService implements IReporteService {
         tabla.addCell(celda);
     }
 
-    private void escribirEncabezadoExcel(Worksheet ws, String titulo, int totalColumnas) {
+    private void escribirEncabezadoExcel(Worksheet ws, String titulo, int totalColumnas, String filtros) {
         ws.value(0, 0, titulo);
         ws.range(0, 0, 0, totalColumnas - 1).merge();
         ws.style(0, 0).bold().fontSize(13).fontColor(HEX_PRIMARIO).set();
@@ -307,6 +328,12 @@ public class ReporteService implements IReporteService {
         ws.value(1, 0, generado);
         ws.range(1, 0, 1, totalColumnas - 1).merge();
         ws.style(1, 0).italic().fontSize(10).set();
+
+        if (!filtros.isEmpty()) {
+            ws.value(2, 0, "Filtros y orden: " + filtros);
+            ws.range(2, 0, 2, totalColumnas - 1).merge();
+            ws.style(2, 0).italic().fontSize(10).set();
+        }
     }
 
     private void escribirCabeceraTablaExcel(Worksheet ws, int fila, String[] columnas) {

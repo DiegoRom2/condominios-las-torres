@@ -17,6 +17,9 @@ import mx.unam.aragon.tsp.lastorres.condominios.repositories.IResidenteRepositor
 import mx.unam.aragon.tsp.lastorres.condominios.repositories.IUsuarioRepository;
 import mx.unam.aragon.tsp.lastorres.condominios.repositories.IVisitanteRepository;
 import mx.unam.aragon.tsp.lastorres.condominios.helpers.Nombres;
+import mx.unam.aragon.tsp.lastorres.condominios.helpers.Consulta;
+import mx.unam.aragon.tsp.lastorres.condominios.helpers.Resultado;
+import mx.unam.aragon.tsp.lastorres.condominios.helpers.Tabla;
 
 /**
  * Reglas de negocio de los residentes.
@@ -43,6 +46,23 @@ public class ResidentesBusinessLayer {
         return residenteRepository.findByActivoTrueOrderByIdAsc().stream()
                 .map(Mappers::toDto)
                 .toList();
+    }
+
+    /**
+     * Residentes con el orden y los filtros que eligió la persona.
+     * Columnas: nombre, paterno, materno, torre, numero (+ piso), correo, telefono.
+     */
+    public Resultado<ResidenteDto> buscar(Consulta consulta) {
+        return new Tabla<ResidenteDto>()
+                .texto("nombre", "Nombre", ResidenteDto::getNombre)
+                .texto("paterno", "Apellido paterno", ResidenteDto::getApellidoPaterno)
+                .texto("materno", "Apellido materno", ResidenteDto::getApellidoMaterno)
+                .torre("torre", ResidenteDto::getTorre, viviendasBusinessLayer::existeTorre)
+                .numeroInterior("numero", ResidenteDto::getNumero)
+                .piso("piso", ResidenteDto::getPiso)
+                .texto("correo", "Correo", ResidenteDto::getCorreo)
+                .telefono("telefono", ResidenteDto::getTelefono)
+                .aplicar(obtenerTodos(), consulta);
     }
 
     public ResidenteDto obtenerPorId(int id) {

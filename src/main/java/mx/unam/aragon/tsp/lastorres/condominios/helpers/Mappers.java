@@ -32,7 +32,10 @@ public class Mappers {
                 entity.getCorreo(),
                 entity.getTelefono(),
                 vivienda.getId(),
-                etiqueta(vivienda));
+                etiqueta(vivienda),
+                vivienda.getTorre(),
+                vivienda.getNumero(),
+                vivienda.getPiso());
     }
 
     public static VisitanteDto toDto(VisitanteEntity entity) {
@@ -45,7 +48,10 @@ public class Mappers {
                 entity.getPlacas(),
                 residente.getId(),
                 residente.getNombreCompleto(),
-                etiqueta(residente.getVivienda()));
+                etiqueta(residente.getVivienda()),
+                residente.getVivienda().getTorre(),
+                residente.getVivienda().getNumero(),
+                residente.getVivienda().getPiso());
     }
 
     public static AccesoDto toDto(AccesoEntity entity) {

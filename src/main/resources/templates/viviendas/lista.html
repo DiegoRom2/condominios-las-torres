@@ -11,22 +11,31 @@
     <div th:replace="~{fragmentos :: avisos}"></div>
 
     <section class="tarjeta">
-        <p class="vacio" th:if="${#lists.isEmpty(viviendas)}">No hay viviendas registradas.</p>
-        <div class="tabla-scroll" th:unless="${#lists.isEmpty(viviendas)}">
+        <p class="vacio" th:if="${tabla.total == 0}">No hay viviendas registradas.</p>
+        <th:block th:unless="${tabla.total == 0}">
+        <div th:replace="~{fragmentos :: estadoFiltros}"></div>
+        <div class="tabla-scroll">
             <table>
                 <thead>
-                <tr><th>Torre</th><th>Número</th><th>Piso</th><th></th></tr>
+                <tr>
+                    <th><span th:replace="~{fragmentos :: columna('Torre', 'torre', 'torre')}"></span></th>
+                    <th><span th:replace="~{fragmentos :: columna('Número interior', 'numero', 'numeroSolo')}"></span></th>
+                    <th><span th:replace="~{fragmentos :: columna('Piso', 'piso', 'piso')}"></span></th>
+                    <th></th>
+                </tr>
                 </thead>
                 <tbody>
-                <tr th:each="v : ${viviendas}">
+                <tr class="sin-resultados" th:if="${tabla.sinResultados}"><td colspan="4">Sin resultados</td></tr>
+                <tr th:each="v : ${tabla.filas}">
                     <td th:text="${v.torre}"></td>
                     <td th:text="${v.numero}"></td>
                     <td th:text="${v.piso}"></td>
                     <td>
                         <div class="acciones">
                             <a class="boton boton-chico boton-secundario" th:href="@{/viviendas/{id}/editar(id=${v.id})}">Editar</a>
-                            <form th:action="@{/viviendas/{id}/borrar(id=${v.id})}" method="post"
-                                  onsubmit="return confirm('¿Borrar esta vivienda?')">
+<form th:action="@{/viviendas/{id}/borrar(id=${v.id})}" method="post"
+                                  data-confirmar="¿Estás seguro de querer borrar esta vivienda?" data-titulo-confirmar="Borrar"
+                                  data-boton-confirmar="Borrar" data-peligro="true">
                                 <button class="boton boton-chico boton-peligro" type="submit">Borrar</button>
                             </form>
                         </div>
@@ -35,6 +44,7 @@
                 </tbody>
             </table>
         </div>
+        </th:block>
     </section>
 </main>
 </body>

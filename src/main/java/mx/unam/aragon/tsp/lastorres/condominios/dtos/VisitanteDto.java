@@ -25,6 +25,10 @@ public class VisitanteDto {
     private int residenteId;
     private String residente;
     private String vivienda;
+    private String torre;
+    /** Número interior. */
+    private String numero;
+    private int piso;
 
     /** Nombre y apellidos juntos, para mostrarlo en una sola línea. */
     public String getNombreCompleto() {
