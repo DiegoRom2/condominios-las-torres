@@ -20,7 +20,7 @@
             </dd>
             <dt>Vivienda</dt><dd th:text="${solicitud.vivienda}"></dd>
             <dt>Correo</dt><dd th:text="${solicitud.correo}"></dd>
-            <dt>Teléfono</dt><dd th:text="${solicitud.telefono}"></dd>
+            <dt>Teléfono</dt><dd th:text="${solicitud.telefonoConLada}"></dd>
             <dt>Usuario</dt><dd th:text="${solicitud.usuario}"></dd>
             <dt>Enviada</dt><dd th:text="${#temporals.format(solicitud.fechaSolicitud, 'dd/MM/yyyy HH:mm')}"></dd>
             <dt>Comprobante</dt>
@@ -61,7 +61,8 @@
                 <h2>Aprobar</h2>
                 <p class="suave">Revisa el comprobante antes de aprobar. Se creará la cuenta de residente y se le enviará por correo un enlace para activarla.</p>
                 <form th:action="@{/solicitudes/{id}/aprobar(id=${solicitud.id})}" method="post"
-                      onsubmit="return confirm('¿Aprobar esta solicitud y crear la cuenta?')">
+                      data-confirmar="¿Aprobar esta solicitud y crear la cuenta?" data-titulo-confirmar="Aprobar solicitud"
+                      data-boton-confirmar="Aprobar">
                     <button class="boton" type="submit">Aprobar solicitud</button>
                 </form>
             </section>

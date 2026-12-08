@@ -44,7 +44,8 @@
             <h2>Rechazar</h2>
             <p class="suave">Si la persona no es la del pase, recházalo: el pase se cancela y al residente le llega un correo.</p>
             <form th:action="@{/caseta/pase/rechazar}" method="post"
-                  onsubmit="return confirm('¿Rechazar este pase? Ya no servirá para entrar.')">
+                  data-confirmar="¿Rechazar este pase? Ya no servirá para entrar." data-titulo-confirmar="Rechazar pase"
+                  data-boton-confirmar="Rechazar" data-peligro="true">
                 <input type="hidden" name="p" th:value="${paseId}">
                 <input type="hidden" name="t" th:value="${codigoTemporal}">
                 <div class="campo">

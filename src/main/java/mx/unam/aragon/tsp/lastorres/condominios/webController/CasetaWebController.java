@@ -18,6 +18,8 @@ import mx.unam.aragon.tsp.lastorres.condominios.dtos.AccesoDtoIn;
 import mx.unam.aragon.tsp.lastorres.condominios.exceptions.ReglaNegocioException;
 import org.springframework.web.bind.annotation.RequestParam;
 import mx.unam.aragon.tsp.lastorres.condominios.helpers.Consulta;
+import mx.unam.aragon.tsp.lastorres.condominios.businessLayer.ResidentesBusinessLayer;
+import mx.unam.aragon.tsp.lastorres.condominios.businessLayer.ViviendasBusinessLayer;
 
 /**
  * Pantallas de la caseta de vigilancia (guardia y administrador):
@@ -28,11 +30,17 @@ public class CasetaWebController {
 
     private final AccesosBusinessLayer accesosBusinessLayer;
     private final VisitantesBusinessLayer visitantesBusinessLayer;
+    private final ViviendasBusinessLayer viviendasBusinessLayer;
+    private final ResidentesBusinessLayer residentesBusinessLayer;
 
     public CasetaWebController(AccesosBusinessLayer accesosBusinessLayer,
-            VisitantesBusinessLayer visitantesBusinessLayer) {
+            VisitantesBusinessLayer visitantesBusinessLayer,
+            ViviendasBusinessLayer viviendasBusinessLayer,
+            ResidentesBusinessLayer residentesBusinessLayer) {
         this.accesosBusinessLayer = accesosBusinessLayer;
         this.visitantesBusinessLayer = visitantesBusinessLayer;
+        this.viviendasBusinessLayer = viviendasBusinessLayer;
+        this.residentesBusinessLayer = residentesBusinessLayer;
     }
 
     @GetMapping("/caseta")
@@ -87,9 +95,14 @@ public class CasetaWebController {
         return "caseta/bitacora";
     }
 
+    /** La caseta es la página de inicio: arriba van los contadores del condominio. */
     private String vistaCaseta(Model model) {
-        model.addAttribute("visitantes", visitantesBusinessLayer.obtenerTodos());
+        var visitantes = visitantesBusinessLayer.obtenerTodos();
+        model.addAttribute("visitantes", visitantes);
         model.addAttribute("dentro", accesosBusinessLayer.obtenerDentro());
+        model.addAttribute("totalVisitantes", visitantes.size());
+        model.addAttribute("totalViviendas", viviendasBusinessLayer.obtenerTodas().size());
+        model.addAttribute("totalResidentes", residentesBusinessLayer.obtenerTodos().size());
         return "caseta/caseta";
     }
 }

@@ -10,6 +10,7 @@ import org.springframework.web.servlet.ModelAndView;
 import mx.unam.aragon.tsp.lastorres.condominios.businessLayer.CuentasBusinessLayer;
 import mx.unam.aragon.tsp.lastorres.condominios.businessLayer.SolicitudesBusinessLayer;
 import mx.unam.aragon.tsp.lastorres.condominios.exceptions.NoEncontradoException;
+import jakarta.servlet.http.HttpServletRequest;
 
 /**
  * Cosas comunes a todas las pantallas: quién inició sesión (para el menú)
@@ -24,6 +25,12 @@ public class WebAdvice {
     public WebAdvice(SolicitudesBusinessLayer solicitudesBusinessLayer, CuentasBusinessLayer cuentasBusinessLayer) {
         this.solicitudesBusinessLayer = solicitudesBusinessLayer;
         this.cuentasBusinessLayer = cuentasBusinessLayer;
+    }
+
+    /** Ruta de la página actual, sin el contexto (por ejemplo "/visitantes"), para resaltar el menú. */
+    @ModelAttribute("rutaActual")
+    public String rutaActual(HttpServletRequest peticion) {
+        return peticion.getRequestURI().substring(peticion.getContextPath().length());
     }
 
     /** Ruta de la foto de perfil de quien inició sesión (para la barra); null si no tiene. */

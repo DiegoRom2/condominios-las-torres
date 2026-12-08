@@ -53,7 +53,7 @@ public class AvisoPaseService {
                             <p><strong>Motivo:</strong> %s<br>
                             <strong>Hora:</strong> %s</p>
                             <p>El pase quedó cancelado. Si tu visita sí va a llegar, genera un pase nuevo
-                            en "Mis pases" y compártelo solo con esa persona.</p>
+                            con «Generar Pase QR» en "Mis visitantes" y compártelo solo con esa persona.</p>
                             """.formatted(
                             Correos.seguro(evento.nombreResidente()),
                             Correos.seguro(evento.nombreVisitante()),

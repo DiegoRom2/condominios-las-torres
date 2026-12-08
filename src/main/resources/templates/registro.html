@@ -35,7 +35,11 @@
                 </div>
                 <div class="campo">
                     <label for="telefono">Teléfono (10 dígitos)</label>
-                    <input id="telefono" type="tel" th:field="*{telefono}" maxlength="10" placeholder="5512345678">
+                    <!-- La lada +52 va fija; en la base se guardan solo los 10 dígitos -->
+                    <div class="campo-lada">
+                        <span class="lada">+52</span>
+                        <input id="telefono" type="tel" inputmode="numeric" th:field="*{telefono}" maxlength="10" placeholder="5511223344">
+                    </div>
                     <p class="error-campo" th:errors="*{telefono}"></p>
                 </div>
             </div>

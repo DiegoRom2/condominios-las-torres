@@ -7,6 +7,7 @@ import lombok.Getter;
 import mx.unam.aragon.tsp.lastorres.condominios.helpers.Nombres;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import mx.unam.aragon.tsp.lastorres.condominios.helpers.Telefonos;
 
 /**
  * Solicitud de cuenta de residente, como la ve la administración.
@@ -24,6 +25,11 @@ public class SolicitudDto {
     private String apellidoMaterno;
     private String correo;
     private String telefono;
+
+    /** Teléfono con lada de México, por ejemplo "+52 55 1122 3344". */
+    public String getTelefonoConLada() {
+        return Telefonos.conLada(telefono);
+    }
     private String vivienda;
     private String usuario;
     private String estado;

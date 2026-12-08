@@ -32,11 +32,12 @@ a { color: var(--primario); }
   background: var(--primario);
   color: #fff;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 24px;
-  padding: 12px 24px;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 24px 8px;
 }
+/* Arriba: "Las Torres" y la sesión; abajo: el menú */
+.barra-arriba { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; }
 .marca {
   font-weight: 700;
   font-size: 1.1rem;
@@ -45,7 +46,7 @@ a { color: var(--primario); }
   letter-spacing: .3px;
 }
 .marca span { color: #f2c27a; }
-.menu { display: flex; flex-wrap: wrap; gap: 4px; flex: 1; }
+.menu { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-left: -12px; }
 .menu a {
   color: #e3ecf5;
   text-decoration: none;
@@ -144,7 +145,7 @@ input:focus, select:focus { outline: 2px solid #9dbfe0; border-color: var(--prim
 .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 
 /* ---------- Inicio ---------- */
-.resumen { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 20px; }
+.resumen { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px 16px; margin-bottom: 20px; }
 .dato { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: var(--radio); padding: 18px; }
 .dato .numero { font-size: 2rem; font-weight: 700; color: var(--primario); line-height: 1.1; }
 .dato .nombre { color: var(--texto-suave); font-size: .9rem; }
@@ -332,3 +333,64 @@ input[type="file"] { padding: 7px; background: var(--fondo); }
 /* Botones debajo del título (Visitantes y Residentes) */
 .botones-pagina { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; margin: -4px 0 16px; }
 .sin-cortar { white-space: nowrap; }
+
+/* Menú: página actual y desplegable "Viviendas ▾" (js/menu.js) */
+.menu a.actual, .desplegable.actual > summary { background: var(--primario-oscuro); color: #fff; }
+.desplegable { position: relative; }
+.desplegable > summary {
+  list-style: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  color: #e3ecf5;
+  user-select: none;
+}
+.desplegable > summary::-webkit-details-marker { display: none; }
+.desplegable > summary::after { content: "▾"; margin-left: 6px; font-size: .8em; }
+.desplegable > summary:hover, .desplegable[open] > summary { background: var(--primario-oscuro); color: #fff; }
+.desplegable-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 40;
+  display: grid;
+  min-width: 240px;
+  padding: 6px;
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(15, 30, 45, .18);
+}
+.menu .desplegable-panel a { display: flex; align-items: center; justify-content: space-between; color: var(--texto); padding: 8px 12px; }
+.menu .desplegable-panel a:hover { background: var(--fondo); color: var(--primario); }
+.menu .desplegable-panel a.actual { background: #dce8f4; color: var(--primario); font-weight: 600; }
+
+/* Teléfono con la lada +52 fija */
+.campo-lada { display: flex; }
+.campo-lada .lada {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 12px;
+  border: 1px solid var(--borde);
+  border-right: none;
+  border-radius: 8px 0 0 8px;
+  background: var(--fondo);
+  color: var(--texto-suave);
+  font-weight: 600;
+}
+.campo-lada input { border-radius: 0 8px 8px 0; }
+
+/* Mis visitantes: nota junto al botón de registrar */
+.registrar-visitante { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; }
+.registrar-visitante .nota { margin: 0; max-width: 300px; }
+.motivo-rechazo { margin-top: 4px; font-size: .85rem; color: var(--error-texto); }
+
+@media (max-width: 600px) {
+  /* En celular el menú desplegable se abre hacia la izquierda para no salirse de la pantalla */
+  .desplegable-panel { left: auto; right: 0; }
+  .dato { padding: 14px; }
+  .dato .numero { font-size: 1.6rem; }
+}

@@ -1,22 +1,26 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragmentos :: cabeza('Mis visitantes')}"></head>
+<head th:replace="~{fragmentos :: cabeza('Mis visitantes registrados')}"></head>
 <body>
 <header th:replace="~{fragmentos :: barra}"></header>
 <main class="contenedor">
     <div class="encabezado">
-        <h1>Mis visitantes autorizados</h1>
+        <h1>Mis visitantes registrados</h1>
         <div class="acciones">
-            <a class="boton boton-secundario" th:href="@{/mis-pases}">Mis pases</a>
-            <a class="boton" th:href="@{/mis-visitantes/nuevo}">Autorizar visitante</a>
+            <a class="boton boton-secundario" th:href="@{/mis-visitas}">Historial de visitas</a>
+            <a class="boton boton-secundario" th:href="@{/mis-pases}">Mis pases QR</a>
         </div>
     </div>
     <div th:replace="~{fragmentos :: avisos}"></div>
+    <div class="registrar-visitante">
+        <p class="nota">Una vez registrado, usa «Generar Pase QR» para mandarle su pase.</p>
+        <a class="boton" th:href="@{/mis-visitantes/nuevo}">Registrar visitante</a>
+    </div>
     <p class="suave">Las personas de esta lista pueden entrar al condominio; el guardia las busca en la caseta.
-        Con <strong>Pase QR</strong> le mandas a tu visita un código para que entre más rápido.</p>
+        Con <strong>Generar Pase QR</strong> le mandas a tu visita un código para que entre más rápido.</p>
 
     <section class="tarjeta">
-        <p class="vacio" th:if="${#lists.isEmpty(visitantesLista)}">Todavía no has autorizado a ningún visitante.</p>
+        <p class="vacio" th:if="${#lists.isEmpty(visitantesLista)}">Todavía no has registrado a ningún visitante.</p>
         <div class="tabla-scroll" th:unless="${#lists.isEmpty(visitantesLista)}">
             <table>
                 <thead>
@@ -30,10 +34,11 @@
                     <td th:text="${#strings.isEmpty(v.placas)} ? '—' : ${v.placas}"></td>
                     <td>
                         <div class="acciones">
-                            <a class="boton boton-chico" th:href="@{/mis-visitantes/{id}/pase(id=${v.id})}">Pase QR</a>
+                            <a class="boton boton-chico" th:href="@{/mis-visitantes/{id}/pase(id=${v.id})}">Generar Pase QR</a>
                             <a class="boton boton-chico boton-secundario" th:href="@{/mis-visitantes/{id}/editar(id=${v.id})}">Editar</a>
                             <form th:action="@{/mis-visitantes/{id}/borrar(id=${v.id})}" method="post"
-                                  onsubmit="return confirm('¿Quitar la autorización de este visitante?')">
+                                  data-confirmar="¿Quitar a este visitante? Ya no podrá entrar al condominio."
+                                  data-titulo-confirmar="Quitar visitante" data-boton-confirmar="Quitar" data-peligro="true">
                                 <button class="boton boton-chico boton-peligro" type="submit">Quitar</button>
                             </form>
                         </div>

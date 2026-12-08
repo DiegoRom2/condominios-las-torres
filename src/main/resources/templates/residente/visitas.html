@@ -1,13 +1,14 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragmentos :: cabeza('Mis visitas')}"></head>
+<head th:replace="~{fragmentos :: cabeza('Historial de visitas')}"></head>
 <body>
 <header th:replace="~{fragmentos :: barra}"></header>
 <main class="contenedor">
     <div class="encabezado">
-        <h1>Mis visitas</h1>
+        <h1>Historial de visitas</h1>
+        <a class="boton boton-secundario" th:href="@{/mis-visitantes}">Volver a Mis visitantes</a>
     </div>
-    <p class="suave">Entradas y salidas de las personas que autorizaste.</p>
+    <p class="suave">Entradas y salidas de tus visitantes, de las personas autorizadas en caseta.</p>
 
     <section class="tarjeta">
         <p class="vacio" th:if="${#lists.isEmpty(accesos)}">Todavía no has recibido visitas.</p>

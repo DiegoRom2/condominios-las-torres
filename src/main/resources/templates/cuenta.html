@@ -41,7 +41,8 @@
             </div>
         </form>
         <form th:if="${cuenta.urlFoto}" th:action="@{/mi-cuenta/foto/borrar}" method="post" style="margin-top:12px"
-              onsubmit="return confirm('¿Quitar tu foto de perfil?')">
+              data-confirmar="¿Quitar tu foto de perfil?" data-titulo-confirmar="Quitar foto"
+              data-boton-confirmar="Quitar" data-peligro="true">
             <button class="boton boton-chico boton-peligro" type="submit">Quitar foto</button>
         </form>
     </section>

@@ -63,20 +63,20 @@ public class MiCuentaWebController {
 
     @GetMapping("/mis-visitantes/nuevo")
     public String nuevo(Model model) {
-        return formulario(model, "Nuevo visitante", "/mis-visitantes");
+        return formulario(model, "Registrar visitante", "/mis-visitantes");
     }
 
     @PostMapping("/mis-visitantes")
     public String guardar(@Valid @ModelAttribute("visitante") VisitanteDtoIn dtoIn, BindingResult errores,
             Model model, RedirectAttributes redirect) {
         if (errores.hasErrors()) {
-            return formulario(model, "Nuevo visitante", "/mis-visitantes");
+            return formulario(model, "Registrar visitante", "/mis-visitantes");
         }
         try {
             visitantesBusinessLayer.agregar(dtoIn);
         } catch (ReglaNegocioException e) {
             model.addAttribute("error", e.getMessage());
-            return formulario(model, "Nuevo visitante", "/mis-visitantes");
+            return formulario(model, "Registrar visitante", "/mis-visitantes");
         }
         redirect.addFlashAttribute("mensaje", "Visitante autorizado");
         return "redirect:/mis-visitantes";

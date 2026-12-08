@@ -9,41 +9,58 @@
     <link rel="stylesheet" th:href="@{/css/estilos.css}">
     <script th:src="@{/js/ventanas.js}" defer></script>
     <script th:src="@{/js/tablas.js}" defer></script>
+    <script th:src="@{/js/menu.js}" defer></script>
 </head>
 
 <body>
 
-<!-- Barra de navegación: el menú cambia según el rol -->
+<!--
+    Barra de navegación: "Las Torres" arriba y el menú abajo; el menú cambia según el rol.
+    - Administrador: Caseta (Inicio) · Visitantes · Viviendas ▾ (Residentes, Torres, Solicitudes de cuenta)
+    - Guardia: Caseta (Inicio); a la bitácora se llega con el botón "Ver bitácora"
+    - Residente: Mis visitantes · Mis pases QR
+-->
 <header class="barra" th:fragment="barra">
-    <a class="marca" th:href="@{/}">Las <span>Torres</span></a>
-    <nav class="menu">
-        <th:block th:unless="${esResidente}">
-            <a th:href="@{/caseta}">Caseta</a>
-            <a th:href="@{/bitacora}">Bitácora</a>
+    <div class="barra-arriba">
+        <a class="marca" th:href="@{/}">Las <span>Torres</span></a>
+        <div class="sesion">
+            <a class="cuenta" th:href="@{/mi-cuenta}" title="Mi cuenta">
+                <img class="avatar" th:if="${fotoActual}" th:src="@{${fotoActual}}" alt="">
+                <span class="avatar avatar-vacio" th:if="${fotoActual == null and !#strings.isEmpty(usuarioActual)}"
+                      th:text="${#strings.toUpperCase(#strings.substring(usuarioActual, 0, 1))}">U</span>
+                <span th:text="${usuarioActual}">usuario</span>
+            </a>
+            <span class="etiqueta-rol" th:text="${rolActual}">Rol</span>
+            <form th:action="@{/logout}" method="post">
+                <button class="boton boton-chico boton-claro" type="submit">Salir</button>
+            </form>
+        </div>
+    </div>
+    <!-- "ruta" es la página actual (WebAdvice.rutaActual), para resaltar en qué sección estás -->
+    <nav class="menu" th:with="ruta=${rutaActual ?: ''}">
+        <a th:unless="${esResidente}" th:href="@{/caseta}"
+           th:classappend="${ruta.startsWith('/caseta') or ruta.startsWith('/bitacora')} ? 'actual'">Caseta (Inicio)</a>
+        <th:block th:if="${esAdmin}">
+            <a th:href="@{/visitantes}" th:classappend="${ruta.startsWith('/visitantes')} ? 'actual'">Visitantes</a>
+            <details class="desplegable"
+                     th:classappend="${ruta.startsWith('/residentes') or ruta.startsWith('/viviendas')
+                                      or ruta.startsWith('/solicitudes')} ? 'actual'">
+                <summary>Viviendas<span class="insignia" th:if="${solicitudesPendientes > 0}"
+                                        th:text="${solicitudesPendientes}">0</span></summary>
+                <div class="desplegable-panel">
+                    <a th:href="@{/residentes}" th:classappend="${ruta.startsWith('/residentes')} ? 'actual'">Residentes</a>
+                    <a th:href="@{/viviendas}" th:classappend="${ruta.startsWith('/viviendas')} ? 'actual'">Torres</a>
+                    <a th:href="@{/solicitudes}" th:classappend="${ruta.startsWith('/solicitudes')} ? 'actual'">Solicitudes de cuenta<span
+                            class="insignia" th:if="${solicitudesPendientes > 0}" th:text="${solicitudesPendientes}">0</span></a>
+                </div>
+            </details>
         </th:block>
-        <a th:if="${esAdmin}" th:href="@{/solicitudes}">Solicitudes<span class="insignia"
-                th:if="${solicitudesPendientes > 0}" th:text="${solicitudesPendientes}">0</span></a>
-        <a th:if="${esAdmin}" th:href="@{/visitantes}">Visitantes</a>
-        <a th:if="${esAdmin}" th:href="@{/residentes}">Residentes</a>
-        <a th:if="${esAdmin}" th:href="@{/viviendas}">Viviendas</a>
         <th:block th:if="${esResidente}">
-            <a th:href="@{/mis-visitantes}">Mis visitantes</a>
-            <a th:href="@{/mis-pases}">Mis pases</a>
-            <a th:href="@{/mis-visitas}">Mis visitas</a>
+            <a th:href="@{/mis-visitantes}"
+               th:classappend="${ruta.startsWith('/mis-visitantes') or ruta == '/mis-visitas'} ? 'actual'">Mis visitantes</a>
+            <a th:href="@{/mis-pases}" th:classappend="${ruta.startsWith('/mis-pases')} ? 'actual'">Mis pases QR</a>
         </th:block>
     </nav>
-    <div class="sesion">
-        <a class="cuenta" th:href="@{/mi-cuenta}" title="Mi cuenta">
-            <img class="avatar" th:if="${fotoActual}" th:src="@{${fotoActual}}" alt="">
-            <span class="avatar avatar-vacio" th:if="${fotoActual == null and !#strings.isEmpty(usuarioActual)}"
-                  th:text="${#strings.toUpperCase(#strings.substring(usuarioActual, 0, 1))}">U</span>
-            <span th:text="${usuarioActual}">usuario</span>
-        </a>
-        <span class="etiqueta-rol" th:text="${rolActual}">Rol</span>
-        <form th:action="@{/logout}" method="post">
-            <button class="boton boton-chico boton-claro" type="submit">Salir</button>
-        </form>
-    </div>
 </header>
 
 <!--

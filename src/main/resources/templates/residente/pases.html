@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragmentos :: cabeza('Mis pases')}"></head>
+<head th:replace="~{fragmentos :: cabeza('Mis pases QR')}"></head>
 <body>
 <header th:replace="~{fragmentos :: barra}"></header>
 <main class="contenedor">
     <div class="encabezado">
-        <h1>Mis pases de entrada</h1>
+        <h1>Mis pases QR</h1>
         <a class="boton boton-secundario" th:href="@{/mis-visitantes}">Mis visitantes</a>
     </div>
     <div th:replace="~{fragmentos :: avisos}"></div>
@@ -35,7 +35,7 @@
     <section class="tarjeta">
         <h2>Pases generados</h2>
         <p class="vacio" th:if="${#lists.isEmpty(pases)}">
-            Todavía no generas pases. En <a th:href="@{/mis-visitantes}">Mis visitantes</a>, usa "Pase QR".
+            Todavía no generas pases. En <a th:href="@{/mis-visitantes}">Mis visitantes</a>, usa «Generar Pase QR».
         </p>
         <div class="tabla-scroll" th:unless="${#lists.isEmpty(pases)}">
             <table>
@@ -47,20 +47,28 @@
                     <td th:text="${p.visitante}"></td>
                     <td th:text="${#temporals.format(p.fecha, 'dd/MM/yyyy')}"></td>
                     <td>
+                        <!-- "Rechazado en la caseta:" en la pastilla y el motivo en el renglón de abajo -->
+                        <th:block th:with="rechazo='Rechazado en la caseta: ',
+                                           rechazado=${#strings.startsWith(p.descripcion, 'Rechazado en la caseta: ')}">
                         <span class="pastilla"
                               th:classappend="${p.estado == 'VIGENTE' or p.estado == 'PROGRAMADO'} ? 'pastilla-aprobada'
                                              : (${p.estado == 'USADO'} ? 'pastilla-salio' : 'pastilla-rechazada')"
-                              th:text="${p.descripcion}"></span>
+                              th:text="${rechazado} ? 'Rechazado en la caseta:' : ${p.descripcion}"></span>
+                        <div class="motivo-rechazo" th:if="${rechazado}"
+                             th:text="${#strings.substringAfter(p.descripcion, rechazo)}"></div>
+                        </th:block>
                     </td>
                     <td th:text="${!p.puedeCancelar} ? '—' : (${p.abierto} ? 'Abierto en un celular' : 'Sin abrir')"></td>
                     <td>
                         <div class="acciones" th:if="${p.puedeCancelar}">
                             <form th:if="${p.abierto}" th:action="@{/mis-pases/{id}/liberar(id=${p.id})}" method="post"
-                                  onsubmit="return confirm('¿Liberar el pase? Se podrá abrir en otro celular (el primero que lo abra).')">
+                                  data-confirmar="¿Liberar el pase? Se podrá abrir en otro celular (el primero que lo abra)."
+                                  data-titulo-confirmar="Liberar pase" data-boton-confirmar="Liberar">
                                 <button class="boton boton-chico boton-secundario" type="submit">Liberar</button>
                             </form>
                             <form th:action="@{/mis-pases/{id}/cancelar(id=${p.id})}" method="post"
-                                  onsubmit="return confirm('¿Cancelar este pase? Ya no servirá para entrar.')">
+                                  data-confirmar="¿Cancelar este pase? Ya no servirá para entrar."
+                                  data-titulo-confirmar="Cancelar pase" data-boton-confirmar="Cancelar pase" data-peligro="true">
                                 <button class="boton boton-chico boton-peligro" type="submit">Cancelar</button>
                             </form>
                         </div>
