@@ -9,10 +9,14 @@ API REST en **Java 21 + Spring Boot** para controlar quién entra y sale del con
 ## ¿Qué hace?
 
 - Las personas que viven en el condominio **solicitan su cuenta** subiendo un comprobante de domicilio; la administración lo revisa y **aprueba o rechaza**, y se les avisa por **correo**. Al aprobarse, la cuenta se **activa con un enlace** que llega a ese correo.
-- Registra las **viviendas** (torre, número y piso).
+- Registra las **viviendas** (torre, número interior y piso); en pantalla, la sección se llama **Torres**.
 - Registra a los **residentes** de cada vivienda.
 - Cada residente da de alta a sus **visitantes autorizados** desde su propia cuenta.
-- El guardia registra la **entrada** y la **salida** de cada visitante y puede consultar **quién está dentro** en este momento.
+- El guardia registra la **entrada** y la **salida** de cada visitante y puede consultar **quién está dentro** en este momento. La **caseta es la página de inicio** del administrador y del guardia, con contadores arriba (visitantes dentro, viviendas, residentes y visitantes autorizados).
+- Antes de registrar una salida se pide confirmar, y si se registró por error se puede **anular la salida** desde la bitácora.
+- Las tablas de **Bitácora, Visitantes, Residentes y Torres** tienen una **flechita en cada columna** para ordenar (ascendente o descendente) y filtrar. Los filtros se combinan, y "Quitar filtros" los borra todos. Si se escribe un dato que no puede existir (una torre que no hay, un piso con letras, una fecha futura), sale la ventana **"Ingresa un dato válido"**.
+- **Exportar PDF y Excel** (bitácora y visitantes) respeta el orden y los filtros que tiene la tabla.
+- Nombre, **apellido paterno** y **apellido materno** (opcional) se guardan por separado. El teléfono se escribe con la lada **+52** fija y se guardan solo los 10 dígitos.
 - Cuando entra un visitante, su residente recibe un **aviso por correo** (lo puede apagar en "Mi cuenta").
 - El residente puede generar un **pase con QR** para su visita: le manda un enlace, la visita lo abre en su celular y ahí aparece un **QR que cambia cada 30 segundos**; el guardia lo escanea y registra la entrada desde ahí.
 - Cualquier usuario puede subir su **foto de perfil** desde "Mi cuenta", con la cámara o la galería del celular.
@@ -24,6 +28,8 @@ API REST en **Java 21 + Spring Boot** para controlar quién entra y sale del con
 - Dos residentes no pueden compartir correo.
 - Solo un residente existente puede autorizar visitantes.
 - Un visitante no puede entrar dos veces sin haber salido, ni registrar dos salidas del mismo acceso.
+- Solo se puede **anular la última salida** de un visitante, y solo si no ha vuelto a entrar y sigue autorizado; al anularla, el visitante vuelve a aparecer dentro.
+- La bitácora guarda la torre, el número interior y el piso **como estaban al momento de la entrada**, aunque después cambie la vivienda.
 - No se borra un visitante mientras está dentro del condominio.
 - Una cuenta de residente solo se activa cuando la administración revisa su comprobante y la aprueba **y** la persona abre el enlace de activación de su correo.
 - El enlace de activación sirve **una sola vez** y caduca en **48 horas**; si se reenvía, los anteriores dejan de servir.
@@ -43,9 +49,9 @@ El sistema pide iniciar sesión. Hay tres roles:
 
 | Rol | Usuario inicial | Qué puede hacer |
 |---|---|---|
-| Administrador | `admin` | Todo: solicitudes de cuenta, viviendas, residentes, visitantes, caseta, bitácora y Swagger |
-| Guardia | `guardia` | Caseta: registrar entradas y salidas, y consultar la bitácora |
-| Residente | (cada quien crea la suya en `/registro`) | Autorizar a sus visitantes, ver el historial de sus visitas y elegir si recibe avisos de llegada |
+| Administrador | `admin` | Todo. Menú: **Caseta (Inicio)**, **Visitantes** y **Viviendas ▾** (Residentes, Torres y Solicitudes de cuenta, con el número de solicitudes pendientes). También Swagger |
+| Guardia | `guardia` | Menú: **Caseta (Inicio)**. Registrar entradas y salidas, anular una salida y consultar la bitácora (botón "Ver bitácora") |
+| Residente | (cada quien crea la suya en `/registro`) | Menú: **Mis visitantes** y **Mis pases QR**. Registrar a sus visitantes, generar pases QR, ver su historial de visitas y elegir si recibe avisos de llegada |
 
 Los tres roles tienen la pantalla **Mi cuenta** (`/mi-cuenta`, clic en tu nombre en la barra) para subir o quitar su foto de perfil.
 
@@ -57,7 +63,7 @@ La API (`/api/v1/...`) usa los mismos usuarios con autenticación HTTP Basic.
 
 1. La persona entra a `/registro`, llena sus datos, elige usuario y contraseña, y sube su comprobante de domicilio.
 2. La solicitud queda **pendiente**; si intenta iniciar sesión, se le indica que su cuenta está en revisión.
-3. El administrador la revisa en **Solicitudes**, abre el comprobante y la **aprueba** o la **rechaza** con un motivo. En ambos casos se le envía un correo.
+3. El administrador la revisa en **Viviendas ▾ → Solicitudes de cuenta**, abre el comprobante y la **aprueba** o la **rechaza** con un motivo. En ambos casos se le envía un correo.
 4. Al aprobarla se crea su cuenta **sin activar**, y el correo trae el botón **Activar mi cuenta**. Si intenta iniciar sesión antes (con su contraseña correcta), se le recuerda que falta activarla.
 5. El enlace abre `/activar`, que muestra un botón; la cuenta se activa al presionarlo y ya puede iniciar sesión.
 6. Si el enlace se perdió o caducó, el administrador usa **Reenviar enlace de activación** en el detalle de la solicitud.
@@ -106,7 +112,7 @@ Todo el texto que escribe un usuario (nombres, motivo, etc.) se escapa con `Corr
 
 ### Pases de entrada con QR que cambia
 
-1. En **Mis visitantes**, el residente da clic en **Pase QR** junto a su visita y elige el día.
+1. En **Mis visitantes**, el residente da clic en **Generar Pase QR** junto a su visita y elige el día.
 2. El sistema genera un código al azar (`Tokens.generar()`, 256 bits) y le da al residente un **enlace**: `https://.../pase/CODIGO`. Lo **comparte** (WhatsApp, correo…) con el menú del celular (Web Share API) o lo copia.
 3. La visita abre el enlace y da clic en **Abrir mi pase**: el pase se queda ligado a **ese celular** con una cookie. Ahí aparece un **QR que cambia cada 30 segundos**; la página le pide el nuevo al servidor cada vez que se acaba el tiempo.
 4. En la caseta, el guardia escanea el QR con la cámara de su celular (con su sesión iniciada; si no la tiene, inicia sesión y regresa solo al pase). Ve el nombre de la visita, a quién visita y si el pase es válido.
@@ -149,7 +155,8 @@ src/main/java/mx/unam/aragon/tsp/lastorres/condominios
 ├── entities         → tablas de la base de datos (JPA)
 ├── repositories     → acceso a la base de datos (JpaRepository)
 ├── exceptions       → NoEncontradoException (404), ReglaNegocioException (409)
-└── helpers          → Mappers, DatosIniciales, ManejadorDeErrores, Archivos, Correos, Imagenes y Tokens
+└── helpers          → Mappers, DatosIniciales, ManejadorDeErrores, Archivos, Correos, Imagenes, Tokens,
+                       Tabla/Consulta/Resultado (ordenar y filtrar las tablas), Nombres y Telefonos
 ```
 
 ## ¿Cómo se echa a andar?
@@ -200,10 +207,16 @@ Usan una base de datos H2 en memoria, así que no tocan Neon ni hace falta confi
 | `FotoPerfilTests` | La foto se guarda como JPEG de 256x256 y sin GPS, con límites de 8 MB y 40 MP. Solo PNG/JPG; la anterior se borra; permisos (dueño/ADMIN/GUARDIA sí, otro residente 404); caché de 5 min |
 | `ImagenesTests` | Recorte y reescalado, orientación EXIF (en ambos órdenes de bytes), borrado de metadatos y rechazo de imágenes gigantes o dañadas |
 | `ReporteControllerTests` | Reportes PDF y Excel, y sus permisos |
+| `PasesTests` | Pases QR: un solo uso, solo el día elegido, QR que cambia, primer celular, cancelar, liberar y rechazar en la caseta |
+| `ApellidosTests` | Nombre, apellido paterno y apellido materno por separado; el materno es opcional |
+| `BitacoraTests` | La bitácora guarda torre, número y piso por separado; solo se anula la última salida y el visitante vuelve a aparecer dentro |
+| `TablaTests` | Ordenar en español (sin importar acentos), número interior como número, filtros combinados, torre exacta, piso y fecha inválidos, teléfono con o sin +52 |
+| `FiltrosTablasTests` | Las cuatro tablas con flechitas, la ventana "Ingresa un dato válido", "Sin resultados" y los reportes con filtros |
+| `MenuYTextosTests` | La caseta como inicio (con contadores), el menú de cada rol y el teléfono con lada |
 
 ### Pruebas con Postman
 
-La colección tiene 45 peticiones con pruebas automáticas: seguridad (sin usuario, contraseña incorrecta, guardia sin permiso), CRUD de viviendas, residentes y visitantes, reglas de negocio de la caseta y descarga de reportes.
+La colección tiene 51 peticiones con pruebas automáticas: seguridad (sin usuario, contraseña incorrecta, guardia sin permiso), CRUD de viviendas, residentes y visitantes, reglas de negocio de la caseta (incluido anular una salida) y descarga de reportes, también con filtros.
 
 1. En Postman: **Import** → elige el archivo de la colección.
 2. En la pestaña **Variables** de la colección, escribe en **Current value** la contraseña de `admin` (`contrasena`) y la de `guardia` (`contrasenaGuardia`). No las pongas en *Initial value*, porque esa columna se guarda en el archivo.
@@ -213,6 +226,18 @@ La colección tiene 45 peticiones con pruebas automáticas: seguridad (sin usuar
 La colección crea una vivienda, un residente y un visitante de prueba y al final los borra. Se recomienda correrla contra Docker (`docker compose up`), que usa una base de datos aparte.
 
 ### Con Docker
+
+`docker-compose.yml` levanta todo en una sola computadora, con su **propia base de datos PostgreSQL** (no toca Neon):
+
+```bash
+docker compose up --build     # construye y arranca todo en http://localhost:8081
+docker compose down           # borra los contenedores (los datos se conservan)
+docker compose down -v        # borra también los datos de la base local
+```
+
+Las contraseñas de `admin` y `guardia` salen de las variables de entorno `ADMIN_PASSWORD` y `GUARDIA_PASSWORD` de tu computadora.
+
+Para correr solo la imagen contra otra base de datos:
 
 ```bash
 docker build -t condominios-las-torres .
@@ -237,6 +262,11 @@ docker run -p 8081:8081 -e DB_URL="..." -e DB_USER="..." -e DB_PASSWORD="..." co
 | GET | `/api/v1/accesos/{id}` | Un acceso |
 | POST | `/api/v1/accesos/entrada` | Registrar entrada |
 | PUT | `/api/v1/accesos/{id}/salida` | Registrar salida |
+| PUT | `/api/v1/accesos/{id}/anular-salida` | Anular la última salida de un visitante (vuelve a quedar dentro) |
+| GET | `/api/v1/reportes/bitacora/pdf` · `/excel` | Bitácora en PDF o Excel (`?soloDentro=true` para solo quien está dentro) |
+| GET | `/api/v1/reportes/visitantes/pdf` · `/excel` | Visitantes autorizados en PDF o Excel |
+
+Los reportes aceptan el mismo orden y filtros que las tablas, por ejemplo `?torre=A&piso=1&orden=visitante&dir=desc` o `?entrada=2026-12-07` (día exacto).
 
 ### Ejemplos de cuerpo (JSON)
 
