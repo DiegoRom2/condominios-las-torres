@@ -62,7 +62,7 @@
     // Los campos vacíos no se mandan, para que la dirección quede limpia (…?piso=1 en lugar de …?numero=&piso=1)
     document.addEventListener('submit', function (e) {
         if (e.target.closest('.flechita-panel')) {
-            e.target.querySelectorAll('input').forEach(function (campo) {
+            e.target.querySelectorAll('input, select').forEach(function (campo) {
                 if (campo.value.trim() === '') {
                     campo.disabled = true;
                 }

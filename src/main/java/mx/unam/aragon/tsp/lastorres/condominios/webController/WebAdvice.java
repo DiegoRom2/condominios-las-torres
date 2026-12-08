@@ -1,5 +1,7 @@
 package mx.unam.aragon.tsp.lastorres.condominios.webController;
 
+import java.time.LocalDate;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -10,6 +12,7 @@ import org.springframework.web.servlet.ModelAndView;
 import mx.unam.aragon.tsp.lastorres.condominios.businessLayer.CuentasBusinessLayer;
 import mx.unam.aragon.tsp.lastorres.condominios.businessLayer.SolicitudesBusinessLayer;
 import mx.unam.aragon.tsp.lastorres.condominios.exceptions.NoEncontradoException;
+import mx.unam.aragon.tsp.lastorres.condominios.helpers.Tabla;
 import jakarta.servlet.http.HttpServletRequest;
 
 /**
@@ -25,6 +28,15 @@ public class WebAdvice {
     public WebAdvice(SolicitudesBusinessLayer solicitudesBusinessLayer, CuentasBusinessLayer cuentasBusinessLayer) {
         this.solicitudesBusinessLayer = solicitudesBusinessLayer;
         this.cuentasBusinessLayer = cuentasBusinessLayer;
+    }
+
+    /**
+     * Fecha de hoy en la Ciudad de México (yyyy-MM-dd): es el día que trae marcado el filtro por horas
+     * de las tablas mientras no se elija otro.
+     */
+    @ModelAttribute("hoy")
+    public String hoy() {
+        return LocalDate.now(Tabla.ZONA_HORARIA).toString();
     }
 
     /** Ruta de la página actual, sin el contexto (por ejemplo "/visitantes"), para resaltar el menú. */

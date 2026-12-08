@@ -3,6 +3,10 @@
  *
  * - Ojito en cada campo de contraseña (login y registro): muestra u oculta lo que se escribió,
  *   útil sobre todo en el celular. Sin JavaScript el campo funciona igual, solo sin el ojito.
+ * - Campos que solo aceptan ciertos caracteres (data-solo):
+ *     "letra"   → una sola letra de la A a la Z, en mayúscula (torre);
+ *     "numero3" → solo números, máximo 3 (número interior).
+ *   El servidor valida lo mismo, por si alguien manda el dato sin pasar por aquí.
  */
 (function () {
     'use strict';
@@ -16,6 +20,27 @@
     function icono(nombre) {
         return '<svg class="icono" aria-hidden="true" focusable="false"><use href="' + rutaIconos() + '#' + nombre + '"></use></svg>';
     }
+
+    const LIMPIEZAS = {
+        letra: function (texto) {
+            const letras = texto.toUpperCase().replace(/[^A-Z]/g, '');
+            return letras.slice(-1); // si escriben otra, se queda la última
+        },
+        numero3: function (texto) {
+            return texto.replace(/\D/g, '').slice(0, 3);
+        }
+    };
+
+    document.addEventListener('input', function (e) {
+        const campo = e.target;
+        const limpiar = campo.dataset && LIMPIEZAS[campo.dataset.solo];
+        if (limpiar) {
+            const limpio = limpiar(campo.value);
+            if (limpio !== campo.value) {
+                campo.value = limpio;
+            }
+        }
+    });
 
     document.addEventListener('DOMContentLoaded', function () {
         document.querySelectorAll('input[type="password"]').forEach(function (campo) {

@@ -73,12 +73,14 @@ class TablaTests {
     }
 
     @Test
-    void laTorreDebeCoincidirExacta() {
-        // "A" existe pero no hay una torre "A1": dato inválido
+    void laTorreEsUnaSolaLetraQueDebeExistir() {
+        // "A1" no es una letra: dato inválido
         Resultado<Fila> resultado = aplicar(Map.of("torre", "A1"));
         assertTrue(resultado.filas().isEmpty());
-        assertEquals(List.of("No existe la torre «A1»."), resultado.invalidos());
+        assertEquals(List.of("La torre es una sola letra, de la A a la Z."), resultado.invalidos());
         assertTrue(resultado.isSinResultados());
+        // "Z" sí es una letra, pero esa torre no existe
+        assertEquals(List.of("No existe la torre «Z»."), aplicar(Map.of("torre", "z")).invalidos());
     }
 
     @Test
@@ -90,7 +92,9 @@ class TablaTests {
 
     @Test
     void numeroYPisoQueNoExistenSonDatosInvalidos() {
-        assertEquals(List.of("No hay ningún número interior con «abc»."), aplicar(Map.of("numero", "abc")).invalidos());
+        assertEquals(List.of("El número interior lleva solo números, máximo 3."), aplicar(Map.of("numero", "abc")).invalidos());
+        assertEquals(List.of("El número interior lleva solo números, máximo 3."), aplicar(Map.of("numero", "1010")).invalidos());
+        assertEquals(List.of("No hay ningún número interior con «999»."), aplicar(Map.of("numero", "999")).invalidos());
         assertEquals(List.of("No hay viviendas en el piso 9."), aplicar(Map.of("piso", "9")).invalidos());
         // "10" sí existe (está en 10, 101 y 201): no es inválido
         assertTrue(aplicar(Map.of("numero", "10")).invalidos().isEmpty());
