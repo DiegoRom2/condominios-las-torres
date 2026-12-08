@@ -7,6 +7,8 @@
  *   y data-peligro="true" lo pinta en rojo.
  * - Un elemento con data-ventana-aviso se muestra como ventana al cargar la página
  *   (por ejemplo "Ingresa un dato válido"); data-titulo le pone título.
+ * - Los avisos verdes (.aviso-exito, por ejemplo "Cerraste sesión correctamente") se desvanecen
+ *   solos a los 5 segundos. Los rojos y los azules se quedan, porque piden hacer algo.
  */
 (function () {
     'use strict';
@@ -73,9 +75,22 @@
         });
     });
 
+    const SEGUNDOS_AVISO_VERDE = 5;
+
+    function desvanecer(aviso) {
+        // Se fija la altura actual para que la animación cierre el hueco poco a poco
+        aviso.style.maxHeight = aviso.scrollHeight + 'px';
+        aviso.offsetHeight; // obliga al navegador a tomar esa altura antes de animar
+        aviso.classList.add('aviso-saliendo');
+        setTimeout(function () { aviso.remove(); }, 500);
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         document.querySelectorAll('[data-ventana-aviso]').forEach(function (aviso) {
             abrir({ titulo: aviso.dataset.titulo || 'Aviso', mensaje: aviso.textContent.trim(), soloAceptar: true });
+        });
+        document.querySelectorAll('.aviso-exito').forEach(function (aviso) {
+            setTimeout(function () { desvanecer(aviso); }, SEGUNDOS_AVISO_VERDE * 1000);
         });
     });
 
