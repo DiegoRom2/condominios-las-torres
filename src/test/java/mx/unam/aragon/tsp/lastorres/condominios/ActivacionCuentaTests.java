@@ -254,7 +254,7 @@ class ActivacionCuentaTests {
     private int solicitudAprobada(String usuario, String correo) {
         RegistroDtoIn dtoIn = new RegistroDtoIn();
         dtoIn.setNombre("Vecina");
-        dtoIn.setApellidos("De Prueba");
+        dtoIn.setApellidoPaterno("De Prueba");
         dtoIn.setCorreo(correo);
         dtoIn.setTelefono("5512345678");
         dtoIn.setViviendaId(viviendaRepository.findAll().get(0).getId());

@@ -20,9 +20,13 @@ public class ResidenteDtoIn {
     @Size(max = 60, message = "El nombre no puede tener más de 60 caracteres")
     private String nombre;
 
-    @NotBlank(message = "Los apellidos son obligatorios")
-    @Size(max = 80, message = "Los apellidos no pueden tener más de 80 caracteres")
-    private String apellidos;
+    @NotBlank(message = "El apellido paterno es obligatorio")
+    @Size(max = 40, message = "El apellido paterno no puede tener más de 40 caracteres")
+    private String apellidoPaterno;
+
+    /** Opcional: hay quien solo tiene un apellido. */
+    @Size(max = 40, message = "El apellido materno no puede tener más de 40 caracteres")
+    private String apellidoMaterno;
 
     @NotBlank(message = "El correo es obligatorio")
     @Email(message = "El correo no tiene un formato válido")

@@ -174,7 +174,7 @@ public class ReporteService implements IReporteService {
                 for (int i = 0; i < visitantes.size(); i++) {
                     VisitanteDto v = visitantes.get(i);
                     Color fondo = (i % 2 == 1) ? COLOR_FILA_PAR : Color.WHITE;
-                    String nombreCompleto = (textoSeguro(v.getNombre()) + " " + textoSeguro(v.getApellidos())).trim();
+                    String nombreCompleto = v.getNombreCompleto();
                     String placas = (v.getPlacas() == null || v.getPlacas().isBlank()) ? "—" : v.getPlacas();
 
                     agregarCeldaPdf(tabla, String.valueOf(v.getId()), fondo, Element.ALIGN_CENTER);
@@ -212,7 +212,7 @@ public class ReporteService implements IReporteService {
             int fila = 4;
             for (int i = 0; i < visitantes.size(); i++) {
                 VisitanteDto v = visitantes.get(i);
-                String nombreCompleto = (textoSeguro(v.getNombre()) + " " + textoSeguro(v.getApellidos())).trim();
+                String nombreCompleto = v.getNombreCompleto();
                 String placas = (v.getPlacas() == null || v.getPlacas().isBlank()) ? "—" : v.getPlacas();
 
                 ws.value(fila, 0, v.getId());

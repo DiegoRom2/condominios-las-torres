@@ -2,6 +2,7 @@ package mx.unam.aragon.tsp.lastorres.condominios.dtos;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import mx.unam.aragon.tsp.lastorres.condominios.helpers.Nombres;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
@@ -15,11 +16,18 @@ import lombok.Setter;
 public class VisitanteDto {
     private int id;
     private String nombre;
-    private String apellidos;
+    private String apellidoPaterno;
+    /** Vacío si no tiene. */
+    private String apellidoMaterno;
     /** Placas del auto, si llega en vehículo (puede ir vacío). */
     private String placas;
     /** Residente que autoriza la visita. */
     private int residenteId;
     private String residente;
     private String vivienda;
+
+    /** Nombre y apellidos juntos, para mostrarlo en una sola línea. */
+    public String getNombreCompleto() {
+        return Nombres.completo(nombre, apellidoPaterno, apellidoMaterno);
+    }
 }

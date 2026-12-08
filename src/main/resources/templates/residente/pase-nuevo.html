@@ -11,7 +11,7 @@
         <p class="suave">Genera un QR para que tu visita lo enseñe en la caseta. El guardia lo escanea,
             revisa su identificación y registra su entrada sin buscarla en la lista.</p>
         <dl class="detalle">
-            <dt>Visitante</dt><dd th:text="${visitante.nombre + ' ' + visitante.apellidos}"></dd>
+            <dt>Visitante</dt><dd th:text="${visitante.nombreCompleto}"></dd>
             <th:block th:unless="${#strings.isEmpty(visitante.placas)}">
                 <dt>Placas</dt><dd th:text="${visitante.placas}"></dd>
             </th:block>

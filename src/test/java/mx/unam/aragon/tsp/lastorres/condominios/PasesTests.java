@@ -315,6 +315,6 @@ class PasesTests {
     }
 
     private int nuevoVisitante(String nombre, int residenteId) {
-        return visitantesBusinessLayer.agregar(new VisitanteDtoIn(nombre, "Prueba Pase", "", residenteId)).getId();
+        return visitantesBusinessLayer.agregar(new VisitanteDtoIn(nombre, "Prueba", "Pase", "", residenteId)).getId();
     }
 }

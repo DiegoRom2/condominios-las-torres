@@ -662,7 +662,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Prueba\",\n  \"apellidos\": \"Postman\",\n  \"correo\": \"postman{{sufijo}}@ejemplo.com\",\n  \"telefono\": \"5512345678\",\n  \"viviendaId\": {{viviendaId}}\n}",
+              "raw": "{\n  \"nombre\": \"Prueba\",\n  \"apellidoPaterno\": \"Postman\",\n  \"apellidoMaterno\": \"Prueba\",\n  \"correo\": \"postman{{sufijo}}@ejemplo.com\",\n  \"telefono\": \"5512345678\",\n  \"viviendaId\": {{viviendaId}}\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -738,7 +738,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Otra\",\n  \"apellidos\": \"Persona\",\n  \"correo\": \"POSTMAN{{sufijo}}@ejemplo.com\",\n  \"telefono\": \"5512345678\",\n  \"viviendaId\": {{viviendaId}}\n}",
+              "raw": "{\n  \"nombre\": \"Otra\",\n  \"apellidoPaterno\": \"Persona\",\n  \"correo\": \"POSTMAN{{sufijo}}@ejemplo.com\",\n  \"telefono\": \"5512345678\",\n  \"viviendaId\": {{viviendaId}}\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -782,7 +782,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Pedro\",\n  \"apellidos\": \"Luna\",\n  \"correo\": \"no-es-correo\",\n  \"telefono\": \"123\",\n  \"viviendaId\": {{viviendaId}}\n}",
+              "raw": "{\n  \"nombre\": \"Pedro\",\n  \"apellidoPaterno\": \"Luna\",\n  \"correo\": \"no-es-correo\",\n  \"telefono\": \"123\",\n  \"viviendaId\": {{viviendaId}}\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -826,7 +826,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Pedro\",\n  \"apellidos\": \"Luna\",\n  \"correo\": \"pedro{{sufijo}}@ejemplo.com\",\n  \"telefono\": \"5512345678\",\n  \"viviendaId\": 999999\n}",
+              "raw": "{\n  \"nombre\": \"Pedro\",\n  \"apellidoPaterno\": \"Luna\",\n  \"correo\": \"pedro{{sufijo}}@ejemplo.com\",\n  \"telefono\": \"5512345678\",\n  \"viviendaId\": 999999\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -870,7 +870,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Prueba\",\n  \"apellidos\": \"Postman Actualizado\",\n  \"correo\": \"postman{{sufijo}}@ejemplo.com\",\n  \"telefono\": \"5500001111\",\n  \"viviendaId\": {{viviendaId}}\n}",
+              "raw": "{\n  \"nombre\": \"Prueba\",\n  \"apellidoPaterno\": \"Postman\",\n  \"apellidoMaterno\": \"Actualizado\",\n  \"correo\": \"postman{{sufijo}}@ejemplo.com\",\n  \"telefono\": \"5500001111\",\n  \"viviendaId\": {{viviendaId}}\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -949,7 +949,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Visita\",\n  \"apellidos\": \"Postman\",\n  \"placas\": \"abc1234\",\n  \"residenteId\": {{residenteId}}\n}",
+              "raw": "{\n  \"nombre\": \"Visita\",\n  \"apellidoPaterno\": \"Postman\",\n  \"placas\": \"abc1234\",\n  \"residenteId\": {{residenteId}}\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1056,7 +1056,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Visita\",\n  \"apellidos\": \"Postman\",\n  \"placas\": \"\",\n  \"residenteId\": {{residenteId}}\n}",
+              "raw": "{\n  \"nombre\": \"Visita\",\n  \"apellidoPaterno\": \"Postman\",\n  \"placas\": \"\",\n  \"residenteId\": {{residenteId}}\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1099,7 +1099,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Visita\",\n  \"apellidos\": \"Fantasma\",\n  \"placas\": \"\",\n  \"residenteId\": 999999\n}",
+              "raw": "{\n  \"nombre\": \"Visita\",\n  \"apellidoPaterno\": \"Fantasma\",\n  \"placas\": \"\",\n  \"residenteId\": 999999\n}",
               "options": {
                 "raw": {
                   "language": "json"

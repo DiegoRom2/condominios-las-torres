@@ -373,11 +373,11 @@ public class PasesBusinessLayer {
         VisitanteEntity v = p.getVisitante();
         ResidenteEntity r = v.getResidente();
         return new PaseCasetaDto("VIGENTE".equals(estado), estado, mensaje, nombreCompleto(v),
-                v.getPlacas(), r.getNombre() + " " + r.getApellidos(), Mappers.etiqueta(r.getVivienda()), p.getFecha());
+                v.getPlacas(), r.getNombreCompleto(), Mappers.etiqueta(r.getVivienda()), p.getFecha());
     }
 
     private static String nombreCompleto(VisitanteEntity v) {
-        return v.getNombre() + " " + v.getApellidos();
+        return v.getNombreCompleto();
     }
 
     private static LocalDate hoy() {

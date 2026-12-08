@@ -16,6 +16,7 @@ import mx.unam.aragon.tsp.lastorres.condominios.helpers.Mappers;
 import mx.unam.aragon.tsp.lastorres.condominios.repositories.IResidenteRepository;
 import mx.unam.aragon.tsp.lastorres.condominios.repositories.IUsuarioRepository;
 import mx.unam.aragon.tsp.lastorres.condominios.repositories.IVisitanteRepository;
+import mx.unam.aragon.tsp.lastorres.condominios.helpers.Nombres;
 
 /**
  * Reglas de negocio de los residentes.
@@ -63,7 +64,8 @@ public class ResidentesBusinessLayer {
 
         ResidenteEntity entity = residenteRepository.save(new ResidenteEntity(
                 dtoIn.getNombre().trim(),
-                dtoIn.getApellidos().trim(),
+                dtoIn.getApellidoPaterno().trim(),
+                Nombres.limpio(dtoIn.getApellidoMaterno()),
                 correo,
                 dtoIn.getTelefono(),
                 vivienda));
@@ -79,7 +81,8 @@ public class ResidentesBusinessLayer {
         validarCorreoUnico(correo, id);
 
         entity.setNombre(dtoIn.getNombre().trim());
-        entity.setApellidos(dtoIn.getApellidos().trim());
+        entity.setApellidoPaterno(dtoIn.getApellidoPaterno().trim());
+        entity.setApellidoMaterno(Nombres.limpio(dtoIn.getApellidoMaterno()));
         entity.setCorreo(correo);
         entity.setTelefono(dtoIn.getTelefono());
         entity.setVivienda(vivienda);

@@ -69,7 +69,7 @@ public class AccesosBusinessLayer {
     @Transactional
     public IdDto registrarEntrada(AccesoDtoIn dtoIn) {
         VisitanteEntity visitante = visitantesBusinessLayer.obtenerEntidad(dtoIn.getVisitanteId());
-        String nombre = visitante.getNombre() + " " + visitante.getApellidos();
+        String nombre = visitante.getNombreCompleto();
 
         if (accesoRepository.existsByVisitante_IdAndFechaSalidaIsNull(visitante.getId())) {
             throw new ReglaNegocioException(nombre + " ya está dentro del condominio");

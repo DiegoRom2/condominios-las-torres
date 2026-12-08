@@ -238,7 +238,7 @@ class FotoPerfilTests {
     @Test
     void laListaDeResidentesDelAdminMuestraLaFotoDeQuienTieneCuenta() throws Exception {
         if (!usuarioRepository.existsByUsuarioIgnoreCase("residente.con.foto")) {
-            ResidenteEntity residente = residenteRepository.save(new ResidenteEntity("Carla", "Ibarra", "carla@ejemplo.com",
+            ResidenteEntity residente = residenteRepository.save(new ResidenteEntity("Carla", "Ibarra", "", "carla@ejemplo.com",
                     "5500000000", viviendaRepository.findAll().get(0)));
             UsuarioEntity cuenta = new UsuarioEntity("residente.con.foto", passwordEncoder.encode(CONTRASENA),
                     "Carla Ibarra", "RESIDENTE");

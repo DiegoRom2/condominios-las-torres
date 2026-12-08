@@ -86,7 +86,7 @@ public class MiCuentaWebController {
     public String editar(@PathVariable int id, Authentication autenticacion, Model model) {
         int residenteId = sesionActual.residenteId(autenticacion);
         VisitanteDto dto = visitantesBusinessLayer.obtenerPropio(id, residenteId);
-        model.addAttribute("visitante", new VisitanteDtoIn(dto.getNombre(), dto.getApellidos(), dto.getPlacas(), residenteId));
+        model.addAttribute("visitante", new VisitanteDtoIn(dto.getNombre(), dto.getApellidoPaterno(), dto.getApellidoMaterno(), dto.getPlacas(), residenteId));
         return formulario(model, "Editar visitante", "/mis-visitantes/" + id);
     }
 

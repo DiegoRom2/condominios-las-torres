@@ -15,9 +15,14 @@
                 <p class="error-campo" th:errors="*{nombre}"></p>
             </div>
             <div class="campo">
-                <label for="apellidos">Apellidos</label>
-                <input id="apellidos" type="text" th:field="*{apellidos}" maxlength="80">
-                <p class="error-campo" th:errors="*{apellidos}"></p>
+                <label for="apellidoPaterno">Apellido paterno</label>
+                <input id="apellidoPaterno" type="text" th:field="*{apellidoPaterno}" maxlength="40">
+                <p class="error-campo" th:errors="*{apellidoPaterno}"></p>
+            </div>
+            <div class="campo">
+                <label for="apellidoMaterno">Apellido materno <span class="suave">(opcional)</span></label>
+                <input id="apellidoMaterno" type="text" th:field="*{apellidoMaterno}" maxlength="40">
+                <p class="error-campo" th:errors="*{apellidoMaterno}"></p>
             </div>
             <div class="campo">
                 <label for="placas">Placas del vehículo (opcional)</label>

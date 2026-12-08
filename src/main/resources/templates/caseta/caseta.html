@@ -25,7 +25,7 @@
                     <select id="visitanteId" th:field="*{visitanteId}">
                         <option value="">Selecciona un visitante…</option>
                         <option th:each="v : ${visitantes}" th:value="${v.id}"
-                                th:text="${v.nombre + ' ' + v.apellidos + ' — ' + v.vivienda}"></option>
+                                th:text="${v.nombreCompleto + ' — ' + v.vivienda}"></option>
                     </select>
                     <p class="error-campo" th:errors="*{visitanteId}"></p>
                 </div>

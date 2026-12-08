@@ -28,6 +28,7 @@ import mx.unam.aragon.tsp.lastorres.condominios.repositories.IArchivoRepository;
 import mx.unam.aragon.tsp.lastorres.condominios.repositories.IResidenteRepository;
 import mx.unam.aragon.tsp.lastorres.condominios.repositories.ISolicitudRegistroRepository;
 import mx.unam.aragon.tsp.lastorres.condominios.repositories.IUsuarioRepository;
+import mx.unam.aragon.tsp.lastorres.condominios.helpers.Nombres;
 
 /**
  * Registro de residentes con aprobación:
@@ -104,7 +105,8 @@ public class SolicitudesBusinessLayer {
 
         SolicitudRegistroEntity solicitud = new SolicitudRegistroEntity();
         solicitud.setNombre(dtoIn.getNombre().trim());
-        solicitud.setApellidos(dtoIn.getApellidos().trim());
+        solicitud.setApellidoPaterno(dtoIn.getApellidoPaterno().trim());
+        solicitud.setApellidoMaterno(Nombres.limpio(dtoIn.getApellidoMaterno()));
         solicitud.setCorreo(correo);
         solicitud.setTelefono(dtoIn.getTelefono());
         solicitud.setVivienda(vivienda);
@@ -161,7 +163,7 @@ public class SolicitudesBusinessLayer {
         if (solicitud.getEstado().equals(SolicitudRegistroEntity.PENDIENTE)) {
             residenteRepository.findFirstByCorreoIgnoreCaseAndActivoTrue(solicitud.getCorreo())
                     .ifPresent(r -> dto.setResidenteExistente(
-                            r.getNombre() + " " + r.getApellidos() + " — " + Mappers.etiqueta(r.getVivienda())));
+                            r.getNombreCompleto() + " — " + Mappers.etiqueta(r.getVivienda())));
         }
         if (solicitud.getEstado().equals(SolicitudRegistroEntity.APROBADA)) {
             dto.setPendienteActivacion(cuentaSinActivar(solicitud) != null);
@@ -199,12 +201,13 @@ public class SolicitudesBusinessLayer {
                 throw new ReglaNegocioException("La vivienda de esta solicitud ya no existe; recházala");
             }
             residente = residenteRepository.save(new ResidenteEntity(
-                    solicitud.getNombre(), solicitud.getApellidos(), solicitud.getCorreo(),
+                    solicitud.getNombre(), solicitud.getApellidoPaterno(), solicitud.getApellidoMaterno(),
+                    solicitud.getCorreo(),
                     solicitud.getTelefono(), solicitud.getVivienda()));
         }
 
         UsuarioEntity usuario = new UsuarioEntity(solicitud.getUsuario(), solicitud.getContrasena(),
-                recortar(solicitud.getNombre() + " " + solicitud.getApellidos(), 80), "RESIDENTE");
+                recortar(solicitud.getNombreCompleto(), 80), "RESIDENTE");
         usuario.setResidente(residente);
         // La cuenta no sirve hasta que la persona abra el enlace que le llega por correo
         usuario.setCorreoVerificado(false);
@@ -317,7 +320,8 @@ public class SolicitudesBusinessLayer {
     }
 
     private SolicitudDto toDto(SolicitudRegistroEntity e) {
-        return new SolicitudDto(e.getId(), e.getNombre(), e.getApellidos(), e.getCorreo(), e.getTelefono(),
+        return new SolicitudDto(e.getId(), e.getNombre(), e.getApellidoPaterno(), e.getApellidoMaterno(),
+                e.getCorreo(), e.getTelefono(),
                 Mappers.etiqueta(e.getVivienda()), e.getUsuario(), e.getEstado(), e.getFechaSolicitud(),
                 e.getFechaRevision(), e.getRevisadoPor(), e.getMotivoRechazo(), e.getComprobanteNombre(), null, false);
     }

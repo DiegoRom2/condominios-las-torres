@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import mx.unam.aragon.tsp.lastorres.condominios.helpers.Nombres;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
@@ -18,7 +19,9 @@ import lombok.Setter;
 public class SolicitudDto {
     private int id;
     private String nombre;
-    private String apellidos;
+    private String apellidoPaterno;
+    /** Vacío si no tiene. */
+    private String apellidoMaterno;
     private String correo;
     private String telefono;
     private String vivienda;
@@ -36,5 +39,10 @@ public class SolicitudDto {
 
     public boolean isPendiente() {
         return "PENDIENTE".equals(estado);
+    }
+
+    /** Nombre y apellidos juntos, para mostrarlo en una sola línea. */
+    public String getNombreCompleto() {
+        return Nombres.completo(nombre, apellidoPaterno, apellidoMaterno);
     }
 }

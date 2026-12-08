@@ -15,6 +15,7 @@ import mx.unam.aragon.tsp.lastorres.condominios.exceptions.ReglaNegocioException
 import mx.unam.aragon.tsp.lastorres.condominios.helpers.Mappers;
 import mx.unam.aragon.tsp.lastorres.condominios.repositories.IAccesoRepository;
 import mx.unam.aragon.tsp.lastorres.condominios.repositories.IVisitanteRepository;
+import mx.unam.aragon.tsp.lastorres.condominios.helpers.Nombres;
 
 /**
  * Reglas de negocio de los visitantes autorizados.
@@ -76,7 +77,8 @@ public class VisitantesBusinessLayer {
 
         VisitanteEntity entity = visitanteRepository.save(new VisitanteEntity(
                 dtoIn.getNombre().trim(),
-                dtoIn.getApellidos().trim(),
+                dtoIn.getApellidoPaterno().trim(),
+                Nombres.limpio(dtoIn.getApellidoMaterno()),
                 limpiarPlacas(dtoIn.getPlacas()),
                 residente));
 
@@ -89,7 +91,8 @@ public class VisitantesBusinessLayer {
         ResidenteEntity residente = residentesBusinessLayer.obtenerEntidad(dtoIn.getResidenteId());
 
         entity.setNombre(dtoIn.getNombre().trim());
-        entity.setApellidos(dtoIn.getApellidos().trim());
+        entity.setApellidoPaterno(dtoIn.getApellidoPaterno().trim());
+        entity.setApellidoMaterno(Nombres.limpio(dtoIn.getApellidoMaterno()));
         entity.setPlacas(limpiarPlacas(dtoIn.getPlacas()));
         entity.setResidente(residente);
         visitanteRepository.save(entity);

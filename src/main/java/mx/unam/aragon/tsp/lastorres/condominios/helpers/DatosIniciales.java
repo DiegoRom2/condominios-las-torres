@@ -127,12 +127,12 @@ public class DatosIniciales implements CommandLineRunner {
         viviendaRepository.save(new ViviendaEntity("B", "202", 2));
 
         ResidenteEntity laura = residenteRepository.save(new ResidenteEntity(
-                "Laura", "Hernández Ruiz", "laura.hernandez@ejemplo.com", "5511223344", a101));
+                "Laura", "Hernández", "Ruiz", "laura.hernandez@ejemplo.com", "5511223344", a101));
         ResidenteEntity carlos = residenteRepository.save(new ResidenteEntity(
-                "Carlos", "Mendoza López", "carlos.mendoza@ejemplo.com", "5599887766", b201));
+                "Carlos", "Mendoza", "López", "carlos.mendoza@ejemplo.com", "5599887766", b201));
 
-        VisitanteEntity ana = visitanteRepository.save(new VisitanteEntity("Ana", "Torres Díaz", "ABC1234", laura));
-        visitanteRepository.save(new VisitanteEntity("Jorge", "Ramírez Soto", "", carlos));
+        VisitanteEntity ana = visitanteRepository.save(new VisitanteEntity("Ana", "Torres", "Díaz", "ABC1234", laura));
+        visitanteRepository.save(new VisitanteEntity("Jorge", "Ramírez", "Soto", "", carlos));
 
         accesoRepository.save(new AccesoEntity(ana, "Ana Torres Díaz", Mappers.etiqueta(a101), "Visita familiar",
                 LocalDateTime.now(ZoneId.of("America/Mexico_City")).minusHours(1)));

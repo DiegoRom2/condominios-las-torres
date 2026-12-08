@@ -11,6 +11,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.Getter;
+import mx.unam.aragon.tsp.lastorres.condominios.helpers.Nombres;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
@@ -36,8 +37,12 @@ public class SolicitudRegistroEntity {
     @Column(nullable = false, length = 60)
     private String nombre;
 
-    @Column(nullable = false, length = 80)
-    private String apellidos;
+    @Column(name = "apellido_paterno", nullable = false, length = 40)
+    private String apellidoPaterno;
+
+    /** Opcional: vacío si la persona solo tiene un apellido. */
+    @Column(name = "apellido_materno", nullable = false, length = 40)
+    private String apellidoMaterno = "";
 
     @Column(nullable = false, length = 120)
     private String correo;
@@ -81,4 +86,9 @@ public class SolicitudRegistroEntity {
 
     @Column(name = "motivo_rechazo", length = 200)
     private String motivoRechazo;
+
+    /** Nombre y apellidos juntos, por ejemplo "Laura Hernández Ruiz". No es columna: se arma al vuelo. */
+    public String getNombreCompleto() {
+        return Nombres.completo(nombre, apellidoPaterno, apellidoMaterno);
+    }
 }

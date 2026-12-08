@@ -5,7 +5,7 @@
 <header th:replace="~{fragmentos :: barra}"></header>
 <main class="contenedor">
     <div class="encabezado">
-        <h1 th:text="${'Solicitud de ' + solicitud.nombre + ' ' + solicitud.apellidos}">Solicitud</h1>
+        <h1 th:text="${'Solicitud de ' + solicitud.nombreCompleto}">Solicitud</h1>
         <a class="boton boton-secundario" th:href="@{/solicitudes}">Volver</a>
     </div>
     <div th:replace="~{fragmentos :: avisos}"></div>

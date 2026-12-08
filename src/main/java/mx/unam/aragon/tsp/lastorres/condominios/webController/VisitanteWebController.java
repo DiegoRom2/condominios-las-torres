@@ -72,7 +72,7 @@ public class VisitanteWebController {
     @GetMapping("/{id}/editar")
     public String editar(@PathVariable int id, Model model) {
         VisitanteDto dto = visitantesBusinessLayer.obtenerPorId(id);
-        model.addAttribute("visitante", new VisitanteDtoIn(dto.getNombre(), dto.getApellidos(), dto.getPlacas(), dto.getResidenteId()));
+        model.addAttribute("visitante", new VisitanteDtoIn(dto.getNombre(), dto.getApellidoPaterno(), dto.getApellidoMaterno(), dto.getPlacas(), dto.getResidenteId()));
         return formulario(model, "Editar visitante", "/visitantes/" + id);
     }
 

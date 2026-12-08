@@ -176,7 +176,7 @@ class AvisoLlegadaTests {
     // ------------------------------------------------------------------
 
     private ResidenteEntity residente(String correo) {
-        return residenteRepository.save(new ResidenteEntity("Laura", "Hernández", correo, "5511223344",
+        return residenteRepository.save(new ResidenteEntity("Laura", "Hernández", "", correo, "5511223344",
                 viviendaRepository.findAll().get(0)));
     }
 
@@ -190,7 +190,7 @@ class AvisoLlegadaTests {
         return residente;
     }
 
-    private VisitanteEntity visitante(String nombre, String apellidos, ResidenteEntity residente) {
-        return visitanteRepository.save(new VisitanteEntity(nombre, apellidos, "", residente));
+    private VisitanteEntity visitante(String nombre, String apellidoPaterno, ResidenteEntity residente) {
+        return visitanteRepository.save(new VisitanteEntity(nombre, apellidoPaterno, "", "", residente));
     }
 }

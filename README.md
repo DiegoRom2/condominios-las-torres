@@ -242,7 +242,7 @@ docker run -p 8081:8081 -e DB_URL="..." -e DB_USER="..." -e DB_PASSWORD="..." co
 
 ```json
 // POST /api/v1/residentes
-{ "nombre": "María", "apellidos": "Pérez Gómez", "correo": "maria@ejemplo.com", "telefono": "5512345678", "viviendaId": 2 }
+{ "nombre": "María", "apellidoPaterno": "Pérez", "apellidoMaterno": "Gómez", "correo": "maria@ejemplo.com", "telefono": "5512345678", "viviendaId": 2 }
 
 // POST /api/v1/accesos/entrada
 { "visitanteId": 2, "motivo": "Entrega de paquete" }

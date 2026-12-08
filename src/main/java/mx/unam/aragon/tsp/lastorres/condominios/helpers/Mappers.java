@@ -27,7 +27,8 @@ public class Mappers {
         return new ResidenteDto(
                 entity.getId(),
                 entity.getNombre(),
-                entity.getApellidos(),
+                entity.getApellidoPaterno(),
+                entity.getApellidoMaterno(),
                 entity.getCorreo(),
                 entity.getTelefono(),
                 vivienda.getId(),
@@ -39,10 +40,11 @@ public class Mappers {
         return new VisitanteDto(
                 entity.getId(),
                 entity.getNombre(),
-                entity.getApellidos(),
+                entity.getApellidoPaterno(),
+                entity.getApellidoMaterno(),
                 entity.getPlacas(),
                 residente.getId(),
-                residente.getNombre() + " " + residente.getApellidos(),
+                residente.getNombreCompleto(),
                 etiqueta(residente.getVivienda()));
     }
 
