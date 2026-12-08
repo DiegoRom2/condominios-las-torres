@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Logo de Las Torres (también es el ícono de la pestaña): dos torres sobre un cuadro azul -->
+  <rect width="32" height="32" rx="7" fill="#1f4e79"/>
+  <rect x="6" y="11" width="9" height="16" rx="1.2" fill="#f2c27a"/>
+  <rect x="17" y="5" width="9" height="22" rx="1.2" fill="#ffffff"/>
+  <g fill="#1f4e79">
+    <rect x="8.5" y="14" width="1.8" height="1.8"/><rect x="11.3" y="14" width="1.8" height="1.8"/>
+    <rect x="8.5" y="18" width="1.8" height="1.8"/><rect x="11.3" y="18" width="1.8" height="1.8"/>
+    <rect x="19.5" y="8" width="1.8" height="1.8"/><rect x="22.3" y="8" width="1.8" height="1.8"/>
+    <rect x="19.5" y="12" width="1.8" height="1.8"/><rect x="22.3" y="12" width="1.8" height="1.8"/>
+    <rect x="19.5" y="16" width="1.8" height="1.8"/><rect x="22.3" y="16" width="1.8" height="1.8"/>
+  </g>
+</svg>

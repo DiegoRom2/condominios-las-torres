@@ -6,13 +6,45 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${titulo} + ' · Las Torres'">Las Torres</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
+    <link rel="preload" th:href="@{/fonts/poppins-latin-600-normal.woff2}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" th:href="@{/css/estilos.css}">
     <script th:src="@{/js/ventanas.js}" defer></script>
+    <script th:src="@{/js/formularios.js}" defer></script>
     <script th:src="@{/js/tablas.js}" defer></script>
     <script th:src="@{/js/menu.js}" defer></script>
 </head>
 
 <body>
+
+<!--
+    Ícono de Tabler Icons (img/iconos.svg). Uso: <svg th:replace="~{fragmentos :: icono('home')}"></svg>
+    Toma el color y el tamaño del texto que lo rodea.
+-->
+<svg th:fragment="icono(nombre)" class="icono" aria-hidden="true" focusable="false"><use
+        th:href="@{/img/iconos.svg} + '#' + ${nombre}"></use></svg>
+
+<!-- Logo: dos torres (la blanca y la dorada) y el nombre. Se usa en la barra y en el login. -->
+<span th:fragment="logo" class="logo">
+    <svg class="logo-torres" viewBox="0 0 26 26" aria-hidden="true" focusable="false">
+        <rect x="1" y="8" width="10" height="17" rx="1.2" fill="#f2c27a"/>
+        <rect x="14" y="1" width="10" height="24" rx="1.2" fill="#ffffff"/>
+        <g fill="#1f4e79">
+            <rect x="3.5" y="11" width="2" height="2"/><rect x="6.5" y="11" width="2" height="2"/>
+            <rect x="3.5" y="15.5" width="2" height="2"/><rect x="6.5" y="15.5" width="2" height="2"/>
+            <rect x="16.5" y="4" width="2" height="2"/><rect x="19.5" y="4" width="2" height="2"/>
+            <rect x="16.5" y="8.5" width="2" height="2"/><rect x="19.5" y="8.5" width="2" height="2"/>
+            <rect x="16.5" y="13" width="2" height="2"/><rect x="19.5" y="13" width="2" height="2"/>
+        </g>
+    </svg>
+    <span class="logo-nombre">Las <span>Torres</span></span>
+</span>
+
+<!-- Logo sobre fondo claro: el cuadro azul con las torres y el nombre en azul. -->
+<a th:fragment="logoClaro" class="logo logo-claro" th:href="@{/}">
+    <img class="logo-torres" th:src="@{/img/logo.svg}" alt="">
+    <span class="logo-nombre">Las <span>Torres</span></span>
+</a>
 
 <!--
     Barra de navegación: "Las Torres" arriba y el menú abajo; el menú cambia según el rol.
@@ -22,7 +54,7 @@
 -->
 <header class="barra" th:fragment="barra">
     <div class="barra-arriba">
-        <a class="marca" th:href="@{/}">Las <span>Torres</span></a>
+        <a class="marca" th:href="@{/}" aria-label="Las Torres, inicio"><span th:replace="~{fragmentos :: logo}"></span></a>
         <div class="sesion">
             <a class="cuenta" th:href="@{/mi-cuenta}" title="Mi cuenta">
                 <img class="avatar" th:if="${fotoActual}" th:src="@{${fotoActual}}" alt="">
@@ -32,33 +64,33 @@
             </a>
             <span class="etiqueta-rol" th:text="${rolActual}">Rol</span>
             <form th:action="@{/logout}" method="post">
-                <button class="boton boton-chico boton-claro" type="submit">Salir</button>
+                <button class="boton boton-chico boton-claro" type="submit"><svg th:replace="~{fragmentos :: icono('logout')}"></svg>Salir</button>
             </form>
         </div>
     </div>
     <!-- "ruta" es la página actual (WebAdvice.rutaActual), para resaltar en qué sección estás -->
     <nav class="menu" th:with="ruta=${rutaActual ?: ''}">
         <a th:unless="${esResidente}" th:href="@{/caseta}"
-           th:classappend="${ruta.startsWith('/caseta') or ruta.startsWith('/bitacora')} ? 'actual'">Caseta (Inicio)</a>
+           th:classappend="${ruta.startsWith('/caseta') or ruta.startsWith('/bitacora')} ? 'actual'"><svg th:replace="~{fragmentos :: icono('home')}"></svg>Caseta (Inicio)</a>
         <th:block th:if="${esAdmin}">
-            <a th:href="@{/visitantes}" th:classappend="${ruta.startsWith('/visitantes')} ? 'actual'">Visitantes</a>
+            <a th:href="@{/visitantes}" th:classappend="${ruta.startsWith('/visitantes')} ? 'actual'"><svg th:replace="~{fragmentos :: icono('users')}"></svg>Visitantes</a>
             <details class="desplegable"
                      th:classappend="${ruta.startsWith('/residentes') or ruta.startsWith('/viviendas')
                                       or ruta.startsWith('/solicitudes')} ? 'actual'">
-                <summary>Viviendas<span class="insignia" th:if="${solicitudesPendientes > 0}"
-                                        th:text="${solicitudesPendientes}">0</span></summary>
+                <summary><svg th:replace="~{fragmentos :: icono('building')}"></svg>Viviendas<span class="insignia" th:if="${solicitudesPendientes > 0}"
+                                        th:text="${solicitudesPendientes}">0</span><svg th:replace="~{fragmentos :: icono('chevron-down')}"></svg></summary>
                 <div class="desplegable-panel">
-                    <a th:href="@{/residentes}" th:classappend="${ruta.startsWith('/residentes')} ? 'actual'">Residentes</a>
-                    <a th:href="@{/viviendas}" th:classappend="${ruta.startsWith('/viviendas')} ? 'actual'">Torres</a>
-                    <a th:href="@{/solicitudes}" th:classappend="${ruta.startsWith('/solicitudes')} ? 'actual'">Solicitudes de cuenta<span
+                    <a th:href="@{/residentes}" th:classappend="${ruta.startsWith('/residentes')} ? 'actual'"><span><svg th:replace="~{fragmentos :: icono('users-group')}"></svg>Residentes</span></a>
+                    <a th:href="@{/viviendas}" th:classappend="${ruta.startsWith('/viviendas')} ? 'actual'"><span><svg th:replace="~{fragmentos :: icono('building-skyscraper')}"></svg>Torres</span></a>
+                    <a th:href="@{/solicitudes}" th:classappend="${ruta.startsWith('/solicitudes')} ? 'actual'"><span><svg th:replace="~{fragmentos :: icono('file-certificate')}"></svg>Solicitudes de cuenta</span><span
                             class="insignia" th:if="${solicitudesPendientes > 0}" th:text="${solicitudesPendientes}">0</span></a>
                 </div>
             </details>
         </th:block>
         <th:block th:if="${esResidente}">
             <a th:href="@{/mis-visitantes}"
-               th:classappend="${ruta.startsWith('/mis-visitantes') or ruta == '/mis-visitas'} ? 'actual'">Mis visitantes</a>
-            <a th:href="@{/mis-pases}" th:classappend="${ruta.startsWith('/mis-pases')} ? 'actual'">Mis pases QR</a>
+               th:classappend="${ruta.startsWith('/mis-visitantes') or ruta == '/mis-visitas'} ? 'actual'"><svg th:replace="~{fragmentos :: icono('users')}"></svg>Mis visitantes</a>
+            <a th:href="@{/mis-pases}" th:classappend="${ruta.startsWith('/mis-pases')} ? 'actual'"><svg th:replace="~{fragmentos :: icono('qrcode')}"></svg>Mis pases QR</a>
         </th:block>
     </nav>
 </header>
@@ -120,7 +152,7 @@
     <div class="filtros-activos" th:if="${consulta.hayFiltrosUOrden()}">
         <span>Mostrando <strong th:text="${tabla.filas.size()}">0</strong> de <span th:text="${tabla.total}">0</span>
             · <span th:text="${tabla.descripcion}"></span></span>
-        <a class="boton boton-chico boton-secundario" th:href="${consulta.sinFiltros()}">Quitar filtros</a>
+        <a class="boton boton-chico boton-secundario" th:href="${consulta.sinFiltros()}"><svg th:replace="~{fragmentos :: icono('filter-off')}"></svg>Quitar filtros</a>
     </div>
     <div hidden data-ventana-aviso data-titulo="Ingresa un dato válido"
          th:if="${!#lists.isEmpty(tabla.invalidos)}" th:text="${#strings.listJoin(tabla.invalidos, ' ')}"></div>

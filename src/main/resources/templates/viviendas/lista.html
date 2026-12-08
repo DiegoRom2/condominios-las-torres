@@ -6,7 +6,7 @@
 <main class="contenedor">
     <div class="encabezado">
         <h1>Torres</h1>
-        <a class="boton" th:href="@{/viviendas/nueva}">Nueva vivienda</a>
+        <a class="boton" th:href="@{/viviendas/nueva}"><svg th:replace="~{fragmentos :: icono('plus')}"></svg>Nueva vivienda</a>
     </div>
     <div th:replace="~{fragmentos :: avisos}"></div>
 

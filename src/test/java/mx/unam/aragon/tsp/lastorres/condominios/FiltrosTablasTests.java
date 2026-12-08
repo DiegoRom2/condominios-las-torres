@@ -109,7 +109,7 @@ class FiltrosTablasTests {
         // Con solo un orden elegido también aparece "Quitar filtros", y regresa a la página sin nada
         String soloOrden = get("/bitacora?orden=visitante&dir=desc", "guardia:guardia-test").body();
         assertTrue(soloOrden.contains("Quitar filtros"));
-        assertTrue(soloOrden.contains("href=\"?\">Quitar filtros"));
+        assertTrue(soloOrden.matches("(?s).*href=\"\\?\"><svg[^>]*>.*?</svg>Quitar filtros.*"), "el botón lleva a la página sin nada");
         assertFalse(get("/bitacora", "guardia:guardia-test").body().contains("Quitar filtros"));
     }
 

@@ -2,45 +2,72 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragmentos :: cabeza('Iniciar sesión')}"></head>
 <body>
-<main class="centrado">
-    <div class="caja-login tarjeta">
-        <h1>Las Torres</h1>
-        <p class="suave">Control de acceso del condominio</p>
+<!--
+    Login en dos partes: a la izquierda la marca (logo y lo que hace el sistema) y a la derecha el formulario.
+    En celular la marca queda arriba, más chica, y el formulario encima de ella.
+-->
+<main class="login">
+    <section class="login-marca">
+        <div>
+            <span th:replace="~{fragmentos :: logo}"></span>
+            <p class="login-lema">Control de acceso del condominio</p>
+            <ul class="login-ventajas">
+                <li><span class="login-icono"><svg th:replace="~{fragmentos :: icono('qrcode')}"></svg></span>
+                    <span><strong>Pases QR seguros</strong>El código cambia cada 30 segundos</span></li>
+                <li><span class="login-icono"><svg th:replace="~{fragmentos :: icono('list-details')}"></svg></span>
+                    <span><strong>Bitácora completa</strong>Cada entrada y salida queda registrada</span></li>
+                <li><span class="login-icono"><svg th:replace="~{fragmentos :: icono('bell')}"></svg></span>
+                    <span><strong>Avisos al residente</strong>Un correo cuando llega su visita</span></li>
+            </ul>
+        </div>
+        <p class="login-pie">© 2026 Las Torres</p>
+    </section>
+
+    <section class="login-formulario">
+        <div class="caja-login tarjeta">
+            <h1>Inicia sesión</h1>
+            <p class="suave">Entra con tu usuario y contraseña</p>
 
         <div class="aviso aviso-error" th:if="${param.error}">Usuario o contraseña incorrectos.</div>
-        <div class="aviso aviso-exito" th:if="${param.salir}">Cerraste sesión correctamente.</div>
-        <div class="aviso aviso-exito" th:if="${param.registrado}">
-            Recibimos tu solicitud. La administración revisará tu comprobante y te avisará por correo.
-        </div>
-        <div class="aviso aviso-info" th:if="${param.pendiente}">
-            Tu cuenta sigue en revisión. Te avisaremos por correo cuando la administración la apruebe.
-        </div>
-        <div class="aviso aviso-info" th:if="${param.sinActivar}">
-            Tu cuenta ya fue aprobada, pero falta activarla. Abre el enlace que te enviamos por correo
-            (caduca en 48 horas); si ya caducó, pide a la administración que te envíe uno nuevo.
-        </div>
-        <div class="aviso aviso-exito" th:if="${param.activada}">
-            ¡Tu cuenta quedó activada! Ya puedes iniciar sesión.
-        </div>
-        <div class="aviso aviso-error" th:if="${param.rechazada}">
-            Tu solicitud fue rechazada. Revisa tu correo para ver el motivo, o envía una nueva solicitud.
-        </div>
+            <div class="aviso aviso-exito" th:if="${param.salir}">Cerraste sesión correctamente.</div>
+            <div class="aviso aviso-exito" th:if="${param.registrado}">
+                Recibimos tu solicitud. La administración revisará tu comprobante y te avisará por correo.
+            </div>
+            <div class="aviso aviso-info" th:if="${param.pendiente}">
+                Tu cuenta sigue en revisión. Te avisaremos por correo cuando la administración la apruebe.
+            </div>
+            <div class="aviso aviso-info" th:if="${param.sinActivar}">
+                Tu cuenta ya fue aprobada, pero falta activarla. Abre el enlace que te enviamos por correo
+                (caduca en 48 horas); si ya caducó, pide a la administración que te envíe uno nuevo.
+            </div>
+            <div class="aviso aviso-exito" th:if="${param.activada}">
+                ¡Tu cuenta quedó activada! Ya puedes iniciar sesión.
+            </div>
+            <div class="aviso aviso-error" th:if="${param.rechazada}">
+                Tu solicitud fue rechazada. Revisa tu correo para ver el motivo, o envía una nueva solicitud.
+            </div>
 
-        <form th:action="@{/login}" method="post">
-            <div class="campo">
-                <label for="username">Usuario</label>
-                <input id="username" name="username" type="text" autocomplete="username" required autofocus>
-            </div>
-            <div class="campo">
-                <label for="password">Contraseña</label>
-                <input id="password" name="password" type="password" autocomplete="current-password" required>
-            </div>
-            <button class="boton" type="submit">Entrar</button>
-        </form>
-        <hr class="separador">
-        <p class="suave" style="margin:0">¿Vives en Las Torres y no tienes cuenta?<br>
-            <a th:href="@{/registro}">Solicita tu cuenta de residente</a></p>
-    </div>
+            <form th:action="@{/login}" method="post">
+                <div class="campo">
+                    <label for="username">Usuario</label>
+                    <div class="con-icono"><svg th:replace="~{fragmentos :: icono('user')}"></svg>
+                        <input id="username" name="username" type="text" autocomplete="username" required autofocus>
+                    </div>
+                </div>
+                <div class="campo">
+                    <label for="password">Contraseña</label>
+                    <!-- js/formularios.js le agrega el ojito para ver la contraseña -->
+                    <div class="con-icono"><svg th:replace="~{fragmentos :: icono('lock')}"></svg>
+                        <input id="password" name="password" type="password" autocomplete="current-password" required>
+                    </div>
+                </div>
+                <button class="boton" type="submit"><svg th:replace="~{fragmentos :: icono('login-2')}"></svg>Entrar</button>
+            </form>
+            <hr class="separador">
+            <p class="suave login-registro">¿Vives en el condominio y no tienes cuenta?<br>
+                <a th:href="@{/registro}">Solicita tu cuenta de residente</a></p>
+        </div>
+    </section>
 </main>
 </body>
 </html>

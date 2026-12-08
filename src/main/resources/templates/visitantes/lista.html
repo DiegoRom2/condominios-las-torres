@@ -8,11 +8,11 @@
         <h1>Visitantes registrados</h1>
     </div>
     <div class="botones-pagina">
-        <a class="boton" th:href="@{/visitantes/nuevo}">Nuevo visitante</a>
+        <a class="boton" th:href="@{/visitantes/nuevo}"><svg th:replace="~{fragmentos :: icono('plus')}"></svg>Nuevo visitante</a>
         <!-- Se exporta con el mismo orden y los mismos filtros que tiene la tabla -->
         <div class="acciones">
-            <a class="boton boton-secundario" th:href="@{/api/v1/reportes/visitantes/pdf} + ${consulta.query}">Exportar PDF</a>
-            <a class="boton boton-secundario" th:href="@{/api/v1/reportes/visitantes/excel} + ${consulta.query}">Exportar Excel</a>
+            <a class="boton boton-secundario" th:href="@{/api/v1/reportes/visitantes/pdf} + ${consulta.query}"><svg th:replace="~{fragmentos :: icono('file-type-pdf')}"></svg>Exportar PDF</a>
+            <a class="boton boton-secundario" th:href="@{/api/v1/reportes/visitantes/excel} + ${consulta.query}"><svg th:replace="~{fragmentos :: icono('file-spreadsheet')}"></svg>Exportar Excel</a>
         </div>
     </div>
     <div th:replace="~{fragmentos :: avisos}"></div>

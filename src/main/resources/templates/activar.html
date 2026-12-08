@@ -6,12 +6,14 @@
     <!-- La URL lleva el token: que no se mande a otros sitios en el encabezado Referer -->
     <meta name="referrer" content="no-referrer">
     <title>Activar cuenta · Las Torres</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
     <link rel="stylesheet" th:href="@{/css/estilos.css}">
 </head>
 <body>
 <main class="centrado">
     <div class="caja-login tarjeta">
-        <h1>Las Torres</h1>
+        <a th:replace="~{fragmentos :: logoClaro}"></a>
+        <h1>Activa tu cuenta</h1>
         <p class="suave">Activación de tu cuenta de residente</p>
 
         <div class="aviso aviso-error" th:if="${error}" th:text="${error}"></div>

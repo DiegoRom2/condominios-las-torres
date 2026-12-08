@@ -4,6 +4,7 @@
 <body>
 <main class="centrado">
     <div class="tarjeta" style="text-align:center; max-width:460px">
+        <a th:replace="~{fragmentos :: logoClaro}"></a>
         <p class="codigo-error" th:text="${status}">404</p>
         <h1 th:if="${status == 403}">No tienes permiso para ver esta página</h1>
         <h1 th:if="${status == 404}">No encontramos lo que buscas</h1>

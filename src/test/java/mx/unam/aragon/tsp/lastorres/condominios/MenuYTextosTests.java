@@ -64,7 +64,7 @@ class MenuYTextosTests {
     void elMenuDelAdminAgrupaResidentesTorresYSolicitudesDeCuenta() throws Exception {
         String html = get("/visitantes", "admin:admin-test").body();
         assertTrue(html.contains("class=\"desplegable\""));
-        assertTrue(html.contains(">Torres</a>"));
+        assertTrue(html.contains("Torres</span></a>"));
         assertTrue(html.contains("Solicitudes de cuenta"));
         assertFalse(html.contains("href=\"/bitacora\">Bitácora"), "la bitácora ya no va en el menú");
 

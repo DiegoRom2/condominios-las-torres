@@ -1,5 +1,23 @@
 /* Estilos de Condominios Las Torres */
+
+/* Letra de los títulos: Poppins, guardada en el proyecto (static/fonts, licencia OFL) para no depender de internet */
+@font-face {
+  font-family: "Poppins";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/poppins-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Poppins";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fonts/poppins-latin-600-normal.woff2") format("woff2");
+}
+
 :root {
+  --letra-titulos: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --fondo: #f3f5f8;
   --tarjeta: #ffffff;
   --texto: #1c2733;
@@ -45,13 +63,16 @@ a { color: var(--primario); }
   text-decoration: none;
   letter-spacing: .3px;
 }
-.marca span { color: #f2c27a; }
+.marca:hover { opacity: .92; }
 .menu { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-left: -12px; }
 .menu a {
   color: #e3ecf5;
   text-decoration: none;
   padding: 6px 12px;
   border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
 }
 .menu a:hover { background: var(--primario-oscuro); color: #fff; }
 .sesion { display: flex; align-items: center; gap: 12px; font-size: .9rem; }
@@ -95,7 +116,10 @@ h2 { font-size: 1.15rem; margin: 0 0 12px; }
 
 /* ---------- Botones ---------- */
 .boton {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   border: 1px solid transparent;
   border-radius: 8px;
   padding: 8px 16px;
@@ -351,14 +375,14 @@ input[type="file"] { padding: 7px; background: var(--fondo); }
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 7px;
   padding: 6px 12px;
   border-radius: 6px;
   color: #e3ecf5;
   user-select: none;
 }
 .desplegable > summary::-webkit-details-marker { display: none; }
-.desplegable > summary::after { content: "▾"; margin-left: 6px; font-size: .8em; }
+.desplegable > summary > .icono:last-child { width: .95em; height: .95em; margin-left: 2px; }
 .desplegable > summary:hover, .desplegable[open] > summary { background: var(--primario-oscuro); color: #fff; }
 .desplegable-panel {
   position: absolute;
@@ -374,6 +398,9 @@ input[type="file"] { padding: 7px; background: var(--fondo); }
   box-shadow: 0 10px 28px rgba(15, 30, 45, .18);
 }
 .menu .desplegable-panel a { display: flex; align-items: center; justify-content: space-between; color: var(--texto); padding: 8px 12px; }
+.menu .desplegable-panel a > span:first-child { display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; }
+.desplegable-panel { min-width: 260px; }
+.menu .desplegable-panel .icono { color: var(--primario); }
 .menu .desplegable-panel a:hover { background: var(--fondo); color: var(--primario); }
 .menu .desplegable-panel a.actual { background: #dce8f4; color: var(--primario); font-weight: 600; }
 
@@ -401,3 +428,89 @@ input[type="file"] { padding: 7px; background: var(--fondo); }
   .dato .numero { font-size: 1.6rem; }
 }
 td .boton-chico { white-space: nowrap; }
+
+/* ---------- Identidad: letra de títulos, logo e íconos ---------- */
+h1, h2, .ventana h2, .dato .numero, .logo-nombre { font-family: var(--letra-titulos); font-weight: 600; }
+h1 { letter-spacing: -.2px; }
+
+/* Íconos de img/iconos.svg: toman el color y el tamaño del texto */
+.icono { width: 1.15em; height: 1.15em; flex: none; vertical-align: -.2em; }
+
+.logo { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; }
+.logo-torres { width: 26px; height: 26px; flex: none; }
+.logo-nombre { font-size: 1.2rem; color: #fff; letter-spacing: .2px; line-height: 1; }
+.logo-nombre span { color: #f2c27a; }
+/* Sobre fondo claro (registro, activar, error): cuadro azul con las torres y el nombre en azul */
+.logo-claro { display: flex; justify-content: center; width: fit-content; margin: 0 auto 18px; }
+.logo-claro .logo-torres { width: 38px; height: 38px; }
+.logo-claro .logo-nombre { color: var(--primario); font-size: 1.35rem; }
+.logo-claro .logo-nombre span { color: var(--acento); }
+
+/* Campo con ícono a la izquierda y, si es contraseña, el ojito a la derecha (js/formularios.js) */
+.con-icono, .con-ojo { position: relative; }
+.con-icono > .icono { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--texto-suave); pointer-events: none; }
+.con-icono > input { padding-left: 40px; }
+.con-ojo > input { padding-right: 46px; }
+.ver-contrasena {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  padding: 7px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: var(--texto-suave);
+  cursor: pointer;
+  font-size: 1.05rem;
+}
+.ver-contrasena:hover { color: var(--primario); background: var(--fondo); }
+
+/* ---------- Login: marca a la izquierda y formulario a la derecha ---------- */
+.login { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.login-marca {
+  background: var(--primario);
+  color: #fff;
+  padding: 56px clamp(28px, 6vw, 80px) 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+}
+.login-marca .logo-torres { width: 52px; height: 52px; }
+.login-marca .logo-nombre { font-size: 2.1rem; }
+.login-lema { margin: 14px 0 44px; color: #dbe6f2; font-size: 1.05rem; }
+.login-ventajas { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; max-width: 400px; }
+.login-ventajas li { display: flex; align-items: flex-start; gap: 14px; color: #dbe6f2; font-size: .93rem; }
+.login-ventajas strong { display: block; color: #fff; font-family: var(--letra-titulos); font-weight: 600; font-size: 1rem; }
+.login-icono {
+  width: 42px;
+  height: 42px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--primario-oscuro);
+  color: #f2c27a;
+  font-size: 1.3rem;
+}
+.login-pie { margin: 0; color: #9fb6cf; font-size: .85rem; }
+.login-formulario { display: flex; align-items: center; justify-content: center; padding: 32px 20px; }
+.login .caja-login { max-width: 400px; padding: 28px; }
+.login .caja-login h1 { text-align: left; margin-bottom: 2px; }
+.login .caja-login > .suave { text-align: left; margin: 0 0 20px; }
+.login .caja-login > .login-registro { text-align: center; margin: 0; }
+
+@media (max-width: 800px) {
+  /* En celular: la marca arriba, más chica, y el formulario encima de ella */
+  .login { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .login-marca { padding: 36px 20px 64px; align-items: center; text-align: center; }
+  .login-marca .logo-torres { width: 44px; height: 44px; }
+  .login-marca .logo-nombre { font-size: 1.8rem; }
+  .login-lema { margin: 10px 0 0; }
+  .login-ventajas, .login-pie { display: none; }
+  .login-formulario { align-items: flex-start; margin-top: -40px; padding: 0 16px 32px; }
+  .login .caja-login { padding: 22px; }
+}

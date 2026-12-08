@@ -8,9 +8,9 @@
         <h1>Bitácora de accesos</h1>
         <div class="acciones">
             <!-- Se exporta con el mismo orden y los mismos filtros que tiene la tabla -->
-            <a class="boton" th:href="@{/api/v1/reportes/bitacora/pdf} + ${consulta.query}">Exportar PDF</a>
-            <a class="boton boton-secundario" th:href="@{/api/v1/reportes/bitacora/excel} + ${consulta.query}">Exportar Excel</a>
-            <a class="boton boton-secundario" th:href="@{/caseta}">Volver a la caseta</a>
+            <a class="boton" th:href="@{/api/v1/reportes/bitacora/pdf} + ${consulta.query}"><svg th:replace="~{fragmentos :: icono('file-type-pdf')}"></svg>Exportar PDF</a>
+            <a class="boton boton-secundario" th:href="@{/api/v1/reportes/bitacora/excel} + ${consulta.query}"><svg th:replace="~{fragmentos :: icono('file-spreadsheet')}"></svg>Exportar Excel</a>
+            <a class="boton boton-secundario" th:href="@{/caseta}"><svg th:replace="~{fragmentos :: icono('arrow-left')}"></svg>Volver a la caseta</a>
         </div>
     </div>
     <div th:replace="~{fragmentos :: avisos}"></div>

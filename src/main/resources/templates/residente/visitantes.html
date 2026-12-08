@@ -9,8 +9,8 @@
     </div>
     <!-- "Mis pases QR" no va aquí porque ya está en el menú de arriba -->
     <div class="botones-pagina">
-        <a class="boton" th:href="@{/mis-visitantes/nuevo}">Registrar visitante</a>
-        <a class="boton boton-secundario" th:href="@{/mis-visitas}">Historial de visitas</a>
+        <a class="boton" th:href="@{/mis-visitantes/nuevo}"><svg th:replace="~{fragmentos :: icono('user-plus')}"></svg>Registrar visitante</a>
+        <a class="boton boton-secundario" th:href="@{/mis-visitas}"><svg th:replace="~{fragmentos :: icono('history')}"></svg>Historial de visitas</a>
     </div>
     <div th:replace="~{fragmentos :: avisos}"></div>
     <p class="suave">Las personas de esta lista pueden entrar al condominio: el guardia las busca en la caseta una vez
@@ -32,7 +32,7 @@
                     <td th:text="${#strings.isEmpty(v.placas)} ? '—' : ${v.placas}"></td>
                     <td>
                         <div class="acciones">
-                            <a class="boton boton-chico" th:href="@{/mis-visitantes/{id}/pase(id=${v.id})}">Generar Pase QR</a>
+                            <a class="boton boton-chico" th:href="@{/mis-visitantes/{id}/pase(id=${v.id})}"><svg th:replace="~{fragmentos :: icono('qrcode')}"></svg>Generar Pase QR</a>
                             <a class="boton boton-chico boton-secundario" th:href="@{/mis-visitantes/{id}/editar(id=${v.id})}">Editar</a>
                             <form th:action="@{/mis-visitantes/{id}/borrar(id=${v.id})}" method="post"
                                   data-confirmar="¿Quitar a este visitante? Ya no podrá entrar al condominio."

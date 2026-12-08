@@ -6,7 +6,7 @@
 <main class="contenedor">
     <div class="encabezado">
         <h1>Caseta de vigilancia</h1>
-        <a class="boton boton-secundario" th:href="@{/bitacora}">Ver bitácora</a>
+        <a class="boton boton-secundario" th:href="@{/bitacora}"><svg th:replace="~{fragmentos :: icono('list-details')}"></svg>Ver bitácora</a>
     </div>
     <div th:replace="~{fragmentos :: avisos}"></div>
 
@@ -54,7 +54,7 @@
                     <p class="error-campo" th:errors="*{motivo}"></p>
                 </div>
             </div>
-            <button class="boton" type="submit">Autorizar entrada</button>
+            <button class="boton" type="submit"><svg th:replace="~{fragmentos :: icono('login-2')}"></svg>Autorizar entrada</button>
         </form>
     </section>
 
@@ -76,7 +76,7 @@
                         <form th:action="@{/caseta/{id}/salida(id=${a.id})}" method="post"
                               th:data-confirmar="${'¿Estás seguro de querer autorizar la salida de ' + a.visitante + '?'}"
                               data-titulo-confirmar="Autorizar salida" data-boton-confirmar="Autorizar">
-                            <button class="boton boton-chico" type="submit">Autorizar salida</button>
+                            <button class="boton boton-chico" type="submit"><svg th:replace="~{fragmentos :: icono('logout-2')}"></svg>Autorizar salida</button>
                         </form>
                     </td>
                 </tr>
