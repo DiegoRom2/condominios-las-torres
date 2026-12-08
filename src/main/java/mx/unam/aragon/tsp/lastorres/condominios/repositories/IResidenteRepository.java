@@ -21,4 +21,7 @@ public interface IResidenteRepository extends JpaRepository<ResidenteEntity, Int
 
     /** ¿La vivienda tiene residentes activos? */
     boolean existsByVivienda_IdAndActivoTrue(Integer viviendaId);
+
+    /** Residentes activos de una vivienda sin contar a uno (0 = contarlos a todos). Para el máximo por vivienda. */
+    long countByVivienda_IdAndActivoTrueAndIdNot(Integer viviendaId, Integer residenteId);
 }

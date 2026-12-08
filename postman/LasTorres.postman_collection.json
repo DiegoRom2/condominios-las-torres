@@ -59,6 +59,10 @@
     {
       "key": "accesoId",
       "value": ""
+    },
+    {
+      "key": "residente2Id",
+      "value": ""
     }
   ],
   "item": [
@@ -679,6 +683,94 @@
                   "pm.test('Responde 201 Creado', () => pm.response.to.have.status(201));",
                   "pm.test('Regresa el id creado', () => pm.expect(pm.response.json().id).to.be.above(0));",
                   "pm.collectionVariables.set('residenteId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Segundo residente en la misma vivienda",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/residentes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "residentes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Segundo\",\n  \"apellidoPaterno\": \"Postman\",\n  \"apellidoMaterno\": \"Prueba\",\n  \"correo\": \"postman2-{{sufijo}}@ejemplo.com\",\n  \"telefono\": \"5512345678\",\n  \"viviendaId\": {{viviendaId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201 Creado (caben 2 por vivienda)', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('residente2Id', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tercer residente en la misma vivienda",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/residentes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "residentes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Tercer\",\n  \"apellidoPaterno\": \"Postman\",\n  \"apellidoMaterno\": \"Prueba\",\n  \"correo\": \"postman3-{{sufijo}}@ejemplo.com\",\n  \"telefono\": \"5512345678\",\n  \"viviendaId\": {{viviendaId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 409 Regla de negocio', () => pm.response.to.have.status(409));",
+                  "pm.test('Explica el máximo por vivienda', () => pm.expect(pm.response.json().mensaje).to.include('máximo de 2 residentes'));"
                 ]
               }
             }
@@ -1931,6 +2023,36 @@
                 "v1",
                 "residentes",
                 "{{residenteId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Borrar el segundo residente",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/residentes/{{residente2Id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "residentes",
+                "{{residente2Id}}"
               ]
             }
           },

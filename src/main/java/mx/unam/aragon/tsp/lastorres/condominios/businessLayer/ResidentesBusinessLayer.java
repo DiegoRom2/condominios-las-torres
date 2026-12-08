@@ -81,6 +81,7 @@ public class ResidentesBusinessLayer {
         ViviendaEntity vivienda = viviendasBusinessLayer.obtenerEntidad(dtoIn.getViviendaId());
         String correo = dtoIn.getCorreo().trim().toLowerCase();
         validarCorreoUnico(correo, 0);
+        viviendasBusinessLayer.validarCupo(vivienda, 0);
 
         ResidenteEntity entity = residenteRepository.save(new ResidenteEntity(
                 dtoIn.getNombre().trim(),
@@ -99,6 +100,8 @@ public class ResidentesBusinessLayer {
         ViviendaEntity vivienda = viviendasBusinessLayer.obtenerEntidad(dtoIn.getViviendaId());
         String correo = dtoIn.getCorreo().trim().toLowerCase();
         validarCorreoUnico(correo, id);
+        // Si se cambia de vivienda, la nueva debe tener cupo (el propio residente no cuenta)
+        viviendasBusinessLayer.validarCupo(vivienda, id);
 
         entity.setNombre(dtoIn.getNombre().trim());
         entity.setApellidoPaterno(dtoIn.getApellidoPaterno().trim());

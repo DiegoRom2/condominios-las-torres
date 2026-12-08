@@ -1,6 +1,7 @@
 package mx.unam.aragon.tsp.lastorres.condominios.webController;
 
 import java.util.List;
+import java.util.Set;
 import java.util.Map;
 
 import org.springframework.stereotype.Controller;
@@ -46,6 +47,12 @@ public class ResidenteWebController {
     @ModelAttribute("viviendas")
     public List<ViviendaDto> viviendas() {
         return viviendasBusinessLayer.obtenerTodas();
+    }
+
+    /** Viviendas que ya tienen el máximo de residentes: en el selector salen como "(completa)". */
+    @ModelAttribute("viviendasCompletas")
+    public Set<Integer> viviendasCompletas() {
+        return viviendasBusinessLayer.idsCompletas();
     }
 
     /** Los parámetros de la URL traen el orden y los filtros que se eligieron con las flechitas de cada columna. */

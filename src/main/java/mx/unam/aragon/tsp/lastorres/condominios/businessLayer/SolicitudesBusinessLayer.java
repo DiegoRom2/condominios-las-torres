@@ -93,11 +93,18 @@ public class SolicitudesBusinessLayer {
         if (solicitudRepository.existsByCorreoIgnoreCaseAndEstado(correo, SolicitudRegistroEntity.PENDIENTE)) {
             throw new ReglaNegocioException("Ya hay una solicitud en revisión con ese correo");
         }
-        residenteRepository.findFirstByCorreoIgnoreCaseAndActivoTrue(correo).ifPresent(residente -> {
-            if (usuarioRepository.existsByResidente_IdAndActivoTrue(residente.getId())) {
-                throw new ReglaNegocioException("Ya existe una cuenta para ese correo; inicia sesión con ella");
-            }
-        });
+        ResidenteEntity yaRegistrado = residenteRepository.findFirstByCorreoIgnoreCaseAndActivoTrue(correo).orElse(null);
+        if (yaRegistrado != null && usuarioRepository.existsByResidente_IdAndActivoTrue(yaRegistrado.getId())) {
+            throw new ReglaNegocioException("Ya existe una cuenta para ese correo; inicia sesión con ella");
+        }
+        // Máximo de residentes por vivienda: se avisa desde la solicitud, sin esperar a que la revisen.
+        // Si la administración ya lo había registrado en esa vivienda, ya cuenta y no ocupa otro lugar.
+        boolean yaViveAhi = yaRegistrado != null && yaRegistrado.getVivienda().getId().equals(vivienda.getId());
+        if (!yaViveAhi && !viviendasBusinessLayer.tieneCupo(vivienda.getId(), 0)) {
+            throw new ReglaNegocioException("La vivienda " + Mappers.etiqueta(vivienda) + " ya tiene el máximo de "
+                    + viviendasBusinessLayer.getMaximoResidentes()
+                    + " residentes. Si crees que es un error, comunícate con la administración.");
+        }
 
         String tipo = validarComprobante(datosArchivo);
         ArchivoEntity archivo = archivoRepository.save(new ArchivoEntity(
@@ -200,6 +207,8 @@ public class SolicitudesBusinessLayer {
             if (!solicitud.getVivienda().isActivo()) {
                 throw new ReglaNegocioException("La vivienda de esta solicitud ya no existe; recházala");
             }
+            // Pudo llenarse mientras la solicitud esperaba revisión
+            viviendasBusinessLayer.validarCupo(solicitud.getVivienda(), 0);
             residente = residenteRepository.save(new ResidenteEntity(
                     solicitud.getNombre(), solicitud.getApellidoPaterno(), solicitud.getApellidoMaterno(),
                     solicitud.getCorreo(),

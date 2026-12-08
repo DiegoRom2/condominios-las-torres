@@ -17,6 +17,9 @@ import mx.unam.aragon.tsp.lastorres.condominios.repositories.IViviendaRepository
 import mx.unam.aragon.tsp.lastorres.condominios.helpers.Consulta;
 import mx.unam.aragon.tsp.lastorres.condominios.helpers.Resultado;
 import mx.unam.aragon.tsp.lastorres.condominios.helpers.Tabla;
+import java.util.Set;
+import java.util.stream.Collectors;
+import org.springframework.beans.factory.annotation.Value;
 
 /**
  * Reglas de negocio de las viviendas (departamentos) de Las Torres.
@@ -27,9 +30,45 @@ public class ViviendasBusinessLayer {
     private final IViviendaRepository viviendaRepository;
     private final IResidenteRepository residenteRepository;
 
-    public ViviendasBusinessLayer(IViviendaRepository viviendaRepository, IResidenteRepository residenteRepository) {
+    /** Máximo de residentes por vivienda (condominio.maximo-residentes-por-vivienda en application.properties). */
+    private final int maximoResidentes;
+
+    public ViviendasBusinessLayer(IViviendaRepository viviendaRepository, IResidenteRepository residenteRepository,
+            @Value("${condominio.maximo-residentes-por-vivienda:2}") int maximoResidentes) {
         this.viviendaRepository = viviendaRepository;
         this.residenteRepository = residenteRepository;
+        this.maximoResidentes = maximoResidentes;
+    }
+
+    // ------------------------------------------------------------------ máximo de residentes por vivienda
+
+    public int getMaximoResidentes() {
+        return maximoResidentes;
+    }
+
+    /**
+     * Regla: una vivienda no puede tener más de {@code maximoResidentes} residentes.
+     *
+     * @param residenteQueSeQueda id del residente que se está editando (no cuenta contra el cupo), o 0 si es nuevo
+     */
+    public void validarCupo(ViviendaEntity vivienda, int residenteQueSeQueda) {
+        if (!tieneCupo(vivienda.getId(), residenteQueSeQueda)) {
+            throw new ReglaNegocioException("La vivienda " + Mappers.etiqueta(vivienda) + " ya tiene el máximo de "
+                    + maximoResidentes + " residentes");
+        }
+    }
+
+    public boolean tieneCupo(int viviendaId, int residenteQueSeQueda) {
+        return residenteRepository.countByVivienda_IdAndActivoTrueAndIdNot(viviendaId, residenteQueSeQueda)
+                < maximoResidentes;
+    }
+
+    /** Ids de las viviendas que ya llegaron al máximo, para marcarlas "(completa)" en los selectores. */
+    public Set<Integer> idsCompletas() {
+        return viviendaRepository.findByActivoTrueOrderByIdAsc().stream()
+                .map(ViviendaEntity::getId)
+                .filter(id -> !tieneCupo(id, 0))
+                .collect(Collectors.toSet());
     }
 
     public List<ViviendaDto> obtenerTodas() {

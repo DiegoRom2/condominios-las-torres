@@ -51,6 +51,8 @@ import mx.unam.aragon.tsp.lastorres.condominios.repositories.IViviendaRepository
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {
                 "spring.datasource.url=jdbc:h2:mem:activacion_test;DB_CLOSE_DELAY=-1",
+                // Estas pruebas aprueban muchas solicitudes en la misma vivienda; el máximo se prueba en LimiteResidentesTests
+                "condominio.maximo-residentes-por-vivienda=100",
                 "ADMIN_PASSWORD=admin-test",
                 "GUARDIA_PASSWORD=guardia-test"
         })

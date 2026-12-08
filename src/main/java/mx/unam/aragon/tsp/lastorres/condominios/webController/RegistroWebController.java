@@ -2,6 +2,7 @@ package mx.unam.aragon.tsp.lastorres.condominios.webController;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -41,6 +42,12 @@ public class RegistroWebController {
     @ModelAttribute("viviendas")
     public List<ViviendaDto> viviendas() {
         return viviendasBusinessLayer.obtenerTodas();
+    }
+
+    /** Viviendas que ya tienen el máximo de residentes: en el selector salen como "(completa)". */
+    @ModelAttribute("viviendasCompletas")
+    public Set<Integer> viviendasCompletas() {
+        return viviendasBusinessLayer.idsCompletas();
     }
 
     @GetMapping

@@ -27,6 +27,7 @@ API REST en **Java 21 + Spring Boot** para controlar quién entra y sale del con
 - No puede haber dos viviendas con la misma torre y número.
 - No se borra una vivienda con residentes, ni un residente con visitantes registrados.
 - Dos residentes no pueden compartir correo.
+- **Máximo 2 residentes por vivienda.** Se revisa cuando la administración crea un residente o lo cambia de vivienda, cuando alguien solicita su cuenta (si la vivienda está llena se le avisa de inmediato) y al aprobar la solicitud. En los formularios, las viviendas llenas salen como "(completa)". El número se cambia en `application.properties` (`condominio.maximo-residentes-por-vivienda`).
 - Solo un residente existente puede registrar visitantes.
 - Un visitante no puede entrar dos veces sin haber salido, ni registrar dos salidas del mismo acceso.
 - Solo se puede **anular la última salida** de un visitante, y solo si no ha vuelto a entrar y sigue registrado; al anularla, el visitante vuelve a aparecer dentro.
@@ -213,11 +214,13 @@ Usan una base de datos H2 en memoria, así que no tocan Neon ni hace falta confi
 | `BitacoraTests` | La bitácora guarda torre, número y piso por separado; solo se anula la última salida y el visitante vuelve a aparecer dentro |
 | `TablaTests` | Ordenar en español (sin importar acentos), número interior como número, filtros combinados, torre exacta, piso y fecha inválidos, teléfono con o sin +52 |
 | `FiltrosTablasTests` | Las cuatro tablas con flechitas, la ventana "Ingresa un dato válido", "Sin resultados" y los reportes con filtros |
+| `LimiteResidentesTests` | Máximo 2 residentes por vivienda: al crear, al cambiar de vivienda, al solicitar la cuenta y al aprobarla |
+| `CorreosYRegistroTests` | Los correos se ven bien en cualquier bandeja (botón y párrafos) y la contraseña del registro va de 8 a 12 caracteres |
 | `MenuYTextosTests` | La caseta como inicio (con contadores), el menú de cada rol y el teléfono con lada |
 
 ### Pruebas con Postman
 
-La colección tiene 51 peticiones con pruebas automáticas: seguridad (sin usuario, contraseña incorrecta, guardia sin permiso), CRUD de viviendas, residentes y visitantes, reglas de negocio de la caseta (incluido anular una salida) y descarga de reportes, también con filtros.
+La colección tiene 54 peticiones con pruebas automáticas: seguridad (sin usuario, contraseña incorrecta, guardia sin permiso), CRUD de viviendas, residentes y visitantes, reglas de negocio de la caseta (incluido anular una salida) y descarga de reportes, también con filtros.
 
 1. En Postman: **Import** → elige el archivo de la colección.
 2. En la pestaña **Variables** de la colección, escribe en **Current value** la contraseña de `admin` (`contrasena`) y la de `guardia` (`contrasenaGuardia`). No las pongas en *Initial value*, porque esa columna se guarda en el archivo.

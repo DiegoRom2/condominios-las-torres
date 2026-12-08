@@ -42,7 +42,10 @@
                 <label for="viviendaId">Vivienda</label>
                 <select id="viviendaId" th:field="*{viviendaId}">
                     <option value="">Selecciona una vivienda…</option>
-                    <option th:each="v : ${viviendas}" th:value="${v.id}" th:text="${v.etiqueta}"></option>
+                    <!-- La vivienda actual del residente que se edita siempre se puede elegir -->
+                    <option th:each="v : ${viviendas}" th:value="${v.id}"
+                            th:with="completa=${viviendasCompletas.contains(v.id) and v.id != residente.viviendaId}"
+                            th:disabled="${completa}" th:text="${v.etiqueta} + (${completa} ? ' (completa)' : '')"></option>
                 </select>
                 <p class="error-campo" th:errors="*{viviendaId}"></p>
             </div>
