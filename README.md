@@ -171,6 +171,201 @@ src/main/java/mx/unam/aragon/tsp/lastorres/condominios
                        Tabla/Consulta/Resultado (ordenar y filtrar las tablas), Nombres y Telefonos
 ```
 
+## Diagramas
+
+GitHub dibuja estos diagramas directamente (están escritos en [Mermaid](https://mermaid.js.org)).
+
+### 1. Arquitectura
+
+Quién usa el sistema y por qué capas pasa cada petición. Es la misma aplicación en Render y en Docker local; en local, la base es un PostgreSQL dentro de Docker en lugar de Neon.
+
+```mermaid
+flowchart LR
+    subgraph Usuarios
+        R["Residente<br/>(celular o PC)"]
+        G["Guardia<br/>(caseta)"]
+        A["Administrador"]
+        V["Visita<br/>(su celular, sin cuenta)"]
+        P["Postman y k6<br/>(API REST)"]
+    end
+
+    subgraph App["Spring Boot en Render (contenedor Docker)"]
+        direction TB
+        SEC["seguridad<br/>Spring Security: sesión y roles"]
+        WEB["webController<br/>páginas con Thymeleaf"]
+        API["controllers<br/>API REST /api/v1"]
+        BL["businessLayer<br/>reglas de negocio"]
+        HLP["helpers<br/>tablas, QR, códigos de 30 s, archivos"]
+        SRV["services<br/>correos, avisos y reportes PDF/Excel"]
+        REP["repositories<br/>Spring Data JPA"]
+        SEC --> WEB
+        SEC --> API
+        WEB --> BL
+        API --> BL
+        BL --> HLP
+        BL --> SRV
+        BL --> REP
+    end
+
+    DB[("PostgreSQL<br/>en Neon")]
+    BREVO["Brevo<br/>API de correo"]
+
+    R -->|HTTPS| SEC
+    G -->|HTTPS| SEC
+    A -->|HTTPS| SEC
+    V -->|HTTPS| SEC
+    P -->|HTTP Basic| SEC
+    REP -->|JDBC| DB
+    SRV -->|HTTPS| BREVO
+    BREVO -.->|correo| R
+```
+
+### 2. Modelo de datos
+
+Las tablas que crea Hibernate y cómo se relacionan (solo las columnas principales).
+
+```mermaid
+erDiagram
+    VIVIENDAS ||--o{ RESIDENTES : "viven ahí (máximo 2 activos)"
+    VIVIENDAS ||--o{ SOLICITUDES_REGISTRO : "piden vivir ahí"
+    RESIDENTES |o--o| USUARIOS : "su cuenta (rol RESIDENTE)"
+    RESIDENTES ||--o{ VISITANTES : "registra"
+    VISITANTES ||--o{ ACCESOS : "entradas y salidas"
+    VISITANTES ||--o{ PASES : "pases QR"
+    SOLICITUDES_REGISTRO ||..|| ARCHIVOS : "comprobante de domicilio"
+    USUARIOS |o..o| ARCHIVOS : "foto de perfil"
+    USUARIOS ||--o{ TOKENS_ACTIVACION : "enlace para activar la cuenta"
+
+    VIVIENDAS {
+        int id PK
+        string torre "una letra, A a Z"
+        string numero "máximo 3 cifras"
+        int piso "1 a 9"
+        boolean activo
+    }
+    RESIDENTES {
+        int id PK
+        string nombre
+        string apellido_paterno
+        string apellido_materno
+        string correo
+        string telefono
+        int vivienda_id FK
+        boolean activo
+    }
+    USUARIOS {
+        int id PK
+        string usuario
+        string contrasena "BCrypt"
+        string rol "ADMIN, GUARDIA o RESIDENTE"
+        int residente_id FK
+        int foto_id FK
+        boolean correo_verificado
+        boolean avisos_llegada
+    }
+    TOKENS_ACTIVACION {
+        int id PK
+        int usuario_id FK
+        string hash "SHA-256 del enlace"
+        datetime expira
+        datetime fecha_uso
+    }
+    SOLICITUDES_REGISTRO {
+        int id PK
+        string nombre
+        string usuario
+        string contrasena "BCrypt"
+        int vivienda_id FK
+        int comprobante_id FK
+        string estado "PENDIENTE, APROBADA o RECHAZADA"
+        datetime fecha_solicitud
+        datetime fecha_revision
+        string revisado_por
+        string motivo_rechazo
+    }
+    VISITANTES {
+        int id PK
+        string nombre
+        string apellido_paterno
+        string apellido_materno
+        string placas
+        int residente_id FK
+        boolean activo
+    }
+    ACCESOS {
+        int id PK
+        int visitante_id FK
+        string nombre_visitante "copia al entrar"
+        string torre "copia al entrar"
+        string numero "copia al entrar"
+        int piso "copia al entrar"
+        string motivo
+        datetime fecha_entrada
+        datetime fecha_salida "vacía si sigue dentro"
+    }
+    PASES {
+        int id PK
+        int visitante_id FK
+        string codigo_hash "SHA-256 del enlace"
+        date fecha "día en que sirve"
+        string dispositivo_hash "primer dispositivo que lo abrió"
+        datetime fecha_uso
+        datetime fecha_cancelacion
+        string motivo_cancelacion
+        string cancelado_por "RESIDENTE, GUARDIA o ADMIN"
+    }
+    ARCHIVOS {
+        int id PK
+        string nombre
+        string tipo "PDF, PNG o JPG"
+        int tamano
+        bytea datos "el archivo"
+        datetime fecha_subida
+    }
+```
+
+- En `ACCESOS` se copian el nombre y la vivienda al momento de entrar, para que la bitácora no cambie si después se editan esos datos.
+- Los archivos se guardan en la base (tabla `ARCHIVOS`), no en disco, porque el disco de Render se borra en cada despliegue.
+
+### 3. Pase QR: de que se genera a que la visita entra
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor R as Residente
+    participant S as Servidor (Spring Boot)
+    actor V as Visita (su celular)
+    actor G as Guardia (caseta)
+    participant B as Brevo (correo)
+
+    R->>S: Generar pase QR para su visita y el día
+    S->>S: Revisa que no tenga otro pase sin usar ese día<br/>y guarda solo el hash del enlace
+    S-->>R: Enlace secreto (se muestra una sola vez)
+    R->>V: Le comparte el enlace (WhatsApp, correo…)
+    V->>S: Abre el enlace y toca «Abrir mi pase»
+    S->>S: Liga el pase a ese dispositivo (cookie)
+    loop Cada 30 segundos
+        S-->>V: QR nuevo con /caseta/pase?p=id&t=código<br/>código = HMAC-SHA256(clave secreta, id e intervalo)
+    end
+    G->>S: Escanea el QR con la cámara de la caseta
+    S->>S: ¿El código es del intervalo actual o del anterior?<br/>¿El pase es de hoy y no se ha usado?
+    S-->>G: Visitante, vivienda y estado del pase
+    alt El guardia autoriza la entrada
+        G->>S: Autorizar entrada
+        S->>S: Registra el acceso y marca el pase como Usado
+        S->>B: Aviso de llegada (en segundo plano)
+        B-->>R: Correo «Llegó tu visita»
+        S-->>V: Al pedir el siguiente QR, su página muestra «Ya entraste»
+    else El guardia rechaza el pase
+        G->>S: Rechazar con un motivo
+        S->>S: Cancela el pase (cancelado_por = GUARDIA)
+        S->>B: Aviso de pase rechazado
+        B-->>R: Correo con el motivo
+    end
+```
+
+Si la visita llega sin celular, el guardia la autoriza a mano desde la caseta; si tenía un pase para hoy, ese pase también queda como Usado.
+
 ## ¿Cómo se echa a andar?
 
 Requisitos: **JDK 21** y una base de datos PostgreSQL (el proyecto usa [Neon](https://neon.tech)).
