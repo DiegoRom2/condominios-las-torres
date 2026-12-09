@@ -89,7 +89,9 @@ class FiltrosTablasTests {
                 viviendasBusinessLayer.buscar(Consulta.de(Map.of("numero", "abc"))).invalidos());
         assertEquals(List.of("No hay ningún número interior con «999»."),
                 viviendasBusinessLayer.buscar(Consulta.de(Map.of("numero", "999"))).invalidos());
-        assertEquals(List.of("No hay viviendas en el piso 49."),
+        assertEquals(List.of("No hay viviendas en el piso 9."),
+                viviendasBusinessLayer.buscar(Consulta.de(Map.of("piso", "9"))).invalidos());
+        assertEquals(List.of("El piso es un número del 1 al 9."),
                 viviendasBusinessLayer.buscar(Consulta.de(Map.of("piso", "49"))).invalidos());
         // Torre A y piso 2 existen por separado, pero juntos no: eso es "Sin resultados", no dato inválido
         var combinados = viviendasBusinessLayer.buscar(Consulta.de(Map.of("torre", "A", "piso", "2")));

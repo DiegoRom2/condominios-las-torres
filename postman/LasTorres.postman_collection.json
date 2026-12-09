@@ -468,7 +468,7 @@
           ]
         },
         {
-          "name": "Crear vivienda con torre de dos letras y número de 4 cifras",
+          "name": "Crear vivienda con torre de dos letras, número de 4 cifras y piso 10",
           "request": {
             "method": "POST",
             "header": [
@@ -490,7 +490,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"torre\": \"AB\",\n  \"numero\": \"1010\",\n  \"piso\": 1\n}",
+              "raw": "{\n  \"torre\": \"AB\",\n  \"numero\": \"1010\",\n  \"piso\": 10\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -506,7 +506,8 @@
                 "exec": [
                   "pm.test('Responde 400 Datos inválidos', () => pm.response.to.have.status(400));",
                   "pm.test('La torre es una sola letra', () => pm.expect(pm.response.json().detalles.join(' ')).to.include('una sola letra'));",
-                  "pm.test('El número lleva máximo 3 cifras', () => pm.expect(pm.response.json().detalles.join(' ')).to.include('máximo 3'));"
+                  "pm.test('El número lleva máximo 3 cifras', () => pm.expect(pm.response.json().detalles.join(' ')).to.include('máximo 3'));",
+                  "pm.test('El piso es del 1 al 9', () => pm.expect(pm.response.json().detalles.join(' ')).to.include('del 1 al 9'));"
                 ]
               }
             }

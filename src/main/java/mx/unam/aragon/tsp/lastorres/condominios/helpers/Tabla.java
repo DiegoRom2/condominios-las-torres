@@ -270,8 +270,8 @@ public final class Tabla<T> {
     }
 
     private static String validarPiso(String dato, IntPredicate existe) {
-        if (!dato.trim().matches("-?\\d{1,3}")) {
-            return "El piso debe ser un número, por ejemplo 2.";
+        if (!dato.trim().matches("[1-9]")) {
+            return "El piso es un número del 1 al 9.";
         }
         int piso = Integer.parseInt(dato.trim());
         return existe.test(piso) ? null : "No hay viviendas en el piso " + piso + ".";

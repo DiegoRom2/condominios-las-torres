@@ -3,6 +3,7 @@ package mx.unam.aragon.tsp.lastorres.condominios.dtos;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -28,7 +29,9 @@ public class ViviendaDtoIn {
     @Pattern(regexp = "\\s*(\\d{1,3}\\s*)?", message = "El número de departamento lleva solo números, máximo 3")
     private String numero;
 
-    @Min(value = 0, message = "El piso no puede ser negativo")
-    @Max(value = 50, message = "El piso no puede ser mayor a 50")
-    private int piso;
+    /** Un solo número, del 1 al 9. */
+    @NotNull(message = "El piso es obligatorio")
+    @Min(value = 1, message = "El piso es un número del 1 al 9")
+    @Max(value = 9, message = "El piso es un número del 1 al 9")
+    private Integer piso;
 }

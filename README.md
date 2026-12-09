@@ -32,7 +32,7 @@ API REST en **Java 21 + Spring Boot** para controlar quién entra y sale del con
 ### Reglas de negocio
 
 - No puede haber dos viviendas con la misma torre y número.
-- La torre es **una sola letra** de la A a la Z (se guarda en mayúscula) y el número interior lleva **solo números, máximo 3** (7, 12 o 101). Se revisa en el formulario y en la API.
+- La torre es **una sola letra** de la A a la Z (se guarda en mayúscula), el número interior lleva **solo números, máximo 3** (7, 12 o 101) y el piso es **un solo número del 1 al 9**. Se revisa en el formulario, en la API y en los filtros de las tablas.
 - No se borra una vivienda con residentes, ni un residente con visitantes registrados.
 - Dos residentes no pueden compartir correo.
 - **Máximo 2 residentes por vivienda.** Se revisa cuando la administración crea un residente o lo cambia de vivienda, cuando alguien solicita su cuenta (si la vivienda está llena se le avisa de inmediato) y al aprobar la solicitud. En los formularios, las viviendas llenas salen como "(completa)". El número se cambia en `application.properties` (`condominio.maximo-residentes-por-vivienda`).
@@ -50,6 +50,8 @@ API REST en **Java 21 + Spring Boot** para controlar quién entra y sale del con
 - Solo se avisa la llegada de visitas a residentes con cuenta activada y avisos encendidos.
 - Si se borra a un residente, su cuenta deja de funcionar.
 - Un pase QR sirve **solo el día elegido** (hoy o hasta 30 días después) y **una sola vez**. Deja de servir si el residente lo cancela, si la caseta lo rechaza o si el residente quita al visitante de su lista.
+- **Un pase a la vez:** un visitante no puede tener dos pases sin usar para el mismo día. Cuando el primero se usa (o se cancela), ya se puede generar otro, por ejemplo si la visita vuelve en la tarde.
+- Si el guardia autoriza **a mano** la entrada de alguien que tiene un pase QR para hoy, ese pase queda como **usado**: así no puede volver a entrar con él después de salir. En la caseta, esas visitas salen marcadas con "(tiene pase QR para hoy)" y, al elegirlas, aparece un aviso para que escaneen el QR.
 - El enlace del pase se queda guardado en el **primer dispositivo que lo abre**; en otro dispositivo no se abre (el residente puede usar **"Liberar pase QR"** si la visita cambia de dispositivo).
 - El QR cambia cada 30 segundos: una captura de pantalla de más de un minuto ya no sirve.
 
@@ -217,10 +219,11 @@ Usan una base de datos H2 en memoria, así que no tocan Neon ni hace falta confi
 | `FotoPerfilTests` | La foto se guarda como JPEG de 256x256 y sin GPS, con límites de 8 MB y 40 MP. Solo PNG/JPG; la anterior se borra; permisos (dueño/ADMIN/GUARDIA sí, otro residente 404); caché de 5 min |
 | `ImagenesTests` | Recorte y reescalado, orientación EXIF (en ambos órdenes de bytes), borrado de metadatos y rechazo de imágenes gigantes o dañadas |
 | `ReporteControllerTests` | Reportes PDF y Excel, y sus permisos |
-| `PasesTests` | Pases QR: un solo uso, solo el día elegido, QR que cambia, primer dispositivo, cancelar, liberar y rechazar en la caseta; quién lo rechazó o canceló y por qué, filtros de Mis pases QR (estado, motivo, días futuros) y que nadie vea pases ajenos |
+| `PasesTests` | Pases QR: un solo uso, solo el día elegido, un pase sin usar por visitante y día, la entrada a mano gasta el pase de hoy, QR que cambia, primer dispositivo, cancelar, liberar y rechazar en la caseta; quién lo rechazó o canceló y por qué, filtros de Mis pases QR (estado, motivo, días futuros) y que nadie vea pases ajenos |
 | `ApellidosTests` | Nombre, apellido paterno y apellido materno por separado; el materno es opcional |
 | `BitacoraTests` | La bitácora guarda torre, número y piso por separado; solo se anula la última salida y el visitante vuelve a aparecer dentro |
 | `TablaTests` | Ordenar en español (sin importar acentos), número interior como número, filtros combinados, torre de una letra que exista, número de máximo 3 cifras, piso y fecha inválidos, teléfono con o sin +52 |
+| `ViviendaReglasTests` | Torre de una letra, número interior de máximo 3 cifras y piso del 1 al 9 (formulario y API) |
 | `FiltrosNuevosTests` | Casillas "Solo sin ...", lista de opciones, rango de horas (incluye toda la hora de "Hasta", cruza la medianoche, por defecto es hoy), ordenar por hora con todo y día, días futuros y dos tablas en la misma página sin mezclar sus filtros |
 | `FiltrosTablasTests` | Todas las tablas con flechitas y el grupo Vivienda, la ventana "Ingresa un dato válido", "Sin resultados", el rango de horas en la bitácora, Solicitudes desde Residentes y los reportes con filtros |
 | `LimiteResidentesTests` | Máximo 2 residentes por vivienda: al crear, al cambiar de vivienda, al solicitar la cuenta y al aprobarla |
@@ -229,7 +232,7 @@ Usan una base de datos H2 en memoria, así que no tocan Neon ni hace falta confi
 
 ### Pruebas con Postman
 
-La colección tiene 55 peticiones con pruebas automáticas: seguridad (sin usuario, contraseña incorrecta, guardia sin permiso), CRUD de viviendas (incluida la torre de una letra y el número de máximo 3 cifras), residentes y visitantes, reglas de negocio de la caseta (incluido anular una salida) y descarga de reportes, también con filtros.
+La colección tiene 55 peticiones con pruebas automáticas: seguridad (sin usuario, contraseña incorrecta, guardia sin permiso), CRUD de viviendas (incluidos la torre de una letra, el número de máximo 3 cifras y el piso del 1 al 9), residentes y visitantes, reglas de negocio de la caseta (incluido anular una salida) y descarga de reportes, también con filtros.
 
 1. En Postman: **Import** → elige el archivo de la colección.
 2. En la pestaña **Variables** de la colección, escribe en **Current value** la contraseña de `admin` (`contrasena`) y la de `guardia` (`contrasenaGuardia`). No las pongas en *Initial value*, porque esa columna se guarda en el archivo.

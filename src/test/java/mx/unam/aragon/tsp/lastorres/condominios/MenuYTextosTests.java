@@ -85,6 +85,7 @@ class MenuYTextosTests {
         assertEquals(10, registro.split("class=\"obligatorio\"", -1).length - 1);
         // El apellido materno sigue diciendo "(opcional)" y no lleva asterisco
         assertTrue(registro.contains("Apellido materno <span class=\"suave\">(opcional)</span></label>"));
+        assertTrue(registro.contains("Mínimo 8 caracteres. Máximo 12."));
         for (String ruta : List.of("/residentes/nuevo", "/visitantes/nuevo", "/viviendas/nueva")) {
             String html = get(ruta, "admin:admin-test").body();
             assertTrue(html.contains("Campo obligatorio") && html.contains("class=\"obligatorio\""), ruta);

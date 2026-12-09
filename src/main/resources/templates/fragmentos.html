@@ -140,11 +140,11 @@
                 <label th:if="${!temporal and tipo != 'lista'}">
                     <span th:text="${tipo == 'numero'} ? 'Número interior' : ${titulo}">Valor</span>
                     <input type="text" th:name="${consulta.nombre(clave)}" th:value="${consulta.get(clave)}"
-                           th:maxlength="${tipo == 'torre'} ? 1 : (${tipo == 'numero' or tipo == 'numeroSolo'} ? 3)"
-                           th:data-solo="${tipo == 'torre'} ? 'letra' : (${tipo == 'numero' or tipo == 'numeroSolo'} ? 'numero3')"
+                           th:maxlength="${tipo == 'torre' or tipo == 'piso'} ? 1 : (${tipo == 'numero' or tipo == 'numeroSolo'} ? 3)"
+                           th:data-solo="${tipo == 'torre'} ? 'letra' : (${tipo == 'numero' or tipo == 'numeroSolo'} ? 'numero3' : (${tipo == 'piso'} ? 'piso'))"
                            th:autocapitalize="${tipo == 'torre'} ? 'characters'"
                            th:inputmode="${numerica or tipo == 'telefono'} ? 'numeric'"
-                           th:placeholder="${tipo == 'torre'} ? 'Una letra, ej. A' : (${numerica} ? (${tipo == 'piso'} ? 'Ej. 2' : 'Hasta 3 números, ej. 101') : (${tipo == 'telefono'} ? 'Ej. 55 1122' : 'Contiene…'))">
+                           th:placeholder="${tipo == 'torre'} ? 'Una letra, ej. A' : (${numerica} ? (${tipo == 'piso'} ? 'Del 1 al 9' : 'Hasta 3 números, ej. 101') : (${tipo == 'telefono'} ? 'Ej. 55 1122' : 'Contiene…'))">
                 </label>
                 <label class="casilla" th:if="${casilla}">
                     <input type="checkbox" th:name="${consulta.nombre(extra)}" value="1" th:checked="${consulta.get(extra) != null}">
@@ -152,7 +152,7 @@
                 </label>
                 <label th:if="${tipo == 'numero'}">
                     <span>Piso</span>
-                    <input type="text" inputmode="numeric" th:name="${consulta.nombre('piso')}" th:value="${consulta.get('piso')}" placeholder="Ej. 2">
+                    <input type="text" inputmode="numeric" maxlength="1" data-solo="piso" th:name="${consulta.nombre('piso')}" th:value="${consulta.get('piso')}" placeholder="Del 1 al 9">
                 </label>
 
                 <label th:if="${esFecha}">

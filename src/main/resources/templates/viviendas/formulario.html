@@ -25,7 +25,8 @@
             </div>
             <div class="campo">
                 <label for="piso">Piso <span class="obligatorio" aria-hidden="true">*</span></label>
-                <input id="piso" type="number" th:field="*{piso}" min="0" max="50" required>
+                <input id="piso" type="text" th:field="*{piso}" maxlength="1" inputmode="numeric" data-solo="piso"
+                       autocomplete="off" placeholder="Del 1 al 9">
                 <p class="error-campo" th:errors="*{piso}"></p>
             </div>
             <div class="botones">

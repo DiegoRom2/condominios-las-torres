@@ -102,7 +102,10 @@ class TablaTests {
 
     @Test
     void pisoConLetrasYFechasImposiblesSonDatosInvalidos() {
-        assertFalse(aplicar(Map.of("piso", "dos")).invalidos().isEmpty());
+        // El piso es un solo número del 1 al 9
+        for (String piso : List.of("dos", "0", "10", "-1", "2a")) {
+            assertEquals(List.of("El piso es un número del 1 al 9."), aplicar(Map.of("piso", piso)).invalidos(), piso);
+        }
         assertEquals(List.of("La fecha no es válida."), aplicar(Map.of("entrada", "2026-02-30")).invalidos());
         String manana = AYER.toLocalDate().plusDays(2).toString();
         assertTrue(aplicar(Map.of("entrada", manana)).invalidos().get(0).contains("todavía no llega"));
