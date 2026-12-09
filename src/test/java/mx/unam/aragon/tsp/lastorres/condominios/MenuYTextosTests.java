@@ -10,6 +10,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -54,22 +55,40 @@ class MenuYTextosTests {
         assertTrue(html.contains("Autorizar entrada"));
         // En la salida el guardia también decide (revisa antes de levantar la plumilla)
         assertTrue(html.contains("Autorizar salida") || html.contains("No hay visitantes dentro"));
-        assertTrue(html.contains("Caseta (Inicio)"));
+        assertTrue(html.contains("Caseta</a>"));
+        assertFalse(html.contains("(Inicio)"), "el menú dice solo \"Caseta\"");
         assertTrue(html.contains("Ver bitácora"));
         assertFalse(html.contains("href=\"/visitantes\""), "el guardia no ve Visitantes en el menú");
         assertFalse(html.contains("Solicitudes de cuenta"));
     }
 
     @Test
-    void elMenuDelAdminAgrupaResidentesTorresYSolicitudesDeCuenta() throws Exception {
+    void elMenuDelAdminAgrupaResidentesYTorres() throws Exception {
         String html = get("/visitantes", "admin:admin-test").body();
         assertTrue(html.contains("class=\"desplegable\""));
+        assertTrue(html.contains("Residentes</span>"));
         assertTrue(html.contains("Torres</span></a>"));
-        assertTrue(html.contains("Solicitudes de cuenta"));
+        // Solicitudes de cuenta ya no va en el menú: es un botón en Residentes, y de ahí se regresa con "Volver a Residentes"
+        assertFalse(html.contains("Solicitudes de cuenta"));
+        assertTrue(get("/solicitudes", "admin:admin-test").body().contains("Volver a Residentes"));
         assertFalse(html.contains("href=\"/bitacora\">Bitácora"), "la bitácora ya no va en el menú");
 
         String torres = get("/viviendas", "admin:admin-test").body();
         assertTrue(torres.contains("<h1>Torres</h1>"));
+    }
+
+    @Test
+    void losFormulariosMarcanConAsteriscoLosCamposObligatorios() throws Exception {
+        String registro = get("/registro", null).body(); // página pública, sin sesión
+        assertTrue(registro.contains("Campo obligatorio"));
+        // 9 campos obligatorios más el de la nota
+        assertEquals(10, registro.split("class=\"obligatorio\"", -1).length - 1);
+        // El apellido materno sigue diciendo "(opcional)" y no lleva asterisco
+        assertTrue(registro.contains("Apellido materno <span class=\"suave\">(opcional)</span></label>"));
+        for (String ruta : List.of("/residentes/nuevo", "/visitantes/nuevo", "/viviendas/nueva")) {
+            String html = get(ruta, "admin:admin-test").body();
+            assertTrue(html.contains("Campo obligatorio") && html.contains("class=\"obligatorio\""), ruta);
+        }
     }
 
     @Test
@@ -79,11 +98,12 @@ class MenuYTextosTests {
         assertEquals(null, Telefonos.conLada(null));
     }
 
+    /** usuario = "nombre:contraseña", o null para entrar sin sesión. */
     private HttpResponse<String> get(String ruta, String usuario) throws Exception {
-        String basic = Base64.getEncoder().encodeToString(usuario.getBytes(StandardCharsets.UTF_8));
-        return HttpClient.newHttpClient().send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + ruta))
-                .header("Authorization", "Basic " + basic)
-                .GET()
-                .build(), HttpResponse.BodyHandlers.ofString());
+        HttpRequest.Builder peticion = HttpRequest.newBuilder(URI.create("http://localhost:" + port + ruta)).GET();
+        if (usuario != null) {
+            peticion.header("Authorization", "Basic " + Base64.getEncoder().encodeToString(usuario.getBytes(StandardCharsets.UTF_8)));
+        }
+        return HttpClient.newHttpClient().send(peticion.build(), HttpResponse.BodyHandlers.ofString());
     }
 }

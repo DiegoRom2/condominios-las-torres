@@ -9,20 +9,22 @@
 
     <section class="tarjeta formulario">
         <form th:action="@{${accion}}" th:object="${vivienda}" method="post">
+            <!-- Los campos con * son obligatorios -->
+            <p class="nota-obligatorio"><span class="obligatorio" aria-hidden="true">*</span> Campo obligatorio</p>
             <div class="campo">
-                <label for="torre">Torre</label>
+                <label for="torre">Torre <span class="obligatorio" aria-hidden="true">*</span></label>
                 <input id="torre" type="text" th:field="*{torre}" maxlength="1" data-solo="letra" autocapitalize="characters"
                        autocomplete="off" placeholder="Una letra, ej. A">
                 <p class="error-campo" th:errors="*{torre}"></p>
             </div>
             <div class="campo">
-                <label for="numero">Número de departamento</label>
+                <label for="numero">Número de departamento <span class="obligatorio" aria-hidden="true">*</span></label>
                 <input id="numero" type="text" th:field="*{numero}" maxlength="3" inputmode="numeric" data-solo="numero3"
                        autocomplete="off" placeholder="Hasta 3 números, ej. 101">
                 <p class="error-campo" th:errors="*{numero}"></p>
             </div>
             <div class="campo">
-                <label for="piso">Piso</label>
+                <label for="piso">Piso <span class="obligatorio" aria-hidden="true">*</span></label>
                 <input id="piso" type="number" th:field="*{piso}" min="0" max="50" required>
                 <p class="error-campo" th:errors="*{piso}"></p>
             </div>

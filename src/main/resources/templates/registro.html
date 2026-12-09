@@ -11,14 +11,16 @@
         <div class="aviso aviso-error" th:if="${error}" th:text="${error}"></div>
 
         <form th:action="@{/registro}" th:object="${registro}" method="post" enctype="multipart/form-data">
+            <!-- Los campos con * son obligatorios -->
+            <p class="nota-obligatorio"><span class="obligatorio" aria-hidden="true">*</span> Campo obligatorio</p>
             <div class="fila">
                 <div class="campo">
-                    <label for="nombre">Nombre</label>
+                    <label for="nombre">Nombre <span class="obligatorio" aria-hidden="true">*</span></label>
                     <input id="nombre" type="text" th:field="*{nombre}" maxlength="60">
                     <p class="error-campo" th:errors="*{nombre}"></p>
                 </div>
                 <div class="campo">
-                    <label for="apellidoPaterno">Apellido paterno</label>
+                    <label for="apellidoPaterno">Apellido paterno <span class="obligatorio" aria-hidden="true">*</span></label>
                     <input id="apellidoPaterno" type="text" th:field="*{apellidoPaterno}" maxlength="40">
                     <p class="error-campo" th:errors="*{apellidoPaterno}"></p>
                 </div>
@@ -30,12 +32,12 @@
             </div>
             <div class="fila">
                 <div class="campo">
-                    <label for="correo">Correo</label>
+                    <label for="correo">Correo <span class="obligatorio" aria-hidden="true">*</span></label>
                     <input id="correo" type="email" th:field="*{correo}" maxlength="120" placeholder="nombre@ejemplo.com">
                     <p class="error-campo" th:errors="*{correo}"></p>
                 </div>
                 <div class="campo">
-                    <label for="telefono">Teléfono (10 dígitos)</label>
+                    <label for="telefono">Teléfono (10 dígitos) <span class="obligatorio" aria-hidden="true">*</span></label>
                     <!-- La lada +52 va fija; en la base se guardan solo los 10 dígitos -->
                     <div class="campo-lada">
                         <span class="lada">+52</span>
@@ -45,7 +47,7 @@
                 </div>
             </div>
             <div class="campo">
-                <label for="viviendaId">Vivienda donde vives</label>
+                <label for="viviendaId">Vivienda donde vives <span class="obligatorio" aria-hidden="true">*</span></label>
                 <select id="viviendaId" th:field="*{viviendaId}">
                     <option value="">Selecciona tu vivienda…</option>
                     <option th:each="v : ${viviendas}" th:value="${v.id}"
@@ -58,20 +60,20 @@
             <hr class="separador">
 
             <div class="campo">
-                <label for="usuario">Usuario para iniciar sesión</label>
+                <label for="usuario">Usuario para iniciar sesión <span class="obligatorio" aria-hidden="true">*</span></label>
                 <input id="usuario" type="text" th:field="*{usuario}" maxlength="40" autocomplete="username"
                        placeholder="Ej. laura.hernandez">
                 <p class="error-campo" th:errors="*{usuario}"></p>
             </div>
             <div class="fila">
                 <div class="campo">
-                    <label for="contrasena">Contraseña</label>
+                    <label for="contrasena">Contraseña <span class="obligatorio" aria-hidden="true">*</span></label>
                     <!-- Las contraseñas nunca se vuelven a mostrar en la página -->
                     <input id="contrasena" name="contrasena" type="password" maxlength="12" autocomplete="new-password">
                     <p class="error-campo" th:errors="*{contrasena}"></p>
                 </div>
                 <div class="campo">
-                    <label for="confirmarContrasena">Confirma la contraseña</label>
+                    <label for="confirmarContrasena">Confirma la contraseña <span class="obligatorio" aria-hidden="true">*</span></label>
                     <input id="confirmarContrasena" name="confirmarContrasena" type="password" maxlength="12"
                            autocomplete="new-password">
                     <p class="error-campo" th:errors="*{confirmarContrasena}"></p>
@@ -82,7 +84,7 @@
             <hr class="separador">
 
             <div class="campo">
-                <label for="comprobante">Comprobante de domicilio</label>
+                <label for="comprobante">Comprobante de domicilio <span class="obligatorio" aria-hidden="true">*</span></label>
                 <input id="comprobante" name="comprobante" type="file" required
                        accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
                 <p class="nota">Contrato de arrendamiento, escritura o recibo a tu nombre. PDF, JPG o PNG de hasta 2 MB.</p>

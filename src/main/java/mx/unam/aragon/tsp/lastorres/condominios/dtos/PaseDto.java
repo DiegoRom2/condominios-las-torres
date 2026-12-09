@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
  * @param fechaUso         cuándo se entró con él; null si no se ha usado
  * @param fechaCancelacion cuándo se rechazó o canceló; null si no aplica
  * @param puedeCancelar    si todavía se puede cancelar (no se ha usado, ni cancelado, ni vencido)
- * @param abierto          si la visita ya abrió el enlace (el pase quedó ligado a su celular)
+ * @param abierto          si la visita ya abrió el enlace (el pase quedó ligado a su dispositivo)
  */
 public record PaseDto(int id, String visitante, LocalDate fecha, String estado, String descripcion,
         String motivo, String canceladoPor, LocalDateTime fechaCreacion, LocalDateTime fechaUso,
@@ -25,11 +25,11 @@ public record PaseDto(int id, String visitante, LocalDate fecha, String estado, 
             java.util.List.of("Vigente", "Programado", "Usado", "Cancelado", "Rechazado", "Vencido");
 
     /** Opciones del filtro de la columna Enlace. */
-    public static final java.util.List<String> ENLACES = java.util.List.of("Abierto en un celular", "Sin abrir");
+    public static final java.util.List<String> ENLACES = java.util.List.of("Abierto en un dispositivo", "Sin abrir");
 
     /** Columna Enlace: si la visita ya lo abrió; "—" si el pase ya no está activo. */
     public String enlace() {
-        return !puedeCancelar ? "—" : (abierto ? "Abierto en un celular" : "Sin abrir");
+        return !puedeCancelar ? "—" : (abierto ? "Abierto en un dispositivo" : "Sin abrir");
     }
 
     /** Para pintar la pastilla del estado: verde si sirve, gris si ya se usó o venció, rojo si se canceló o rechazó. */

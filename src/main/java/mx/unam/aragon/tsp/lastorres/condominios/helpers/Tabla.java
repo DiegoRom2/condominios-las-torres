@@ -180,41 +180,34 @@ public final class Tabla<T> {
         List<String> invalidos = new ArrayList<>();
         List<T> resultado = new ArrayList<>(filas);
 
-        // Primero los rangos de horas: incluyen el día de su columna, que ya no se filtra aparte
-        Set<String> conRango = new HashSet<>();
-        horas.forEach((clave, valor) -> {
+        // Se recorren las columnas en su orden, para que los datos inválidos salgan en la ventana
+        // en el mismo orden que las columnas de la tabla
+        columnas.forEach((clave, columna) -> {
+            String error;
+            Predicate<T> queda;
             String desde = consulta.get(clave + DESDE);
             String hasta = consulta.get(clave + HASTA);
-            if (desde == null && hasta == null) {
-                return;
+            if (horas.containsKey(clave) && (desde != null || hasta != null)) {
+                // Rango de horas: incluye el día de su columna, que ya no se filtra aparte
+                error = validarRango(consulta.get(clave), desde, hasta, futuras.contains(clave));
+                Function<T, LocalDateTime> valor = horas.get(clave);
+                LocalDateTime[] ventana = error == null ? ventana(consulta.get(clave), desde, hasta) : null;
+                queda = fila -> valor.apply(fila) != null
+                        && !valor.apply(fila).isBefore(ventana[0]) && !valor.apply(fila).isAfter(ventana[1]);
+            } else {
+                String buscado = consulta.get(clave);
+                if (buscado == null || columna.filtro() == null) {
+                    return; // sin filtro en esta columna
+                }
+                error = columna.validar().apply(buscado);
+                queda = fila -> columna.filtro().test(fila, buscado);
             }
-            conRango.add(clave);
-            String error = validarRango(consulta.get(clave), desde, hasta, futuras.contains(clave));
-            if (error != null) {
-                invalidos.add(error);
-                resultado.clear();
-                return;
-            }
-            LocalDateTime[] ventana = ventana(consulta.get(clave), desde, hasta);
-            resultado.removeIf(fila -> valor.apply(fila) == null
-                    || valor.apply(fila).isBefore(ventana[0]) || valor.apply(fila).isAfter(ventana[1]));
-        });
-
-        consulta.filtros().forEach((clave, valor) -> {
-            if (conRango.contains(clave)) {
-                return;
-            }
-            Columna<T> columna = columnas.get(clave);
-            if (columna == null || columna.filtro() == null) {
-                return; // parámetro que no es de esta tabla: se ignora
-            }
-            String error = columna.validar().apply(valor);
             if (error != null) {
                 invalidos.add(error);
                 resultado.clear(); // un dato que no puede existir no tiene resultados
                 return;
             }
-            resultado.removeIf(fila -> !columna.filtro().test(fila, valor));
+            resultado.removeIf(queda.negate());
         });
 
         Columna<T> orden = consulta.getOrden() == null ? null : columnas.get(consulta.getOrden());

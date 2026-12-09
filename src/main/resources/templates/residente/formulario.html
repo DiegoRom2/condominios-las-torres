@@ -9,13 +9,15 @@
 
     <section class="tarjeta formulario">
         <form th:action="@{${accion}}" th:object="${visitante}" method="post">
+            <!-- Los campos con * son obligatorios -->
+            <p class="nota-obligatorio"><span class="obligatorio" aria-hidden="true">*</span> Campo obligatorio</p>
             <div class="campo">
-                <label for="nombre">Nombre</label>
+                <label for="nombre">Nombre <span class="obligatorio" aria-hidden="true">*</span></label>
                 <input id="nombre" type="text" th:field="*{nombre}" maxlength="60">
                 <p class="error-campo" th:errors="*{nombre}"></p>
             </div>
             <div class="campo">
-                <label for="apellidoPaterno">Apellido paterno</label>
+                <label for="apellidoPaterno">Apellido paterno <span class="obligatorio" aria-hidden="true">*</span></label>
                 <input id="apellidoPaterno" type="text" th:field="*{apellidoPaterno}" maxlength="40">
                 <p class="error-campo" th:errors="*{apellidoPaterno}"></p>
             </div>
@@ -25,7 +27,7 @@
                 <p class="error-campo" th:errors="*{apellidoMaterno}"></p>
             </div>
             <div class="campo">
-                <label for="placas">Placas del vehículo (opcional)</label>
+                <label for="placas">Placas del vehículo <span class="suave">(opcional)</span></label>
                 <input id="placas" type="text" th:field="*{placas}" maxlength="10" placeholder="Ej. ABC1234">
                 <p class="error-campo" th:errors="*{placas}"></p>
             </div>

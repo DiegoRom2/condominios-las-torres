@@ -48,8 +48,9 @@
 
 <!--
     Barra de navegación: "Las Torres" arriba y el menú abajo; el menú cambia según el rol.
-    - Administrador: Caseta (Inicio) · Visitantes · Viviendas ▾ (Residentes, Torres, Solicitudes de cuenta)
-    - Guardia: Caseta (Inicio); a la bitácora se llega con el botón "Ver bitácora"
+    - Administrador: Caseta (es su inicio) · Visitantes · Viviendas ▾ (Residentes y Torres; Solicitudes de cuenta
+      es un botón en Residentes)
+    - Guardia: Caseta (es su inicio); a la bitácora se llega con el botón "Ver bitácora"
     - Residente: Mis visitantes · Mis pases QR
 -->
 <header class="barra" th:fragment="barra">
@@ -71,7 +72,7 @@
     <!-- "ruta" es la página actual (WebAdvice.rutaActual), para resaltar en qué sección estás -->
     <nav class="menu" th:with="ruta=${rutaActual ?: ''}">
         <a th:unless="${esResidente}" th:href="@{/caseta}"
-           th:classappend="${ruta.startsWith('/caseta') or ruta.startsWith('/bitacora')} ? 'actual'"><svg th:replace="~{fragmentos :: icono('home')}"></svg>Caseta (Inicio)</a>
+           th:classappend="${ruta.startsWith('/caseta') or ruta.startsWith('/bitacora')} ? 'actual'"><svg th:replace="~{fragmentos :: icono('home')}"></svg>Caseta</a>
         <th:block th:if="${esAdmin}">
             <a th:href="@{/visitantes}" th:classappend="${ruta.startsWith('/visitantes')} ? 'actual'"><svg th:replace="~{fragmentos :: icono('users')}"></svg>Visitantes</a>
             <details class="desplegable"
@@ -80,7 +81,7 @@
                 <summary><svg th:replace="~{fragmentos :: icono('building')}"></svg>Viviendas<span class="insignia" th:if="${solicitudesPendientes > 0}"
                                         th:text="${solicitudesPendientes}">0</span><svg th:replace="~{fragmentos :: icono('chevron-down')}"></svg></summary>
                 <div class="desplegable-panel">
-                    <!-- Solicitudes de cuenta está dentro de Residentes (botón debajo de "Nuevo residente") -->
+                    <!--/* Solicitudes de cuenta está dentro de Residentes (botón debajo de "Nuevo residente") */-->
                     <a th:href="@{/residentes}" th:classappend="${ruta.startsWith('/residentes') or ruta.startsWith('/solicitudes')} ? 'actual'"><span><svg th:replace="~{fragmentos :: icono('users-group')}"></svg>Residentes</span><span
                             class="insignia" th:if="${solicitudesPendientes > 0}" th:text="${solicitudesPendientes}">0</span></a>
                     <a th:href="@{/viviendas}" th:classappend="${ruta.startsWith('/viviendas')} ? 'actual'"><span><svg th:replace="~{fragmentos :: icono('building-skyscraper')}"></svg>Torres</span></a>
@@ -218,8 +219,10 @@
             · <span th:text="${tabla.descripcion}"></span></span>
         <a class="boton boton-chico boton-secundario" th:href="${consulta.sinFiltros()}"><svg th:replace="~{fragmentos :: icono('filter-off')}"></svg>Quitar filtros</a>
     </div>
-    <div hidden data-ventana-aviso data-titulo="Ingresa un dato válido"
-         th:if="${!#lists.isEmpty(tabla.invalidos)}" th:text="${#strings.listJoin(tabla.invalidos, ' ')}"></div>
+    <!-- Un renglón por cada dato que no puede existir; ventanas.js lo muestra como lista -->
+    <div hidden data-ventana-aviso data-titulo="Ingresa un dato válido" th:if="${!#lists.isEmpty(tabla.invalidos)}">
+        <ul><li th:each="m : ${tabla.invalidos}" th:text="${m}">La torre es una sola letra.</li></ul>
+    </div>
 </th:block>
 
 <!-- Mensajes de éxito o error después de una acción -->

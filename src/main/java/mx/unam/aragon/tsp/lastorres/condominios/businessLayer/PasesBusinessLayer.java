@@ -68,7 +68,7 @@ public class PasesBusinessLayer {
     private static final int INTERVALOS_AL_DECIDIR = 20;
 
     private static final String QR_VENCIDO = "Este QR ya cambió o es una captura de pantalla. Pide a la visita que "
-            + "abra su pase en el celular y vuelve a escanear el QR que aparece en ese momento.";
+            + "abra su pase en su dispositivo y vuelve a escanear el QR que aparece en ese momento.";
 
     private final IPaseRepository paseRepository;
     private final VisitantesBusinessLayer visitantesBusinessLayer;
@@ -169,7 +169,7 @@ public class PasesBusinessLayer {
         }
         entity.setDispositivoHash(null);
         paseRepository.save(entity);
-        return new IdDto(paseId, "Listo: el enlace se puede abrir de nuevo, en el primer celular que lo abra");
+        return new IdDto(paseId, "Listo: el pase QR se puede abrir de nuevo, en el primer dispositivo que lo abra");
     }
 
     /** El enlace que el residente le manda a su visita. */
@@ -194,10 +194,10 @@ public class PasesBusinessLayer {
         String estado = estado(p, hoy());
         if (sigueActivo(estado)) {
             if (p.getDispositivoHash() == null) {
-                return paraVisitante(p, "SIN_ABRIR", "Tu pase todavía no está abierto en ningún celular.", false);
+                return paraVisitante(p, "SIN_ABRIR", "Tu pase todavía no está abierto en ningún dispositivo.", false);
             }
             if (dispositivo == null || !Tokens.hash(dispositivo).equals(p.getDispositivoHash())) {
-                return paraVisitante(p, "OTRO_CELULAR", "Este pase ya se abrió en otro celular o navegador. Ábrelo donde "
+                return paraVisitante(p, "OTRO_CELULAR", "Este pase ya se abrió en otro dispositivo o navegador. Ábrelo donde "
                         + "lo abriste la primera vez, o pide a quien te invitó que lo libere o te mande uno nuevo.", false);
             }
         }
@@ -218,7 +218,7 @@ public class PasesBusinessLayer {
             entity.setDispositivoHash(hash);
             paseRepository.save(entity);
         } else if (!entity.getDispositivoHash().equals(hash)) {
-            throw new ReglaNegocioException("Este pase ya se abrió en otro celular o navegador.");
+            throw new ReglaNegocioException("Este pase ya se abrió en otro dispositivo o navegador.");
         }
     }
 

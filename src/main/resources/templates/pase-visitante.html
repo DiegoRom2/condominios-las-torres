@@ -35,8 +35,8 @@
            th:classappend="${pase.estado == 'VIGENTE' or pase.estado == 'SIN_ABRIR' or pase.estado == 'PROGRAMADO'} ? '' : 'aviso aviso-error'"></p>
 
         <form th:if="${pase.estado == 'SIN_ABRIR'}" th:action="@{/pase/{c}/abrir(c=${codigo})}" method="post">
-            <p class="nota">Al abrirlo, el pase se queda guardado en <strong>este celular</strong>: no lo
-                reenvíes, porque en otro celular ya no se abrirá.</p>
+            <p class="nota">Al abrirlo, el pase se queda guardado en <strong>este dispositivo</strong>: no lo
+                reenvíes, porque en otro dispositivo ya no se abrirá.</p>
             <button class="boton" type="submit">Abrir mi pase</button>
         </form>
 

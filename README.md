@@ -20,11 +20,12 @@ API REST en **Java 21 + Spring Boot** para controlar quién entra y sale del con
   - **Torre**: una sola letra (A-Z; si se escribe en minúscula se pasa a mayúscula). **Número interior**: solo números, máximo 3.
   - **Hora**: rango "Desde – Hasta" de 00:00 a 23:00 del día elegido (por defecto, hoy; es el mismo día que el filtro de Fecha). "Hasta" incluye toda esa hora, y si es menor que "Desde" el rango llega a la madrugada del día siguiente (por ejemplo, de 22:00 a 02:59). Ordenar por hora toma en cuenta el día.
   - Casillas **"Solo sin apellido materno"** y **"Solo sin placas"**.
-  - Si se escribe un dato que no puede existir (una torre que no hay, un piso con letras, una fecha futura), sale la ventana **"Ingresa un dato válido"**.
+  - Si se escribe un dato que no puede existir (una torre que no hay, un piso con letras, una fecha futura), sale la ventana **"Ingresa un dato válido"** con la lista de los datos que hay que corregir, en el orden de las columnas.
 - **Exportar PDF** (rojo tenue) y **Exportar Excel** (verde tenue), de la bitácora y de los visitantes, respetan el orden y los filtros que tiene la tabla.
+- En los formularios (Solicitar cuenta, Nuevo residente, Registrar visitante y Nueva vivienda) los campos obligatorios llevan un **asterisco rojo** (\*), con la nota "\* Campo obligatorio"; los demás dicen "(opcional)".
 - Nombre, **apellido paterno** y **apellido materno** (opcional) se guardan por separado. El teléfono se escribe con la lada **+52** fija y se guardan solo los 10 dígitos.
 - Cuando entra un visitante, su residente recibe un **aviso por correo** (lo puede apagar en "Mi cuenta").
-- El residente puede generar un **pase con QR** para su visita: le manda un enlace, la visita lo abre en su celular y ahí aparece un **QR que cambia cada 30 segundos**; el guardia lo escanea y registra la entrada desde ahí.
+- El residente puede generar un **pase con QR** para su visita: le manda un enlace, la visita lo abre en su dispositivo (celular, tableta…) y ahí aparece un **QR que cambia cada 30 segundos**; el guardia lo escanea y registra la entrada desde ahí.
 - En **Mis pases QR** cada pase dice su estado (Vigente, Programado, Usado, Cancelado, Rechazado o Vencido) y, si no sirvió, el **motivo**. Con **Ver** se abre la página del pase: quién lo rechazó o canceló (guardia, admin o tú), cuándo y por qué.
 - Cualquier usuario puede subir su **foto de perfil** desde "Mi cuenta", con la cámara o la galería del celular.
 
@@ -49,7 +50,7 @@ API REST en **Java 21 + Spring Boot** para controlar quién entra y sale del con
 - Solo se avisa la llegada de visitas a residentes con cuenta activada y avisos encendidos.
 - Si se borra a un residente, su cuenta deja de funcionar.
 - Un pase QR sirve **solo el día elegido** (hoy o hasta 30 días después) y **una sola vez**. Deja de servir si el residente lo cancela, si la caseta lo rechaza o si el residente quita al visitante de su lista.
-- El enlace del pase se queda en el **primer celular que lo abre**; en otro celular no se abre (el residente puede "liberarlo" si la visita cambia de celular).
+- El enlace del pase se queda guardado en el **primer dispositivo que lo abre**; en otro dispositivo no se abre (el residente puede usar **"Liberar pase QR"** si la visita cambia de dispositivo).
 - El QR cambia cada 30 segundos: una captura de pantalla de más de un minuto ya no sirve.
 
 ## Usuarios y roles
@@ -58,8 +59,8 @@ El sistema pide iniciar sesión. Hay tres roles:
 
 | Rol | Usuario inicial | Qué puede hacer |
 |---|---|---|
-| Administrador | `admin` | Todo. Menú: **Caseta (Inicio)**, **Visitantes** y **Viviendas ▾** (Residentes y Torres). **Solicitudes de cuenta** es un botón en Residentes, debajo de "Nuevo residente"; el número de solicitudes pendientes sale en Viviendas, en Residentes y en ese botón. También Swagger |
-| Guardia | `guardia` | Menú: **Caseta (Inicio)**. Autorizar entradas y salidas, anular una salida y consultar la bitácora (botón "Ver bitácora") |
+| Administrador | `admin` | Todo. Menú: **Caseta** (su inicio), **Visitantes** y **Viviendas ▾** (Residentes y Torres). **Solicitudes de cuenta** es un botón en Residentes, debajo de "Nuevo residente"; el número de solicitudes pendientes sale en Viviendas, en Residentes y en ese botón. También Swagger |
+| Guardia | `guardia` | Menú: **Caseta** (su inicio). Autorizar entradas y salidas, anular una salida y consultar la bitácora (botón "Ver bitácora") |
 | Residente | (cada quien crea la suya en `/registro`) | Menú: **Mis visitantes** y **Mis pases QR**. Registrar a sus visitantes, generar pases QR, ver su historial de visitas y elegir si recibe avisos de llegada |
 
 Los tres roles tienen la pantalla **Mi cuenta** (`/mi-cuenta`, clic en tu nombre en la barra) para subir o quitar su foto de perfil.
@@ -123,7 +124,7 @@ Todo el texto que escribe un usuario (nombres, motivo, etc.) se escapa con `Corr
 
 1. En **Mis visitantes**, el residente da clic en **Generar Pase QR** junto a su visita y elige el día.
 2. El sistema genera un código al azar (`Tokens.generar()`, 256 bits) y le da al residente un **enlace**: `https://.../pase/CODIGO`. Lo **comparte** (WhatsApp, correo…) con el menú del celular (Web Share API) o lo copia.
-3. La visita abre el enlace y da clic en **Abrir mi pase**: el pase se queda ligado a **ese celular** con una cookie. Ahí aparece un **QR que cambia cada 30 segundos**; la página le pide el nuevo al servidor cada vez que se acaba el tiempo.
+3. La visita abre el enlace y da clic en **Abrir mi pase**: el pase se queda guardado en **ese dispositivo** con una cookie. Ahí aparece un **QR que cambia cada 30 segundos**; la página le pide el nuevo al servidor cada vez que se acaba el tiempo.
 4. En la caseta, el guardia escanea el QR con la cámara de su celular (con su sesión iniciada; si no la tiene, inicia sesión y regresa solo al pase). Ve el nombre de la visita, a quién visita y si el pase es válido.
 5. El guardia pide una identificación y:
    - **Autoriza la entrada**: se usa la misma lógica de la caseta (no puede entrar si ya está dentro y al residente le llega el aviso de llegada) y el pase queda **usado**. La página de la visita cambia sola a "Ya entraste".
@@ -137,15 +138,15 @@ código    = HMAC-SHA256(clave secreta, idPase + ":" + intervalo)   (12 caracter
 QR        = https://.../caseta/pase?p=ID&t=CÓDIGO
 ```
 
-- El código lo calcula siempre el **servidor**: la clave nunca sale de ahí y no depende de la hora del celular. La clave se toma de la variable de entorno `PASES_SECRETO` (opcional; si no está, se genera una al azar al arrancar).
+- El código lo calcula siempre el **servidor**: la clave nunca sale de ahí y no depende de la hora del dispositivo. La clave se toma de la variable de entorno `PASES_SECRETO` (opcional; si no está, se genera una al azar al arrancar).
 - Al **escanear** se acepta el código actual y el anterior (hasta 1 minuto). Al **registrar o rechazar**, el guardia tiene hasta 10 minutos, por si tarda revisando la identificación.
 
 Seguridad:
 
 - **Captura de pantalla:** deja de servir en menos de un minuto.
-- **Enlace reenviado:** en otro celular sale "ya se abrió en otro celular" y no se ve el QR.
+- **Enlace reenviado:** en otro dispositivo sale "ya se abrió en otro dispositivo" y no se ve el QR.
 - **Vista previa de WhatsApp:** WhatsApp abre los enlaces solo para armar la vista previa. Por eso abrir el pase es un botón (POST) y no basta con visitar el enlace (GET); si no, el pase se quedaría ligado al servidor de WhatsApp.
-- En la tabla `pases` solo se guarda el **hash SHA-256** del enlace y de la cookie del celular. Por eso el enlace se muestra **una sola vez**, al crearlo; si se pierde, se cancela el pase y se genera otro.
+- En la tabla `pases` solo se guarda el **hash SHA-256** del enlace y de la cookie del dispositivo. Por eso el enlace se muestra **una sola vez**, al crearlo; si se pierde, se cancela el pase y se genera otro.
 - Solo GUARDIA y ADMIN pueden abrir `/caseta/pase`; cualquier otra persona que escanee el QR llega al inicio de sesión.
 - Al registrar la entrada, el pase se bloquea en la base (`PESSIMISTIC_WRITE`): si dos guardias lo escanean a la vez, solo uno registra la entrada.
 - Un pase sirve una sola vez, y el guardia siempre revisa la identificación.
@@ -216,7 +217,7 @@ Usan una base de datos H2 en memoria, así que no tocan Neon ni hace falta confi
 | `FotoPerfilTests` | La foto se guarda como JPEG de 256x256 y sin GPS, con límites de 8 MB y 40 MP. Solo PNG/JPG; la anterior se borra; permisos (dueño/ADMIN/GUARDIA sí, otro residente 404); caché de 5 min |
 | `ImagenesTests` | Recorte y reescalado, orientación EXIF (en ambos órdenes de bytes), borrado de metadatos y rechazo de imágenes gigantes o dañadas |
 | `ReporteControllerTests` | Reportes PDF y Excel, y sus permisos |
-| `PasesTests` | Pases QR: un solo uso, solo el día elegido, QR que cambia, primer celular, cancelar, liberar y rechazar en la caseta; quién lo rechazó o canceló y por qué, filtros de Mis pases QR (estado, motivo, días futuros) y que nadie vea pases ajenos |
+| `PasesTests` | Pases QR: un solo uso, solo el día elegido, QR que cambia, primer dispositivo, cancelar, liberar y rechazar en la caseta; quién lo rechazó o canceló y por qué, filtros de Mis pases QR (estado, motivo, días futuros) y que nadie vea pases ajenos |
 | `ApellidosTests` | Nombre, apellido paterno y apellido materno por separado; el materno es opcional |
 | `BitacoraTests` | La bitácora guarda torre, número y piso por separado; solo se anula la última salida y el visitante vuelve a aparecer dentro |
 | `TablaTests` | Ordenar en español (sin importar acentos), número interior como número, filtros combinados, torre de una letra que exista, número de máximo 3 cifras, piso y fecha inválidos, teléfono con o sin +52 |
@@ -224,7 +225,7 @@ Usan una base de datos H2 en memoria, así que no tocan Neon ni hace falta confi
 | `FiltrosTablasTests` | Todas las tablas con flechitas y el grupo Vivienda, la ventana "Ingresa un dato válido", "Sin resultados", el rango de horas en la bitácora, Solicitudes desde Residentes y los reportes con filtros |
 | `LimiteResidentesTests` | Máximo 2 residentes por vivienda: al crear, al cambiar de vivienda, al solicitar la cuenta y al aprobarla |
 | `CorreosYRegistroTests` | Los correos se ven bien en cualquier bandeja (botón y párrafos) y la contraseña del registro va de 8 a 12 caracteres |
-| `MenuYTextosTests` | La caseta como inicio (con contadores), el menú de cada rol y el teléfono con lada |
+| `MenuYTextosTests` | La caseta como inicio (con contadores), el menú de cada rol, "Volver a Residentes" en Solicitudes, los asteriscos de los campos obligatorios y el teléfono con lada |
 
 ### Pruebas con Postman
 

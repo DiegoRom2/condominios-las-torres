@@ -26,8 +26,8 @@
             <button class="boton boton-secundario" type="button" id="copiar">Copiar enlace</button>
         </div>
         <div class="aviso aviso-info" style="margin-top:16px">
-            <strong>Mándaselo solo a tu visita y no lo abras tú:</strong> el pase se queda en el primer celular
-            que lo abre, y ahí aparece un QR que cambia cada 30 segundos. Por seguridad, este enlace no se vuelve
+            <strong>Mándaselo solo a tu visita y no lo abras tú:</strong> el pase se queda guardado en el primer
+            dispositivo que lo abre, y ahí aparece un QR que cambia cada 30 segundos. Por seguridad, este enlace no se vuelve
             a mostrar; si lo pierdes, cancela el pase y genera otro.
         </div>
     </section>
@@ -65,14 +65,14 @@
                     <td>
                         <div class="acciones" th:if="${p.puedeCancelar}">
                             <form th:if="${p.abierto}" th:action="@{/mis-pases/{id}/liberar(id=${p.id})}" method="post"
-                                  data-confirmar="¿Liberar el pase? Se podrá abrir en otro celular (el primero que lo abra)."
-                                  data-titulo-confirmar="Liberar pase" data-boton-confirmar="Liberar">
-                                <button class="boton boton-chico boton-secundario" type="submit">Liberar</button>
+                                  data-confirmar="¿Liberar el pase QR? Se podrá abrir en otro dispositivo (el primero que lo abra)."
+                                  data-titulo-confirmar="Liberar pase QR" data-boton-confirmar="Liberar pase QR">
+                                <button class="boton boton-chico boton-secundario" type="submit">Liberar pase QR</button>
                             </form>
                             <form th:action="@{/mis-pases/{id}/cancelar(id=${p.id})}" method="post"
-                                  data-confirmar="¿Cancelar este pase? Ya no servirá para entrar."
-                                  data-titulo-confirmar="Cancelar pase" data-boton-confirmar="Cancelar pase" data-peligro="true">
-                                <button class="boton boton-chico boton-peligro" type="submit">Cancelar</button>
+                                  data-confirmar="¿Cancelar este pase QR? Ya no servirá para entrar."
+                                  data-titulo-confirmar="Cancelar pase QR" data-boton-confirmar="Cancelar pase QR" data-peligro="true">
+                                <button class="boton boton-chico boton-peligro" type="submit">Cancelar pase QR</button>
                             </form>
                         </div>
                     </td>
@@ -88,7 +88,7 @@
         const enlace = /*[[${enlacePaseNuevo}]]*/ '';
         const texto = /*[[${'Tu pase para entrar al Condominio Las Torres el '
                 + #temporals.format(paseNuevo.fecha, 'dd/MM/yyyy')
-                + '. Ábrelo en tu celular y enseña el QR en la caseta junto con una identificación:'}]]*/ '';
+                + '. Ábrelo en el dispositivo que llevarás y enseña el QR en la caseta junto con una identificación:'}]]*/ '';
         // "Compartir" abre el menú del celular (WhatsApp, correo, etc.); en la computadora no existe
         const compartir = document.getElementById('compartir');
         if (navigator.share) {

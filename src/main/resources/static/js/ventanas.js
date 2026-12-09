@@ -6,7 +6,8 @@
  *   data-boton-confirmar cambia el texto del botón (por ejemplo "Autorizar" o "Anular")
  *   y data-peligro="true" lo pinta en rojo.
  * - Un elemento con data-ventana-aviso se muestra como ventana al cargar la página
- *   (por ejemplo "Ingresa un dato válido"); data-titulo le pone título.
+ *   (por ejemplo "Ingresa un dato válido"); data-titulo le pone título. Si trae una lista (<li>),
+ *   cada renglón sale con su viñeta.
  * - Los avisos verdes (.aviso-exito, por ejemplo "Cerraste sesión correctamente") se desvanecen
  *   solos a los 5 segundos. Los rojos y los azules se quedan, porque piden hacer algo.
  */
@@ -20,8 +21,19 @@
 
             const titulo = document.createElement('h2');
             titulo.textContent = opciones.titulo || 'Confirmar';
-            const mensaje = document.createElement('p');
-            mensaje.textContent = opciones.mensaje;
+            let mensaje;
+            if (opciones.lista) {
+                mensaje = document.createElement('ul');
+                mensaje.className = 'ventana-lista';
+                opciones.lista.forEach(function (texto) {
+                    const renglon = document.createElement('li');
+                    renglon.textContent = texto;
+                    mensaje.appendChild(renglon);
+                });
+            } else {
+                mensaje = document.createElement('p');
+                mensaje.textContent = opciones.mensaje;
+            }
 
             const botones = document.createElement('div');
             botones.className = 'botones';
@@ -87,7 +99,13 @@
 
     document.addEventListener('DOMContentLoaded', function () {
         document.querySelectorAll('[data-ventana-aviso]').forEach(function (aviso) {
-            abrir({ titulo: aviso.dataset.titulo || 'Aviso', mensaje: aviso.textContent.trim(), soloAceptar: true });
+            const renglones = Array.from(aviso.querySelectorAll('li')).map(function (li) { return li.textContent.trim(); });
+            abrir({
+                titulo: aviso.dataset.titulo || 'Aviso',
+                mensaje: aviso.textContent.trim(),
+                lista: renglones.length ? renglones : null,
+                soloAceptar: true
+            });
         });
         document.querySelectorAll('.aviso-exito').forEach(function (aviso) {
             setTimeout(function () { desvanecer(aviso); }, SEGUNDOS_AVISO_VERDE * 1000);

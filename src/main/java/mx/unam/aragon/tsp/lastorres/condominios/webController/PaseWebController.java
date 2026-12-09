@@ -93,7 +93,7 @@ public class PaseWebController {
     public String cancelarPase(@PathVariable int id, Authentication autenticacion, RedirectAttributes redirect) {
         try {
             pasesBusinessLayer.cancelar(id, sesionActual.residenteId(autenticacion));
-            redirect.addFlashAttribute("mensaje", "Pase cancelado: ya no sirve para entrar");
+            redirect.addFlashAttribute("mensaje", "Pase QR cancelado: ya no sirve para entrar");
         } catch (ReglaNegocioException e) {
             redirect.addFlashAttribute("error", e.getMessage());
         }

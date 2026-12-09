@@ -9,13 +9,15 @@
 
     <section class="tarjeta formulario">
         <form th:action="@{${accion}}" th:object="${residente}" method="post">
+            <!-- Los campos con * son obligatorios -->
+            <p class="nota-obligatorio"><span class="obligatorio" aria-hidden="true">*</span> Campo obligatorio</p>
             <div class="campo">
-                <label for="nombre">Nombre</label>
+                <label for="nombre">Nombre <span class="obligatorio" aria-hidden="true">*</span></label>
                 <input id="nombre" type="text" th:field="*{nombre}" maxlength="60">
                 <p class="error-campo" th:errors="*{nombre}"></p>
             </div>
             <div class="campo">
-                <label for="apellidoPaterno">Apellido paterno</label>
+                <label for="apellidoPaterno">Apellido paterno <span class="obligatorio" aria-hidden="true">*</span></label>
                 <input id="apellidoPaterno" type="text" th:field="*{apellidoPaterno}" maxlength="40">
                 <p class="error-campo" th:errors="*{apellidoPaterno}"></p>
             </div>
@@ -25,12 +27,12 @@
                 <p class="error-campo" th:errors="*{apellidoMaterno}"></p>
             </div>
             <div class="campo">
-                <label for="correo">Correo</label>
+                <label for="correo">Correo <span class="obligatorio" aria-hidden="true">*</span></label>
                 <input id="correo" type="email" th:field="*{correo}" placeholder="nombre@ejemplo.com">
                 <p class="error-campo" th:errors="*{correo}"></p>
             </div>
             <div class="campo">
-                <label for="telefono">Teléfono (10 dígitos)</label>
+                <label for="telefono">Teléfono (10 dígitos) <span class="obligatorio" aria-hidden="true">*</span></label>
                 <!-- La lada +52 va fija; en la base se guardan solo los 10 dígitos -->
                 <div class="campo-lada">
                     <span class="lada">+52</span>
@@ -39,7 +41,7 @@
                 <p class="error-campo" th:errors="*{telefono}"></p>
             </div>
             <div class="campo">
-                <label for="viviendaId">Vivienda</label>
+                <label for="viviendaId">Vivienda <span class="obligatorio" aria-hidden="true">*</span></label>
                 <select id="viviendaId" th:field="*{viviendaId}">
                     <option value="">Selecciona una vivienda…</option>
                     <!-- La vivienda actual del residente que se edita siempre se puede elegir -->

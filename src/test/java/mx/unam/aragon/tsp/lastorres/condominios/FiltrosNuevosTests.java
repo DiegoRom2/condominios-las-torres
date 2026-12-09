@@ -96,6 +96,13 @@ class FiltrosNuevosTests {
     }
 
     @Test
+    void losDatosInvalidosSalenEnElOrdenDeLasColumnas() {
+        // Estado va antes que Entrada en la tabla, así que su aviso sale primero en la ventana
+        assertEquals(List.of("Elige una opción de la lista.", "La hora debe ir de 00:00 a 23:00."),
+                aplicar(Map.of("entradaDesde", "25", "estado", "Perdido")).invalidos());
+    }
+
+    @Test
     void ordenarPorHoraTomaEnCuentaElDia() {
         assertEquals(List.of("Fer", "Eva", "Dani", "Carla", "Beto", "Ana"),
                 nombres(aplicar(Map.of("orden", "entradaHora", "dir", "desc"))));

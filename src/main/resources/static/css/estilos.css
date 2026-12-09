@@ -165,6 +165,9 @@ tr:last-child td { border-bottom: none; }
 .formulario { max-width: 520px; }
 .campo { margin-bottom: 16px; }
 label { display: block; font-weight: 600; margin-bottom: 4px; }
+/* Campos obligatorios: asterisco rojo en la etiqueta y la nota "* Campo obligatorio" arriba del formulario */
+.obligatorio { color: var(--error-texto); font-weight: 700; }
+.nota-obligatorio { margin: 0 0 14px; font-size: .85rem; color: var(--texto-suave); }
 input, select {
   width: 100%;
   padding: 9px 12px;
@@ -294,6 +297,8 @@ input[type="file"] { padding: 7px; background: var(--fondo); }
 .ventana::backdrop { background: rgba(15, 30, 45, .45); }
 .ventana h2 { margin: 0 0 8px; font-size: 1.15rem; }
 .ventana p { margin: 0 0 20px; line-height: 1.5; }
+.ventana-lista { margin: 0 0 20px; padding-left: 20px; line-height: 1.5; }
+.ventana-lista li + li { margin-top: 6px; }
 .ventana .botones { justify-content: flex-end; margin-top: 0; }
 .boton-peligro-lleno { background: var(--error-texto); border-color: var(--error-texto); color: #fff; }
 .boton-peligro-lleno:hover { background: #8f2a20; }
