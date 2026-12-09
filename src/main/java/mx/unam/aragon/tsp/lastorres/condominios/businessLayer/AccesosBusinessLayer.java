@@ -21,6 +21,7 @@ import mx.unam.aragon.tsp.lastorres.condominios.exceptions.NoEncontradoException
 import mx.unam.aragon.tsp.lastorres.condominios.exceptions.ReglaNegocioException;
 import mx.unam.aragon.tsp.lastorres.condominios.helpers.Mappers;
 import mx.unam.aragon.tsp.lastorres.condominios.repositories.IAccesoRepository;
+import mx.unam.aragon.tsp.lastorres.condominios.repositories.IPaseRepository;
 import mx.unam.aragon.tsp.lastorres.condominios.helpers.Consulta;
 import mx.unam.aragon.tsp.lastorres.condominios.helpers.Resultado;
 import mx.unam.aragon.tsp.lastorres.condominios.helpers.Tabla;
@@ -39,13 +40,16 @@ public class AccesosBusinessLayer {
     private final VisitantesBusinessLayer visitantesBusinessLayer;
     private final ViviendasBusinessLayer viviendasBusinessLayer;
     private final ApplicationEventPublisher eventos;
+    private final IPaseRepository paseRepository;
 
     public AccesosBusinessLayer(IAccesoRepository accesoRepository, VisitantesBusinessLayer visitantesBusinessLayer,
-            ViviendasBusinessLayer viviendasBusinessLayer, ApplicationEventPublisher eventos) {
+            ViviendasBusinessLayer viviendasBusinessLayer, ApplicationEventPublisher eventos,
+            IPaseRepository paseRepository) {
         this.accesoRepository = accesoRepository;
         this.visitantesBusinessLayer = visitantesBusinessLayer;
         this.viviendasBusinessLayer = viviendasBusinessLayer;
         this.eventos = eventos;
+        this.paseRepository = paseRepository;
     }
 
     /**
@@ -123,8 +127,31 @@ public class AccesosBusinessLayer {
         return Mappers.toDto(obtenerEntidad(id));
     }
 
+    /**
+     * Entrada autorizada a mano en la caseta (o por la API), sin escanear un QR.
+     * Si la visita tenía un pase QR sin usar para hoy, ese pase queda como usado: ya entró, y un pase
+     * sirve para una sola entrada (si no, al salir podría volver a entrar con él el mismo día).
+     */
     @Transactional
     public IdDto registrarEntrada(AccesoDtoIn dtoIn) {
+        IdDto acceso = registrarEntradaConPase(dtoIn);
+        LocalDateTime ahora = LocalDateTime.now(ZONA_HORARIA);
+        paseRepository.findByVisitante_IdAndFechaAndFechaUsoIsNullAndFechaCancelacionIsNullOrderByIdAsc(
+                        dtoIn.getVisitanteId(), ahora.toLocalDate()).stream()
+                .findFirst()
+                .ifPresent(pase -> {
+                    pase.setFechaUso(ahora);
+                    paseRepository.save(pase);
+                });
+        return acceso;
+    }
+
+    /**
+     * Registra la entrada sin tocar los pases. La usa PasesBusinessLayer cuando el guardia escanea el QR:
+     * ahí el pase escaneado es el que se marca como usado.
+     */
+    @Transactional
+    public IdDto registrarEntradaConPase(AccesoDtoIn dtoIn) {
         VisitanteEntity visitante = visitantesBusinessLayer.obtenerEntidad(dtoIn.getVisitanteId());
         String nombre = visitante.getNombreCompleto();
 

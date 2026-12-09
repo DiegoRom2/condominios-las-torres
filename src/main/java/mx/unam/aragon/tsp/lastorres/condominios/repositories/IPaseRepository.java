@@ -1,7 +1,9 @@
 package mx.unam.aragon.tsp.lastorres.condominios.repositories;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
@@ -32,4 +34,16 @@ public interface IPaseRepository extends JpaRepository<PaseEntity, Integer> {
 
     /** Un pase solo si es de un visitante de ese residente (para que nadie cancele pases ajenos). */
     Optional<PaseEntity> findByIdAndVisitante_Residente_Id(Integer id, Integer residenteId);
+
+    /**
+     * Pases de un visitante para un día que todavía no se usan ni se cancelan. Solo puede haber uno:
+     * no se genera otro para el mismo día hasta que ese se use (o se cancele).
+     */
+    List<PaseEntity> findByVisitante_IdAndFechaAndFechaUsoIsNullAndFechaCancelacionIsNullOrderByIdAsc(
+            Integer visitanteId, LocalDate fecha);
+
+    /** Visitantes que tienen un pase sin usar para ese día (aviso en la caseta). */
+    @Query("select distinct p.visitante.id from PaseEntity p "
+            + "where p.fecha = :fecha and p.fechaUso is null and p.fechaCancelacion is null")
+    Set<Integer> idsVisitantesConPaseSinUsar(LocalDate fecha);
 }

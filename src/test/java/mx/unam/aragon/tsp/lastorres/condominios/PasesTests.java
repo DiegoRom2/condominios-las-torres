@@ -36,6 +36,7 @@ import mx.unam.aragon.tsp.lastorres.condominios.businessLayer.AccesosBusinessLay
 import mx.unam.aragon.tsp.lastorres.condominios.businessLayer.PasesBusinessLayer;
 import mx.unam.aragon.tsp.lastorres.condominios.businessLayer.VisitantesBusinessLayer;
 import mx.unam.aragon.tsp.lastorres.condominios.core.services.INotificacionService;
+import mx.unam.aragon.tsp.lastorres.condominios.dtos.AccesoDto;
 import mx.unam.aragon.tsp.lastorres.condominios.dtos.AccesoDtoIn;
 import mx.unam.aragon.tsp.lastorres.condominios.dtos.PaseDto;
 import mx.unam.aragon.tsp.lastorres.condominios.dtos.PaseNuevoDto;
@@ -241,11 +242,12 @@ class PasesTests {
         int carlos = residente("carlos.mendoza@ejemplo.com");
         int visitante = nuevoVisitante("Diez", carlos);
         PaseNuevoDto cancelado = pasesBusinessLayer.crear(visitante, carlos, null);
-        PaseNuevoDto rechazado = pasesBusinessLayer.crear(visitante, carlos, null);
         String tc = codigosTemporales.codigoActual(cancelado.id());
+        pasesBusinessLayer.cancelar(cancelado.id(), carlos);
+        // Ya cancelado, se puede generar otro para el mismo día
+        PaseNuevoDto rechazado = pasesBusinessLayer.crear(visitante, carlos, null);
         String tr = codigosTemporales.codigoActual(rechazado.id());
 
-        pasesBusinessLayer.cancelar(cancelado.id(), carlos);
         assertThrows(ReglaNegocioException.class, () -> pasesBusinessLayer.rechazar(rechazado.id(), tr, " ", "GUARDIA"));
         pasesBusinessLayer.rechazar(rechazado.id(), tr, "La identificación no coincide", "GUARDIA");
 
@@ -293,6 +295,57 @@ class PasesTests {
         var resultado = pasesBusinessLayer.buscarDeResidente(carlos, Consulta.de(Map.of("dia", manana.toString())));
         assertTrue(resultado.invalidos().isEmpty());
         assertTrue(resultado.filas().stream().anyMatch(p -> p.id() == pase.id() && p.estado().equals("Programado")));
+    }
+
+    @Test
+    void soloHayUnPaseSinUsarPorVisitanteYDia() {
+        int carlos = residente("carlos.mendoza@ejemplo.com");
+        int visitante = nuevoVisitante("DiezE", carlos);
+        LocalDate manana = LocalDate.now(ZoneId.of("America/Mexico_City")).plusDays(1);
+        PaseNuevoDto hoy = pasesBusinessLayer.crear(visitante, carlos, null);
+
+        // Otro para hoy no: primero se usa (o se cancela) el que ya tiene
+        ReglaNegocioException error = assertThrows(ReglaNegocioException.class,
+                () -> pasesBusinessLayer.crear(visitante, carlos, null));
+        assertTrue(error.getMessage().contains("ya tiene un pase QR para el"), error.getMessage());
+        // Para otro día sí, pero solo uno
+        pasesBusinessLayer.crear(visitante, carlos, manana);
+        assertThrows(ReglaNegocioException.class, () -> pasesBusinessLayer.crear(visitante, carlos, manana));
+
+        // Ya usado el de hoy (entra y sale), se puede generar otro para hoy (viene otra vez en la tarde)
+        pasesBusinessLayer.registrarEntrada(hoy.id(), codigosTemporales.codigoActual(hoy.id()), "Visita");
+        salir(visitante);
+        pasesBusinessLayer.crear(visitante, carlos, null);
+    }
+
+    @Test
+    void siLaCasetaLoDejaEntrarSinEscanearElPaseQuedaUsado() {
+        int carlos = residente("carlos.mendoza@ejemplo.com");
+        int visitante = nuevoVisitante("DiezF", carlos);
+        PaseNuevoDto pase = pasesBusinessLayer.crear(visitante, carlos, null);
+        LocalDate manana = LocalDate.now(ZoneId.of("America/Mexico_City")).plusDays(1);
+        PaseNuevoDto paseManana = pasesBusinessLayer.crear(visitante, carlos, manana);
+        assertTrue(pasesBusinessLayer.visitantesConPaseHoy().contains(visitante), "la caseta avisa que trae pase");
+
+        // Entrada a mano, sin escanear el QR
+        accesosBusinessLayer.registrarEntrada(new AccesoDtoIn(visitante, "Visita familiar"));
+
+        assertEquals("USADO", pasesBusinessLayer.consultar(pase.id(), codigosTemporales.codigoActual(pase.id())).estado());
+        assertEquals("Usado", pasesBusinessLayer.obtenerPropio(pase.id(), carlos).estado());
+        assertFalse(pasesBusinessLayer.visitantesConPaseHoy().contains(visitante));
+        // El de mañana no se toca
+        assertEquals("Programado", pasesBusinessLayer.obtenerPropio(paseManana.id(), carlos).estado());
+        // Al salir, ese pase ya no sirve para volver a entrar
+        salir(visitante);
+        assertThrows(ReglaNegocioException.class, () -> pasesBusinessLayer.registrarEntrada(
+                pase.id(), codigosTemporales.codigoActual(pase.id()), null));
+    }
+
+    /** Autoriza la salida del visitante (debe estar dentro). */
+    private void salir(int visitanteId) {
+        AccesoDto dentro = accesosBusinessLayer.obtenerDentro().stream()
+                .filter(a -> a.getVisitanteId() == visitanteId).findFirst().orElseThrow();
+        accesosBusinessLayer.registrarSalida(dentro.getId());
     }
 
     @Test

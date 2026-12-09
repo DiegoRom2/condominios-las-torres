@@ -44,9 +44,16 @@
                     <select id="visitanteId" th:field="*{visitanteId}">
                         <option value="">Selecciona un visitante…</option>
                         <option th:each="v : ${visitantes}" th:value="${v.id}"
-                                th:text="${v.nombreCompleto + ' — ' + v.vivienda}"></option>
+                                th:with="conPase=${conPaseHoy.contains(v.id)}"
+                                th:data-pase="${conPase} ? 'si'"
+                                th:text="${v.nombreCompleto + ' — ' + v.vivienda + (conPase ? ' (tiene pase QR para hoy)' : '')}"></option>
                     </select>
                     <p class="error-campo" th:errors="*{visitanteId}"></p>
+                    <!-- Sale al elegir a alguien con pase QR para hoy (formularios.js) -->
+                    <div class="aviso aviso-info aviso-pase" id="avisoPase" hidden>
+                        <strong>Esta visita tiene un pase QR para hoy.</strong> Pídele que lo enseñe y escanéalo;
+                        si autorizas la entrada sin él, el pase quedará como usado.
+                    </div>
                 </div>
                 <div class="campo">
                     <label for="motivo">Motivo de la visita</label>

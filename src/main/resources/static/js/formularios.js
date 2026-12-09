@@ -5,7 +5,9 @@
  *   útil sobre todo en el celular. Sin JavaScript el campo funciona igual, solo sin el ojito.
  * - Campos que solo aceptan ciertos caracteres (data-solo):
  *     "letra"   → una sola letra de la A a la Z, en mayúscula (torre);
- *     "numero3" → solo números, máximo 3 (número interior).
+ *     "numero3" → solo números, máximo 3 (número interior);
+ *     "piso"    → un solo número del 1 al 9.
+ * - Caseta: al elegir a una visita con pase QR para hoy, aparece el aviso de que lo escaneen.
  *   El servidor valida lo mismo, por si alguien manda el dato sin pasar por aquí.
  */
 (function () {
@@ -28,8 +30,26 @@
         },
         numero3: function (texto) {
             return texto.replace(/\D/g, '').slice(0, 3);
+        },
+        piso: function (texto) {
+            return texto.replace(/[^1-9]/g, '').slice(-1);
         }
     };
+
+    function avisoDePase() {
+        const lista = document.getElementById('visitanteId');
+        const aviso = document.getElementById('avisoPase');
+        if (lista && aviso) {
+            const elegida = lista.options[lista.selectedIndex];
+            aviso.hidden = !(elegida && elegida.dataset.pase === 'si');
+        }
+    }
+
+    document.addEventListener('change', function (e) {
+        if (e.target.id === 'visitanteId') {
+            avisoDePase();
+        }
+    });
 
     document.addEventListener('input', function (e) {
         const campo = e.target;
@@ -43,6 +63,7 @@
     });
 
     document.addEventListener('DOMContentLoaded', function () {
+        avisoDePase(); // por si la página regresó con un visitante ya elegido
         document.querySelectorAll('input[type="password"]').forEach(function (campo) {
             let caja = campo.parentElement;
             if (!caja.classList.contains('con-icono')) {

@@ -6,6 +6,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
@@ -106,10 +107,23 @@ public class PasesBusinessLayer {
         if (dia.isAfter(hoy.plusDays(DIAS_MAXIMOS))) {
             throw new ReglaNegocioException("Solo puedes generar pases para los próximos " + DIAS_MAXIMOS + " días");
         }
+        // Un pase a la vez: mientras el de ese día no se use, no se genera otro
+        if (!paseRepository.findByVisitante_IdAndFechaAndFechaUsoIsNullAndFechaCancelacionIsNullOrderByIdAsc(
+                visitanteId, dia).isEmpty()) {
+            throw new ReglaNegocioException(nombreCompleto(visitante) + " ya tiene un pase QR para el "
+                    + FORMATO_DIA.format(dia) + " que todavía no se usa. Úsalo, o cancélalo en Mis pases QR "
+                    + "si necesitas uno nuevo.");
+        }
         String codigo = Tokens.generar();
         PaseEntity entity = paseRepository.save(
                 new PaseEntity(visitante, Tokens.hash(codigo), dia, LocalDateTime.now(ZONA_HORARIA)));
         return new PaseNuevoDto(entity.getId(), nombreCompleto(visitante), dia, codigo);
+    }
+
+    /** Ids de los visitantes con un pase QR sin usar para hoy: la caseta avisa al elegirlos. */
+    @Transactional(readOnly = true)
+    public Set<Integer> visitantesConPaseHoy() {
+        return paseRepository.idsVisitantesConPaseSinUsar(hoy());
     }
 
     /** Pases de los visitantes de un residente (pantalla "Mis pases"). */
@@ -255,7 +269,7 @@ public class PasesBusinessLayer {
             throw new ReglaNegocioException("El motivo no puede tener más de 120 caracteres");
         }
         // La misma lógica de la caseta: revisa que no esté dentro y avisa al residente
-        IdDto acceso = accesosBusinessLayer.registrarEntrada(new AccesoDtoIn(entity.getVisitante().getId(), motivoLimpio));
+        IdDto acceso = accesosBusinessLayer.registrarEntradaConPase(new AccesoDtoIn(entity.getVisitante().getId(), motivoLimpio));
         entity.setFechaUso(LocalDateTime.now(ZONA_HORARIA));
         paseRepository.save(entity);
         return new IdDto(acceso.getId(), "Entrada autorizada con pase: " + nombreCompleto(entity.getVisitante()));

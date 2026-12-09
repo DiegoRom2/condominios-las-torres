@@ -14,6 +14,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import mx.unam.aragon.tsp.lastorres.condominios.businessLayer.AccesosBusinessLayer;
+import mx.unam.aragon.tsp.lastorres.condominios.businessLayer.PasesBusinessLayer;
 import mx.unam.aragon.tsp.lastorres.condominios.businessLayer.VisitantesBusinessLayer;
 import mx.unam.aragon.tsp.lastorres.condominios.dtos.AccesoDtoIn;
 import mx.unam.aragon.tsp.lastorres.condominios.exceptions.ReglaNegocioException;
@@ -33,15 +34,18 @@ public class CasetaWebController {
     private final VisitantesBusinessLayer visitantesBusinessLayer;
     private final ViviendasBusinessLayer viviendasBusinessLayer;
     private final ResidentesBusinessLayer residentesBusinessLayer;
+    private final PasesBusinessLayer pasesBusinessLayer;
 
     public CasetaWebController(AccesosBusinessLayer accesosBusinessLayer,
             VisitantesBusinessLayer visitantesBusinessLayer,
             ViviendasBusinessLayer viviendasBusinessLayer,
-            ResidentesBusinessLayer residentesBusinessLayer) {
+            ResidentesBusinessLayer residentesBusinessLayer,
+            PasesBusinessLayer pasesBusinessLayer) {
         this.accesosBusinessLayer = accesosBusinessLayer;
         this.visitantesBusinessLayer = visitantesBusinessLayer;
         this.viviendasBusinessLayer = viviendasBusinessLayer;
         this.residentesBusinessLayer = residentesBusinessLayer;
+        this.pasesBusinessLayer = pasesBusinessLayer;
     }
 
     /** Los parámetros de la URL traen el orden y los filtros de la tabla "Dentro del condominio". */
@@ -111,6 +115,8 @@ public class CasetaWebController {
     private String vistaCaseta(Consulta consulta, Model model) {
         var visitantes = visitantesBusinessLayer.obtenerTodos();
         model.addAttribute("visitantes", visitantes);
+        // Visitantes con pase QR para hoy: se marcan en la lista y sale un aviso al elegirlos
+        model.addAttribute("conPaseHoy", pasesBusinessLayer.visitantesConPaseHoy());
         model.addAttribute("consulta", consulta);
         model.addAttribute("tabla", accesosBusinessLayer.buscar(consulta, true));
         model.addAttribute("totalVisitantes", visitantes.size());

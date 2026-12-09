@@ -220,6 +220,8 @@ input:focus, select:focus { outline: 2px solid #9dbfe0; border-color: var(--prim
 .caja-registro > .suave { text-align: center; margin: 0 0 20px; }
 .nota { font-size: .85rem; color: var(--texto-suave); margin: 4px 0 0; }
 .aviso-info { background: #e3eef9; color: var(--primario-oscuro); }
+/* Caseta: aviso al elegir a una visita con pase QR para hoy */
+.aviso-pase { margin: 10px 0 0; font-size: .9rem; }
 .separador { border: none; border-top: 1px solid var(--borde); margin: 20px 0; }
 textarea {
   width: 100%;
